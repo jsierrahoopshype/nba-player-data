@@ -113036,12 +113036,6 @@
   {
     "TEAM": "Utah",
     "YEAR": "2027",
-    "PLAYER": "Tony Bradley",
-    "SALARY": "$3,506,659"
-  },
-  {
-    "TEAM": "Utah",
-    "YEAR": "2027",
     "PLAYER": "Kyle Filipowski",
     "SALARY": "$3,000,000"
   },
@@ -113050,6 +113044,12 @@
     "YEAR": "2027",
     "PLAYER": "Isaiah Collier",
     "SALARY": "$2,763,960"
+  },
+  {
+    "TEAM": "Utah",
+    "YEAR": "2027",
+    "PLAYER": "Cam Thomas",
+    "SALARY": "$2,175,301"
   },
   {
     "TEAM": "Utah",
