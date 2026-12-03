@@ -73,6 +73,7 @@ def parse_sheet_records(csv_text):
 
 CHAMPIONS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'champions.json')
 YEAR_FIXES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'award-year-corrections.json')
+CORRECTIONS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data-corrections', 'awards-corrections.json')
 
 
 def fix_award_years(records):
@@ -117,6 +118,42 @@ def fix_title_teams(records):
     return changed
 
 
+def _matches(r, c):
+    """Does row r match correction c? '*' in award, year or team matches anything."""
+    return (r['PLAYER / COACH'] == c['player']
+            and c['award'] in ('*', r['AWARD'])
+            and c['year'] in ('*', r['YEAR'])
+            and c['team'] in ('*', r['TEAM']))
+
+
+def apply_awards_corrections(records, path=CORRECTIONS_PATH):
+    """Apply data-corrections/awards-corrections.json to the fetched rows (after the sheet is
+    fetched and the year/team fixes ran, so rows are matched on their corrected values).
+    remove: drop the matching row. rename: set PLAYER / COACH to new_player on every matching row.
+    A correction with no matching row is already fixed in the sheet: logged and skipped.
+    Changes `records` in place; returns the number of corrections applied."""
+    with open(path, encoding='utf-8') as f:
+        corrections = json.load(f)['corrections']
+    applied = 0
+    for c in corrections:
+        label = f"{c['action']} {c['player']} / {c['award']} / {c['year']} / {c['team']}"
+        hits = [r for r in records if _matches(r, c)]
+        if not hits:
+            print(f"  Correction {label}: already fixed in sheet, skipped")
+            continue
+        if c['action'] == 'remove':
+            records[:] = [r for r in records if not _matches(r, c)]
+            print(f"  Correction {label}: removed {len(hits)} row(s)")
+        elif c['action'] == 'rename':
+            for r in hits:
+                r['PLAYER / COACH'] = c['new_player']
+            print(f"  Correction {label}: renamed {len(hits)} row(s) to {c['new_player']}")
+        else:
+            raise RuntimeError(f"Unknown correction action {c['action']!r} in {path}")
+        applied += 1
+    return applied
+
+
 def main():
     print(f"Fetching awards from Google Sheet {SHEET_ID} (gid={GID})...")
     csv_text = sheet_guard.fetch_checked('Awards tab', 'awards.json', fetch_google_sheet_csv, SHEET_ID, GID)
@@ -126,6 +163,8 @@ def main():
     print(f"Parsed {len(records)} records")
     print("Award years corrected / duplicate wrong-year rows dropped: %d / %d" % fix_award_years(records))
     print(f"Title rows given their season's champion: {fix_title_teams(records)}")
+    print("Applying data-corrections/awards-corrections.json:")
+    print(f"Corrections applied: {apply_awards_corrections(records)}")
 
     if not records:
         raise RuntimeError("No records parsed; refusing to overwrite awards.json")

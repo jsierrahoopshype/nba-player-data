@@ -14,6 +14,10 @@ A few Awards sheet rows have the wrong YEAR, for example Wilt Chamberlain's 1960
 
 `scripts/update-awards.py` fixes these after every fetch too. `fix_award_years()` changes each row listed in `data/award-year-corrections.json` (player, award, wrong year, right year and the reason) to the right year. To fix another row, add it to that file.
 
+## Other Awards sheet fixes: data-corrections/awards-corrections.json
+
+Rows the sheet has wrong in other ways (a title the player did not win, a misspelled name) are listed in `data-corrections/awards-corrections.json`, one entry per fix: `action` (`remove` or `rename`), the row's `player`, `award`, `year` and `team` (`*` = any), `new_player` for a rename, and the `source` (the team's Wikipedia season page). `scripts/update-awards.py` applies them after every fetch (`apply_awards_corrections()`) and logs each one; when the sheet already matches a correction it logs "already fixed in sheet" and skips it. Tests: `python scripts/test_awards_corrections.py`.
+
 ## Birth dates: overrides and placeholders
 
 `scripts/update-bio.py` applies `data/bio_birthdate_overrides.json` after every fetch: each entry replaces the sheet's BIRTHDAY with `correct_value` while the sheet still holds `wrong_value`, and says where the date came from (`source`, `reason`). The sources are NBA.com (www.nba.com/player/<id>) and Wikidata. `data/bio_birthdate_review.json` lists the cases a person should look at.
