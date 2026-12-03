@@ -12,6 +12,7 @@ from io import StringIO
 import requests
 
 import sheet_guard  # fail clearly and keep the committed file (scripts/sheet_guard.py)
+from name_corrections import apply_name_corrections  # data-corrections/name-corrections.json
 from birthdate_rules import is_nba_placeholder  # January 1 / 1905 (scripts/birthdate_rules.py)
 
 SHEET_ID = '1Wxqb2qD848ZEb0jVpVkJfN4-XzKy5qhOmdWMeFTe1ow'
@@ -149,6 +150,9 @@ def main():
 
     apply_birthdate_overrides(records)
     report_placeholders(records)
+
+    apply_name_corrections(records, OUTPUT_PATH)
+
 
     with open(OUTPUT_PATH, 'w', encoding='utf-8') as f:
         json.dump(records, f, ensure_ascii=False, separators=(',', ':'))

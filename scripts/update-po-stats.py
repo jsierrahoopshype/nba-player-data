@@ -19,6 +19,7 @@ column as "3P", so this script normalizes it back to "3P".
 import json
 import pandas as pd
 import sheet_guard  # fail clearly and keep the committed file (scripts/sheet_guard.py)
+from name_corrections import apply_name_corrections  # data-corrections/name-corrections.json
 from io import StringIO
 
 SOURCE_PATH = 'data/stats/po-stats.csv'
@@ -177,6 +178,8 @@ def main():
 
         if not records:
             raise RuntimeError("No valid records produced; refusing to overwrite poStats.json")
+
+        apply_name_corrections(records, 'poStats.json')
 
         # Save to JSON (compact, ensure_ascii=False to match rsStats.json)
         with open('poStats.json', 'w', encoding='utf-8') as f:

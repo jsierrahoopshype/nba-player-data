@@ -18,6 +18,12 @@ A few Awards sheet rows have the wrong YEAR, for example Wilt Chamberlain's 1960
 
 Rows the sheet has wrong in other ways (a title the player did not win, a misspelled name) are listed in `data-corrections/awards-corrections.json`, one entry per fix: `action` (`remove` or `rename`), the row's `player`, `award`, `year` and `team` (`*` = any), `new_player` for a rename, and the `source` (the team's Wikipedia season page). `scripts/update-awards.py` applies them after every fetch (`apply_awards_corrections()`) and logs each one; when the sheet already matches a correction it logs "already fixed in sheet" and skips it. Tests: `python scripts/test_awards_corrections.py`.
 
+## Player names the sheet misspells: data-corrections/name-corrections.json
+
+One shared list of renames (`old_name` -> `new_name`, with a `source`), applied by `scripts/name_corrections.py` at the end of every update script (awards, award votes, bio, combine, 2K, RS and PO stats, salaries), just before the file is written: a field equal to the old name, or starting with it and a space (codes like "Hathorne Wingo NYK 1973"), gets the new name. A file with no such row logs "already fixed in sheet". For committed files no script regenerates (the `nba-historical-*.json` files), run `python scripts/name_corrections.py <file> ...` once. Tests: `python scripts/test_name_corrections.py`.
+
+`awards-corrections.json` also takes `action: "add"` for a row the sheet is missing (Sam Hauser's 2024 title).
+
 ## Birth dates: overrides and placeholders
 
 `scripts/update-bio.py` applies `data/bio_birthdate_overrides.json` after every fetch: each entry replaces the sheet's BIRTHDAY with `correct_value` while the sheet still holds `wrong_value`, and says where the date came from (`source`, `reason`). The sources are NBA.com (www.nba.com/player/<id>) and Wikidata. `data/bio_birthdate_review.json` lists the cases a person should look at.

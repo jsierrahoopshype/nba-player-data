@@ -22,6 +22,8 @@ fail = 0
 for c in corr:
     if c['action'] == 'remove' and any(ua._matches(r, c) for r in rows):
         print('FAIL: still present:', c); fail += 1
+    if c['action'] == 'add' and sum(1 for r in rows if ua._matches(r, c)) != 1:
+        print('FAIL: added row missing or duplicated:', c); fail += 1
     if c['action'] == 'rename':
         if any(r['PLAYER / COACH'] == c['player'] for r in rows):
             print('FAIL: old name still present:', c['player']); fail += 1

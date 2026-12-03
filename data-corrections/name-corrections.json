@@ -1,0 +1,7 @@
+{
+  "_about": "Player names the Google Sheet spells wrong, renamed in every file the update scripts generate (scripts/name_corrections.py, applied at the end of each update script, just before the file is written). Every string field of a row that equals old_name becomes new_name; one that starts with old_name and a space (codes such as 'Hathorne Wingo NYK 1973') gets the new name in front. When a file has no row with old_name (someone fixed the sheet by hand), the script logs 'already fixed in sheet' and skips it. source: where the right spelling was checked.",
+  "renames": [
+    {"old_name": "Hathorne Wingo", "new_name": "Hawthorne Wingo",
+     "source": "https://en.wikipedia.org/wiki/1972%E2%80%9373_New_York_Knicks_season"}
+  ]
+}

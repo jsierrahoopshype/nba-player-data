@@ -12,6 +12,7 @@ from io import StringIO
 import requests
 
 import sheet_guard  # fail clearly and keep the committed file (scripts/sheet_guard.py)
+from name_corrections import apply_name_corrections  # data-corrections/name-corrections.json
 
 SHEET_ID = '1Wxqb2qD848ZEb0jVpVkJfN4-XzKy5qhOmdWMeFTe1ow'
 GID = '1639181622'  # Award Votes
@@ -88,6 +89,8 @@ def main():
     combined = deduplicate(existing + new_records)
     added = len(combined) - len(existing)
     print(f"After merge + dedup: {len(combined)} total ({added} net new)")
+    apply_name_corrections(combined, OUTPUT_PATH)
+
     with open(OUTPUT_PATH, 'w', encoding='utf-8') as f:
         json.dump(combined, f, ensure_ascii=False, indent=2)
         f.write('\n')
