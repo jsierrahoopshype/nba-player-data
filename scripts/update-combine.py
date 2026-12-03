@@ -34,6 +34,8 @@ import unicodedata
 
 import requests
 
+from name_corrections import apply_name_corrections  # data-corrections/name-corrections.json
+
 SOURCE_URL = 'https://jsierrahoopshype.github.io/nba-draft-combine/data/combine.json'
 OUTPUT_PATH = 'combine-v3.json'
 RS_PATH = 'rsStats.json'
@@ -428,6 +430,7 @@ def main():
 
     out.sort(key=sort_key)
     out = [{k: r.get(k, '') for k in KEYS} for r in out]
+    apply_name_corrections(out, OUTPUT_PATH)
     text = json.dumps(out, indent=2, ensure_ascii=False)
 
     by_class = {}

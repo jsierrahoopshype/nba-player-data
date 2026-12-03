@@ -1,17 +1,62 @@
 {
-  "_about": "Fixes to Awards sheet rows, applied by scripts/update-awards.py after every fetch (apply_awards_corrections). action 'remove' drops the one row with this player, award, year and team. action 'rename' changes the player name to new_player; award, year and team '*' mean every row of that player. If the sheet already matches a correction (someone fixed it by hand), the script logs 'already fixed in sheet' and skips it. Checked against each team's Wikipedia season page (source).",
+  "_about": "Fixes to Awards sheet rows, applied by scripts/update-awards.py after every fetch (apply_awards_corrections). action 'remove' drops the one row with this player, award, year and team. action 'add' appends that row when the sheet is missing it. action 'rename' changes the player name to new_player; award, year and team '*' mean every row of that player. If the sheet already matches a correction (someone fixed it by hand), the script logs 'already fixed in sheet' and skips it. Checked against each team's Wikipedia season page (source).",
   "corrections": [
-    {"action": "remove", "player": "Dave Cowens", "award": "NBA Champion", "year": "1981", "team": "Boston Celtics",
-     "source": "https://en.wikipedia.org/wiki/1980%E2%80%9381_Boston_Celtics_season"},
-    {"action": "remove", "player": "Arnie Risen", "award": "NBA Champion", "year": "1959", "team": "Boston Celtics",
-     "source": "https://en.wikipedia.org/wiki/1958%E2%80%9359_Boston_Celtics_season"},
-    {"action": "remove", "player": "Bud Grant", "award": "NBA Champion", "year": "1952", "team": "Minneapolis Lakers",
-     "source": "https://en.wikipedia.org/wiki/1951%E2%80%9352_Minneapolis_Lakers_season"},
-    {"action": "remove", "player": "Nate Bowman", "award": "NBA Champion", "year": "1967", "team": "Philadelphia 76ers",
-     "source": "https://en.wikipedia.org/wiki/1966%E2%80%9367_Philadelphia_76ers_season"},
-    {"action": "remove", "player": "William Bedford", "award": "NBA Champion", "year": "1989", "team": "Detroit Pistons",
-     "source": "https://en.wikipedia.org/wiki/1988%E2%80%9389_Detroit_Pistons_season"},
-    {"action": "rename", "player": "Hathorne Wingo", "new_player": "Hawthorne Wingo", "award": "*", "year": "*", "team": "*",
-     "source": "https://en.wikipedia.org/wiki/1972%E2%80%9373_New_York_Knicks_season"}
+    {
+      "action": "remove",
+      "player": "Dave Cowens",
+      "award": "NBA Champion",
+      "year": "1981",
+      "team": "Boston Celtics",
+      "source": "https://en.wikipedia.org/wiki/1980%E2%80%9381_Boston_Celtics_season"
+    },
+    {
+      "action": "remove",
+      "player": "Arnie Risen",
+      "award": "NBA Champion",
+      "year": "1959",
+      "team": "Boston Celtics",
+      "source": "https://en.wikipedia.org/wiki/1958%E2%80%9359_Boston_Celtics_season"
+    },
+    {
+      "action": "remove",
+      "player": "Bud Grant",
+      "award": "NBA Champion",
+      "year": "1952",
+      "team": "Minneapolis Lakers",
+      "source": "https://en.wikipedia.org/wiki/1951%E2%80%9352_Minneapolis_Lakers_season"
+    },
+    {
+      "action": "remove",
+      "player": "Nate Bowman",
+      "award": "NBA Champion",
+      "year": "1967",
+      "team": "Philadelphia 76ers",
+      "source": "https://en.wikipedia.org/wiki/1966%E2%80%9367_Philadelphia_76ers_season"
+    },
+    {
+      "action": "remove",
+      "player": "William Bedford",
+      "award": "NBA Champion",
+      "year": "1989",
+      "team": "Detroit Pistons",
+      "source": "https://en.wikipedia.org/wiki/1988%E2%80%9389_Detroit_Pistons_season"
+    },
+    {
+      "action": "rename",
+      "player": "Hathorne Wingo",
+      "new_player": "Hawthorne Wingo",
+      "award": "*",
+      "year": "*",
+      "team": "*",
+      "source": "https://en.wikipedia.org/wiki/1972%E2%80%9373_New_York_Knicks_season"
+    },
+    {
+      "action": "add",
+      "player": "Sam Hauser",
+      "award": "NBA Champion",
+      "year": "2024",
+      "team": "Boston Celtics",
+      "source": "https://en.wikipedia.org/wiki/2023%E2%80%9324_Boston_Celtics_season"
+    }
   ]
 }

@@ -12,6 +12,7 @@ the All-Time Database's RS Stats tab, which grew too big for Google to export.
 import json
 import pandas as pd
 import sheet_guard  # fail clearly and keep the committed file (scripts/sheet_guard.py)
+from name_corrections import apply_name_corrections  # data-corrections/name-corrections.json
 from io import StringIO
 
 SOURCE_PATH = 'data/stats/rs-stats.csv'
@@ -168,6 +169,8 @@ def main():
         records = [r for r in records if r['PLAYER'] and r['YEAR']]
         print(f"After filtering: {len(records)} valid records")
         
+        apply_name_corrections(records, 'rsStats.json')
+
         # Save to JSON
         with open('rsStats.json', 'w', encoding='utf-8') as f:
             json.dump(records, f, ensure_ascii=False)

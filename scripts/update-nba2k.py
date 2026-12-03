@@ -22,6 +22,7 @@ import re
 from io import StringIO
 
 import requests
+from name_corrections import apply_name_corrections  # data-corrections/name-corrections.json
 
 SHEET_ID = '1giIJWPabo6vgiY8R1rapcWl3h8VgqOlS4zTTiR-bdpo'
 GID = '1324366970'
@@ -141,6 +142,9 @@ def main():
         print('  %s: %d ratings' % (key, n))
 
     records.sort(key=lambda r: r['Full Name'].lower())
+
+    apply_name_corrections(records, OUTPUT_PATH)
+
 
     with open(OUTPUT_PATH, 'w', encoding='utf-8') as f:
         json.dump(records, f, ensure_ascii=False)

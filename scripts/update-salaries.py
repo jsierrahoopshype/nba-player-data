@@ -97,6 +97,7 @@ from io import StringIO
 import requests
 
 import sheet_guard  # fail clearly and keep the committed file (scripts/sheet_guard.py)
+from name_corrections import apply_name_corrections  # data-corrections/name-corrections.json
 
 # Google Sheet configuration (the Cyro sheet's Salary tab; see the docstring)
 SHEET_ID = '14TQPdQ9mDhHMMMQa5vcs0coL98ZloHORtYElDikKoWY'
@@ -381,6 +382,9 @@ def main():
     print(f"Total: {len(existing)} -> {len(combined)}")
 
     report_player_year_collisions(combined)
+
+    apply_name_corrections(combined, OUTPUT_PATH)
+
 
     with open(OUTPUT_PATH, 'w', encoding='utf-8') as f:
         json.dump(combined, f, ensure_ascii=False, indent=2)

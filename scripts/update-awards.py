@@ -14,6 +14,7 @@ from io import StringIO
 import requests
 
 import sheet_guard  # fail clearly and keep the committed file (scripts/sheet_guard.py)
+from name_corrections import apply_name_corrections  # data-corrections/name-corrections.json
 
 SHEET_ID = '1Wxqb2qD848ZEb0jVpVkJfN4-XzKy5qhOmdWMeFTe1ow'
 GID = '0'  # Awards
@@ -130,7 +131,9 @@ def apply_awards_corrections(records, path=CORRECTIONS_PATH):
     """Apply data-corrections/awards-corrections.json to the fetched rows (after the sheet is
     fetched and the year/team fixes ran, so rows are matched on their corrected values).
     remove: drop the matching row. rename: set PLAYER / COACH to new_player on every matching row.
-    A correction with no matching row is already fixed in the sheet: logged and skipped.
+    add: append the row (player, award, year, team) the sheet is missing.
+    A remove or rename with no matching row, or an add whose row is already there, is already fixed
+    in the sheet: logged and skipped.
     Changes `records` in place; returns the number of corrections applied."""
     with open(path, encoding='utf-8') as f:
         corrections = json.load(f)['corrections']
@@ -138,6 +141,14 @@ def apply_awards_corrections(records, path=CORRECTIONS_PATH):
     for c in corrections:
         label = f"{c['action']} {c['player']} / {c['award']} / {c['year']} / {c['team']}"
         hits = [r for r in records if _matches(r, c)]
+        if c['action'] == 'add':
+            if hits:
+                print(f"  Correction {label}: already fixed in sheet, skipped")
+                continue
+            records.append({'PLAYER / COACH': c['player'], 'AWARD': c['award'], 'YEAR': c['year'], 'TEAM': c['team']})
+            print(f"  Correction {label}: added 1 row")
+            applied += 1
+            continue
         if not hits:
             print(f"  Correction {label}: already fixed in sheet, skipped")
             continue
@@ -165,6 +176,7 @@ def main():
     print(f"Title rows given their season's champion: {fix_title_teams(records)}")
     print("Applying data-corrections/awards-corrections.json:")
     print(f"Corrections applied: {apply_awards_corrections(records)}")
+    apply_name_corrections(records, OUTPUT_PATH)
 
     if not records:
         raise RuntimeError("No records parsed; refusing to overwrite awards.json")
