@@ -112112,13 +112112,13 @@
   {
     "TEAM": "New York",
     "YEAR": "2027",
-    "PLAYER": "Tyler Nickel",
+    "PLAYER": "Jaden Akins",
     "SALARY": "$678,882"
   },
   {
     "TEAM": "New York",
     "YEAR": "2027",
-    "PLAYER": "Jaden Akins",
+    "PLAYER": "Tyler Nickel",
     "SALARY": "$678,882"
   },
   {
@@ -112700,12 +112700,6 @@
   {
     "TEAM": "Sacramento",
     "YEAR": "2027",
-    "PLAYER": "Mason Plumlee",
-    "SALARY": "$3,386,393"
-  },
-  {
-    "TEAM": "Sacramento",
-    "YEAR": "2027",
     "PLAYER": "Alex Karaban",
     "SALARY": "$2,948,280"
   },
@@ -113174,7 +113168,7 @@
   {
     "TEAM": "Washington",
     "YEAR": "2027",
-    "PLAYER": "Reece Beekman",
-    "SALARY": "$678,882"
+    "PLAYER": "John Ukomadu",
+    "SALARY": "$487,703"
   }
 ]
