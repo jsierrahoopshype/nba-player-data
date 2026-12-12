@@ -110228,8 +110228,8 @@
   {
     "TEAM": "Brooklyn",
     "YEAR": "2027",
-    "PLAYER": "Michael Porter",
-    "SALARY": "$40,806,150"
+    "PLAYER": "Jordan Poole",
+    "SALARY": "$34,044,642"
   },
   {
     "TEAM": "Brooklyn",
@@ -110240,8 +110240,8 @@
   {
     "TEAM": "Brooklyn",
     "YEAR": "2027",
-    "PLAYER": "Terance Mann",
-    "SALARY": "$15,500,000"
+    "PLAYER": "Trey Murphy",
+    "SALARY": "$27,000,000"
   },
   {
     "TEAM": "Brooklyn",
@@ -111926,20 +111926,20 @@
   {
     "TEAM": "New Orleans",
     "YEAR": "2027",
+    "PLAYER": "Michael Porter",
+    "SALARY": "$40,806,150"
+  },
+  {
+    "TEAM": "New Orleans",
+    "YEAR": "2027",
     "PLAYER": "Jalen Green",
     "SALARY": "$36,251,166"
   },
   {
     "TEAM": "New Orleans",
     "YEAR": "2027",
-    "PLAYER": "Jordan Poole",
-    "SALARY": "$34,044,642"
-  },
-  {
-    "TEAM": "New Orleans",
-    "YEAR": "2027",
-    "PLAYER": "Trey Murphy",
-    "SALARY": "$27,000,000"
+    "PLAYER": "Terance Mann",
+    "SALARY": "$15,500,000"
   },
   {
     "TEAM": "New Orleans",
