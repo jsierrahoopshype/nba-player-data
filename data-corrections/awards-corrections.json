@@ -201,6 +201,54 @@
       "year": "2027",
       "team": "Boston Celtics",
       "source": "https://www.nba.com/news/emirates-nba-cup-championship-spurs-celtics-live-updates"
+    },
+    {
+      "action": "add",
+      "player": "Jayson Tatum",
+      "award": "All-Tournament Cup Team",
+      "year": "2027",
+      "team": "Boston Celtics",
+      "source": "https://www.nba.com/news/all-tournament-team-emirates-nba-cup-2026"
+    },
+    {
+      "action": "add",
+      "player": "Victor Wembanyama",
+      "award": "All-Tournament Cup Team",
+      "year": "2027",
+      "team": "San Antonio Spurs",
+      "source": "https://www.nba.com/news/all-tournament-team-emirates-nba-cup-2026"
+    },
+    {
+      "action": "add",
+      "player": "Stephon Castle",
+      "award": "All-Tournament Cup Team",
+      "year": "2027",
+      "team": "San Antonio Spurs",
+      "source": "https://www.nba.com/news/all-tournament-team-emirates-nba-cup-2026"
+    },
+    {
+      "action": "add",
+      "player": "Cooper Flagg",
+      "award": "All-Tournament Cup Team",
+      "year": "2027",
+      "team": "Dallas Mavericks",
+      "source": "https://www.nba.com/news/all-tournament-team-emirates-nba-cup-2026"
+    },
+    {
+      "action": "add",
+      "player": "Giannis Antetokounmpo",
+      "award": "All-Tournament Cup Team",
+      "year": "2027",
+      "team": "Miami Heat",
+      "source": "https://www.nba.com/news/all-tournament-team-emirates-nba-cup-2026"
+    },
+    {
+      "action": "add",
+      "player": "Deni Avdija",
+      "award": "All-Tournament Cup Team",
+      "year": "2027",
+      "team": "Portland Trail Blazers",
+      "source": "https://www.nba.com/news/all-tournament-team-emirates-nba-cup-2026"
     }
   ]
 }
