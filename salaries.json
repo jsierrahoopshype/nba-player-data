@@ -110528,6 +110528,12 @@
   {
     "TEAM": "Chicago",
     "YEAR": "2027",
+    "PLAYER": "Drew Peterson",
+    "SALARY": "$1,750,018"
+  },
+  {
+    "TEAM": "Chicago",
+    "YEAR": "2027",
     "PLAYER": "Jordan Hawkins",
     "SALARY": "$678,882"
   },
