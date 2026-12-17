@@ -110774,12 +110774,6 @@
   {
     "TEAM": "Denver",
     "YEAR": "2027",
-    "PLAYER": "Aaron Gordon",
-    "SALARY": "$31,978,037"
-  },
-  {
-    "TEAM": "Denver",
-    "YEAR": "2027",
     "PLAYER": "Cameron Johnson",
     "SALARY": "$23,062,500"
   },
@@ -110792,14 +110786,26 @@
   {
     "TEAM": "Denver",
     "YEAR": "2027",
-    "PLAYER": "Zeke Nnaji",
-    "SALARY": "$7,466,667"
+    "PLAYER": "Rui Hachimura",
+    "SALARY": "$14,000,000"
+  },
+  {
+    "TEAM": "Denver",
+    "YEAR": "2027",
+    "PLAYER": "Derrick Jones",
+    "SALARY": "$10,476,190"
   },
   {
     "TEAM": "Denver",
     "YEAR": "2027",
     "PLAYER": "Spencer Jones",
     "SALARY": "$6,000,000"
+  },
+  {
+    "TEAM": "Denver",
+    "YEAR": "2027",
+    "PLAYER": "Kris Dunn",
+    "SALARY": "$5,684,800"
   },
   {
     "TEAM": "Denver",
@@ -111296,20 +111302,14 @@
   {
     "TEAM": "LA Clippers",
     "YEAR": "2027",
+    "PLAYER": "Aaron Gordon",
+    "SALARY": "$31,978,037"
+  },
+  {
+    "TEAM": "LA Clippers",
+    "YEAR": "2027",
     "PLAYER": "Max Strus",
     "SALARY": "$16,660,836"
-  },
-  {
-    "TEAM": "LA Clippers",
-    "YEAR": "2027",
-    "PLAYER": "Rui Hachimura",
-    "SALARY": "$14,000,000"
-  },
-  {
-    "TEAM": "LA Clippers",
-    "YEAR": "2027",
-    "PLAYER": "Derrick Jones",
-    "SALARY": "$10,476,190"
   },
   {
     "TEAM": "LA Clippers",
@@ -111322,6 +111322,12 @@
     "YEAR": "2027",
     "PLAYER": "Brook Lopez",
     "SALARY": "$9,187,500"
+  },
+  {
+    "TEAM": "LA Clippers",
+    "YEAR": "2027",
+    "PLAYER": "Zeke Nnaji",
+    "SALARY": "$7,466,667"
   },
   {
     "TEAM": "LA Clippers",
@@ -111340,12 +111346,6 @@
     "YEAR": "2027",
     "PLAYER": "Bradley Beal",
     "SALARY": "$6,424,800"
-  },
-  {
-    "TEAM": "LA Clippers",
-    "YEAR": "2027",
-    "PLAYER": "Kris Dunn",
-    "SALARY": "$5,684,800"
   },
   {
     "TEAM": "LA Clippers",
