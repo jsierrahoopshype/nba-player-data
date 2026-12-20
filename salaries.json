@@ -111272,6 +111272,12 @@
   {
     "TEAM": "Indiana",
     "YEAR": "2027",
+    "PLAYER": "Blake Wesley",
+    "SALARY": "$1,720,238"
+  },
+  {
+    "TEAM": "Indiana",
+    "YEAR": "2027",
     "PLAYER": "Kobe Brown",
     "SALARY": "$678,882"
   },
@@ -112958,8 +112964,8 @@
   {
     "TEAM": "Toronto",
     "YEAR": "2027",
-    "PLAYER": "Kevin McCullar",
-    "SALARY": "$620,358"
+    "PLAYER": "Tyreke Key",
+    "SALARY": "$444,785"
   },
   {
     "TEAM": "Utah",
