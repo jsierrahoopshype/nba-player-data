@@ -97,6 +97,7 @@ from io import StringIO
 import requests
 
 import sheet_guard  # fail clearly and keep the committed file (scripts/sheet_guard.py)
+import name_guard  # keeps the previous spelling when the sheet misspells a name
 from name_corrections import apply_name_corrections  # data-corrections/name-corrections.json
 
 # Google Sheet configuration (the Cyro sheet's Salary tab; see the docstring)
@@ -362,6 +363,9 @@ def main():
              f"{OUTPUT_PATH} ({max(existing_years)}); that season is frozen")
 
     new_target = deduplicate(build_target_year_records(sheet_records, target_year))
+    apply_name_corrections(new_target, f'{OUTPUT_PATH} {target_year}')
+    name_guard.run(lambda: name_guard.check_salaries(
+        [r for r in existing if r.get('YEAR') == target_year], new_target, name_guard.known_players()))
     old_target_count = sum(1 for r in existing if r.get('YEAR') == target_year)
     print(f"{target_year}: {len(new_target)} records from the sheet, "
           f"{old_target_count} currently in {OUTPUT_PATH}")

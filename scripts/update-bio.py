@@ -12,6 +12,7 @@ from io import StringIO
 import requests
 
 import sheet_guard  # fail clearly and keep the committed file (scripts/sheet_guard.py)
+import name_guard  # keeps the previous spelling when the sheet misspells a name
 from name_corrections import apply_name_corrections  # data-corrections/name-corrections.json
 from birthdate_rules import is_nba_placeholder  # January 1 / 1905 (scripts/birthdate_rules.py)
 
@@ -137,6 +138,17 @@ def report_placeholders(records, path=REVIEW_PATH):
     return new
 
 
+def check_names(records):
+    """The nightly name check against the committed bio.json (scripts/name_guard.py)."""
+    with open(OUTPUT_PATH, encoding='utf-8') as f:
+        committed = json.load(f)
+    with open('rsStats.json', encoding='utf-8') as f:
+        stats = json.load(f)
+    latest = max(r['YEAR'] for r in stats)
+    active = {r['PLAYER'] for r in stats if r['YEAR'] == latest} | name_guard.season_names(int(latest))
+    name_guard.check_bio(committed, records, name_guard.known_players(), active)
+
+
 def main():
     print(f"Fetching bio data from Google Sheet {SHEET_ID} (gid={GID})...")
     csv_text = sheet_guard.fetch_checked('Bio tab', 'bio.json', fetch_google_sheet_csv, SHEET_ID, GID)
@@ -152,6 +164,7 @@ def main():
     report_placeholders(records)
 
     apply_name_corrections(records, OUTPUT_PATH)
+    name_guard.run(check_names, records)
 
 
     with open(OUTPUT_PATH, 'w', encoding='utf-8') as f:

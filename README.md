@@ -22,6 +22,12 @@ Rows the sheet has wrong in other ways (a title the player did not win, a misspe
 
 One shared list of renames (`old_name` -> `new_name`, with a `source`), applied by `scripts/name_corrections.py` at the end of every update script (awards, award votes, bio, combine, 2K, RS and PO stats, salaries), just before the file is written: a field equal to the old name, or starting with it and a space (codes like "Hathorne Wingo NYK 1973"), gets the new name. A file with no such row logs "already fixed in sheet". For committed files no script regenerates (the `nba-historical-*.json` files), run `python scripts/name_corrections.py <file> ...` once. Tests: `python scripts/test_name_corrections.py`.
 
+`scripts/build_season_stats.py` applies the list to the season it rebuilds (`data/stats/`; frozen past seasons are not touched) and `players/` is built from the corrected files.
+
+### Nightly name check
+
+`scripts/name_guard.py` runs inside the season stats, bio and salaries jobs. When a new name is one or two letters away from the spelling already in use for a player this season, it keeps the old spelling and prints a `::warning::`, but only with proof they are the same person (NBA.com's own name for him, an identical bio, or the same team and a salary nobody else has). Without proof it only warns, so real players such as Jalen and Jaylin Williams are never merged. Spellings kept by the season stats job go to `data/stats/kept-names.json`, which the later jobs apply. To settle a warning, add the rename to `name-corrections.json`. Tests: `python scripts/test_name_guard.py`.
+
 `awards-corrections.json` also takes `action: "add"` for a row the sheet is missing (Sam Hauser's 2024 title).
 
 ## Birth dates: overrides and placeholders

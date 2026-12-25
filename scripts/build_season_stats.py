@@ -23,7 +23,9 @@ Every rebuilt row matches the tab's layout and formats (checked against 2025-26)
   - one row per player per season; TEAM is the team of his latest game; CODE is
     "PLAYER TEAM YEAR", RG CODE is empty, NB CODE is NBA's own spelling of his name
   - PLAYER is the HoopsHype spelling: the light sheet's "HM Codes" table, then
-    "Jr." -> "Jr"
+    "Jr." -> "Jr", then data-corrections/name-corrections.json. A new name one or two
+    letters away from the spelling already in use for him keeps the old spelling, with
+    a warning (scripts/name_guard.py); those go to data/stats/kept-names.json
   - MIN to one decimal (half up, no ".0"); FG%/3P%/FT% as percents to one decimal;
     per-game columns and the second FG%/3P%/FT% to two decimals (half up)
   - RS only: the tab's columns headed TOV / G, STL / G, BLK / G hold steals, blocks
@@ -61,6 +63,9 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from decimal import Decimal, ROUND_HALF_UP
 
+import name_guard  # keeps the previous spelling when the sheet misspells a name
+from name_corrections import correct_name  # data-corrections/name-corrections.json
+
 BUCKET = 'https://nba-prod-us-east-1-mediaops-stats.s3.amazonaws.com/NBA'
 SCHEDULE_URL = BUCKET + '/staticData/scheduleLeagueV2.json'
 BOX_URL = BUCKET + '/liveData/boxscore/boxscore_{}.json'
@@ -75,6 +80,7 @@ RS_FROZEN = f'{STATS_DIR}/rs-frozen.csv'
 PO_FROZEN = f'{STATS_DIR}/po-frozen.csv'
 RS_OUT = f'{STATS_DIR}/rs-stats.csv'
 PO_OUT = f'{STATS_DIR}/po-stats.csv'
+KEPT_OUT = f'{STATS_DIR}/kept-names.json'
 AGE_REF = (2, 8)   # month, day: the tab's "AGE (Feb 1)" is the age on Feb 8
 CRLF = '\r\n'      # the tab's CSV export: CRLF, no line break after the last row
 PO_ROUNDS = {1: 'First Round', 2: 'Conf Semis', 3: 'Conf Finalist', 4: 'Finalist'}
@@ -205,7 +211,24 @@ def load_hm_codes():
 
 def hh_name(nba_name, hm):
     name = hm.get(nba_name) or nba_name
-    return re.sub(r' (Jr|Sr)\.$', r' \1', name)
+    return correct_name(re.sub(r' (Jr|Sr)\.$', r' \1', name))
+
+
+def keep_names(players, year, hm):
+    """Run the name check on this season's players. Points hm at each spelling it keeps and
+    returns them as renames for the later steps (kept-names.json)."""
+    now = sorted({(t['NBA_NAME'], hh_name(t['NBA_NAME'], hm), t['TEAM']) for t in players})
+    previous = [(r[2], r[3], r[5]) for kind in ('rs', 'po')
+                for r in csv.reader(lines_of(read(f'{STATS_DIR}/{kind}-season-{year}.csv')))]
+
+    def check():
+        return name_guard.check_season(now, previous, name_guard.season_names(year), name_guard.known_players())
+
+    renames = []
+    for nba, keep in (name_guard.run(check) or {}).items():
+        renames.append({'old_name': hh_name(nba, hm), 'new_name': keep})
+        hm[nba] = keep
+    return renames
 
 
 def load_birthdays():
@@ -372,11 +395,16 @@ def main():
 
     hm, birthdays = load_hm_codes(), load_birthdays()
     games = load_boxscores(rs_ids + po_ids)
-    rs = rs_rows(aggregate(games, rs_ids), year, hm, birthdays)
+    rs_players, po_players = aggregate(games, rs_ids), aggregate(games, po_ids)
+    kept = keep_names([*rs_players.values(), *po_players.values()], year, hm)
+    rs = rs_rows(rs_players, year, hm, birthdays)
     po_games = {gid: games[gid] for gid in po_ids}
-    po = po_rows(aggregate(games, po_ids), year, hm, birthdays, po_results(po_games))
+    po = po_rows(po_players, year, hm, birthdays, po_results(po_games))
 
     outputs = [build('rs', RS_FROZEN, RS_OUT, year, rs), build('po', PO_FROZEN, PO_OUT, year, po)]
+    write(KEPT_OUT, json.dumps({'_about': 'Written every night by scripts/build_season_stats.py: sheet spellings '
+                                          'the name check replaced (scripts/name_guard.py). Do not edit.',
+                                'renames': kept}, ensure_ascii=False, indent=2) + '\n')
     for (season_path, block, combined, n), out_path in zip(outputs, (RS_OUT, PO_OUT)):
         if n:
             write(season_path, block)
