@@ -110528,12 +110528,6 @@
   {
     "TEAM": "Chicago",
     "YEAR": "2027",
-    "PLAYER": "Drew Peterson",
-    "SALARY": "$1,750,018"
-  },
-  {
-    "TEAM": "Chicago",
-    "YEAR": "2027",
     "PLAYER": "Jordan Hawkins",
     "SALARY": "$678,882"
   },
@@ -113066,14 +113060,14 @@
   {
     "TEAM": "Utah",
     "YEAR": "2027",
-    "PLAYER": "Kobe Bufkin",
-    "SALARY": "$667,177"
+    "PLAYER": "Jonas Aidoo",
+    "SALARY": "$569,637"
   },
   {
     "TEAM": "Utah",
     "YEAR": "2027",
-    "PLAYER": "Jonas Aidoo",
-    "SALARY": "$569,637"
+    "PLAYER": "Chucky Hepburn",
+    "SALARY": "$425,277"
   },
   {
     "TEAM": "Washington",
