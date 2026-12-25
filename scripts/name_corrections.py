@@ -5,17 +5,34 @@ Every update script calls apply_name_corrections(records, 'rsStats.json') at the
 writes its file, so a misspelled name in the sheet comes out right in every generated file.
 Run directly to apply the list to committed files no script regenerates:
     python scripts/name_corrections.py nba-historical-rs.json nba-historical-po.json
+Spellings the nightly name check kept (scripts/name_guard.py, data/stats/kept-names.json) are
+applied after the list.
 """
 import json
 import os
 import sys
 
 PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data-corrections', 'name-corrections.json')
+KEPT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'stats', 'kept-names.json')
 
 
 def load(path=PATH):
     with open(path, encoding='utf-8') as f:
         return json.load(f)['renames']
+
+
+def load_kept(path=KEPT_PATH):
+    try:
+        return load(path)
+    except FileNotFoundError:
+        return []
+
+
+def correct_name(name):
+    """One name with the list applied (build_season_stats.py, before the check runs)."""
+    for r in load():
+        name, _ = _fix(name, r['old_name'], r['new_name'])
+    return name
 
 
 def _fix(value, old, new):
@@ -47,7 +64,7 @@ def apply_name_corrections(records, label, path=PATH):
     """Apply every rename to records (a list or dict of rows, changed in place). Logs each one.
     Returns the number of strings changed."""
     total = 0
-    for r in load(path):
+    for r in load(path) + (load_kept() if path == PATH else []):
         old, new = r['old_name'], r['new_name']
         _, n = _rename(records, old, new)
         if n:

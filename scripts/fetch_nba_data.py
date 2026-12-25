@@ -15,6 +15,8 @@ import urllib.request
 from io import StringIO
 from datetime import datetime, timezone
 
+from name_corrections import apply_name_corrections  # data-corrections/name-corrections.json
+
 # Google Sheets Configuration
 SHEETS = {
     # Current-season sheet (same sheet every year; it rolls over to the new season itself)
@@ -234,6 +236,8 @@ def main():
         print("Nothing written, so last season's numbers don't land in this season's file.")
         sys.exit(0)
     
+    apply_name_corrections(nba_data, 'nba-current-season-data.json')
+
     # Write to JSON files: the per-season file and a fixed-name copy for pages to load
     output_path = f'nba-{season}-data.json'
     for path in (output_path, 'nba-current-season-data.json'):
