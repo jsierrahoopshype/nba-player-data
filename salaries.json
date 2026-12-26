@@ -111734,12 +111734,6 @@
   {
     "TEAM": "Milwaukee",
     "YEAR": "2027",
-    "PLAYER": "Gary Trent Jr",
-    "SALARY": "$15,200,000"
-  },
-  {
-    "TEAM": "Milwaukee",
-    "YEAR": "2027",
     "PLAYER": "Caris LeVert",
     "SALARY": "$14,809,200"
   },
@@ -112636,6 +112630,12 @@
     "YEAR": "2027",
     "PLAYER": "Branden Carlson",
     "SALARY": "$2,449,421"
+  },
+  {
+    "TEAM": "Portland",
+    "YEAR": "2027",
+    "PLAYER": "Gary Trent Jr",
+    "SALARY": "$1,520,330"
   },
   {
     "TEAM": "Portland",
