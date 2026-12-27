@@ -290,6 +290,13 @@ def ndjson(raw):
     return [json.loads(line) for line in raw.decode('utf-8').splitlines() if line.strip()]
 
 
+def adds_up(r):
+    """A possible stat line: no more made than attempted, points and rebounds that sum."""
+    return (r['tpm'] <= r['fgm'] <= r['fga'] and r['tpm'] <= r['tpa'] <= r['fga'] and r['ftm'] <= r['fta']
+            and r['pts'] == 2 * r['fgm'] + r['tpm'] + r['ftm'] and r['reb'] == r['oreb'] + r['dreb']
+            and r['min'] <= 80)   # 48 minutes and six overtimes
+
+
 def load_export(year, scheduled, final_ids):
     """The season's games from the export, in the shape of NBA's box scores so the rest of
     the script treats both alike. Raises ExportProblem unless the export is complete: every
@@ -325,7 +332,7 @@ def load_export(year, scheduled, final_ids):
             side = next((t for t in game.values() if t['teamTricode'] == r['team']), None)
             values = [r['min'], *(r[k] for k in EXPORT_STATS)]
             if side is None or (gid, pid) in seen or type(pid) is not int \
-                    or not all(type(v) is int and v >= 0 for v in values):
+                    or not all(type(v) is int and v >= 0 for v in values) or not adds_up(r):
                 raise ExportProblem(f'a bad player line (game {gid}, player {pid})')
             seen.add((gid, pid))
             side['players'].append({
@@ -370,7 +377,7 @@ def name_players(games, order, ids):
             box = json.loads(get(BOX_URL.format(gid)))['game']
             for side in ('homeTeam', 'awayTeam'):
                 for p in box[side]['players']:
-                    if p['personId'] in latest and p.get('name'):
+                    if latest.get(p['personId']) == gid and p.get('name'):
                         ids[p['personId']] = p['name']
     except Exception as e:   # noqa: BLE001
         raise ExportProblem(f'a new player\'s NBA name could not be looked up ({e})') from e

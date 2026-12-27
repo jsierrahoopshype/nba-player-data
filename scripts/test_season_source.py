@@ -60,12 +60,15 @@ def nba_box(gid):
     return {'game': {'homeTeam': team(HOME[gid]), 'awayTeam': team(away(gid))}}
 
 
+LINE = {**{k: 2 for k in bs.EXPORT_STATS}, 'fgm': 1, 'tpm': 0, 'ftm': 0, 'oreb': 0, 'ast': 3}
+
+
 def export(gids):
     """The export's three files; BDL has 3 assists where NBA.com has 2, so the source shows."""
     games = [{'gameId': g, 'date': DATES[g], 'home': HOME[g], 'away': away(g), 'homeScore': 10, 'awayScore': 10}
              for g in gids]
     lines = [{'gameId': g, 'team': team_of(i), 'personId': i, 'name': n, 'min': 21,
-              **{k: 2 for k in bs.EXPORT_STATS}, 'ast': 3} for g in gids for i, n in BDL_NAMES.items()]
+              **LINE} for g in gids for i, n in BDL_NAMES.items()]
     base = bs.EXPORT_BASE + 'data/2027/'
     manifest = {'seasons': {'2027': {'boxscores': base + 'b', 'games_file': base + 'g', 'games': len(games),
                                      'player_lines': len(lines), 'left_out': {'players_without_nba_id': 0}}}}
@@ -207,6 +210,9 @@ for label, change in {
     'a negative stat': lambda e: e['b'][0].update(ast=-1),
     'a stat as text': lambda e: e['b'][0].update(ast='3'),
     'a stat missing': lambda e: e['b'][0].pop('ast'),
+    'more made than attempted': lambda e: e['b'][0].update(ftm=3),
+    'rebounds that do not add up': lambda e: e['b'][0].update(reb=9),
+    '500 minutes in a game': lambda e: e['b'][0].update(min=500),
     'the same line twice': lambda e: e['b'].__setitem__(1, e['b'][0]),
     'points that do not add up': lambda e: e['b'][0].update(pts=9),
     'a team NBA.com does not have there': lambda e: e['g'][0].update(home='CCC'),
