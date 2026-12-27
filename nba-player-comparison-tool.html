@@ -37,7 +37,7 @@
             try {
                 const urls = ['comparisons.json', 'players/index.json', 'allstars-data.json'].map(f => CMP_DATA_BASE_URL + f);
                 const q = new URLSearchParams(location.search);
-                ['p1', 'p2'].forEach(k => {
+                ['p1', 'p2', 'p3', 'p4'].forEach(k => {
                     const v = q.get(k);
                     if (v) v.split(',').forEach(n => {
                         n = n.trim();
@@ -260,12 +260,58 @@
             .player-name-score { font-size: .95rem; }
             .vs-text { padding-top: .9rem; }
         }
+        /* ===== Three or four players (Dec 2026) ===== */
+        :root { --c: #15803d; --d: #7e22ce; --tc: #dff2e5; --td: #f0e4fb; }
+        .s1 { --p: var(--a); --t: var(--ta); } .s2 { --p: var(--b); --t: var(--tb); }
+        .s3 { --p: var(--c); --t: var(--tc); } .s4 { --p: var(--d); --t: var(--td); }
+        .more-players { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .5rem; }
+        .more-players:not(:empty) { margin-bottom: .3rem; }
+        .more-line { display: flex; align-items: flex-start; gap: .3rem; }
+        .more-line .player-select-wrapper { flex: 1; min-width: 0; }
+        .more-remove { flex: 0 0 auto; width: 44px; height: 44px; border: 0; background: none; color: var(--text-secondary); font-size: 1.2rem; cursor: pointer; border-radius: 10px; }
+        .more-remove:hover { color: var(--red); }
+        .more-range { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .7rem; }
+        .more-range[hidden], .more-add[hidden], .more-msg[hidden] { display: none; }
+        button.more-add { background: none; border: 0; padding: .5rem 0; margin: 0 0 .5rem; min-height: 44px; }
+        .more-remove:focus-visible, .more-add:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+        .more-msg { background: var(--red-dim); color: var(--red); border-radius: 10px; padding: .6rem .8rem; margin-bottom: .7rem; font-size: .86rem; }
+        .multi-sum { display: grid; grid-template-columns: repeat(var(--n), minmax(0,1fr)); gap: .5rem .4rem; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1rem .6rem .7rem; margin: .2rem 0 1.4rem; }
+        .multi-p { display: flex; flex-direction: column; align-items: center; gap: .35rem; text-align: center; min-width: 0; }
+        .multi-p .ph { box-shadow: 0 0 0 3px var(--p); }
+        .multi-name { width: 100%; font-weight: 700; font-size: .84rem; line-height: 1.2; text-wrap: balance; }
+        .multi-span { font-size: .68rem; line-height: 1.3; color: var(--text-secondary); }
+        .multi-tot { margin-top: auto; font-family: var(--mono); font-size: 1.5rem; line-height: 1.2; font-weight: 500; font-variant-numeric: tabular-nums; border-radius: 8px; padding: 0 .3em; }
+        .multi-tot.lead { background: var(--t); font-weight: 800; }
+        .multi-note { grid-column: 1 / -1; text-align: center; font-size: .7rem; color: var(--text-secondary); }
+        .multi-box { overflow: clip; }
+        .multi { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+        .multi th, .multi td { padding: .5rem .4rem; border-bottom: 1px solid var(--border); text-align: center; vertical-align: middle; line-height: 1.3; }
+        .multi tbody tr:last-child > * { border-bottom: 0; }
+        /* the players stay in view down a long section, under the site's bar where that one sticks */
+        .multi thead th { position: sticky; top: var(--nav-h, 0px); z-index: 1; background: var(--surface-hover); vertical-align: bottom; box-shadow: inset 0 3px 0 var(--p, transparent); }
+        .multi thead .multi-name { font-size: .72rem; margin-top: .25rem; }
+        .multi tbody th { font-weight: 700; font-size: .74rem; text-align: left; padding-left: .7rem; }
+        .multi .multi-corner { width: 30%; }
+        .multi .player-value { font-size: .88rem; }
+        .multi td.winner { background: var(--t); font-weight: 700; }
+        /* phones: the category on its own line over the values, so four columns fit with no sideways scrolling */
+        @media (max-width: 600px) {
+            .multi, .multi thead, .multi tbody { display: block; }
+            .multi tr { display: grid; grid-template-columns: repeat(var(--n), minmax(0,1fr)); }
+            .multi thead { position: sticky; top: var(--nav-h, 0px); z-index: 1; }
+            .multi thead th { position: static; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: .45rem .15rem; }
+            .multi thead .multi-corner { display: none; }
+            .multi tbody th { grid-column: 1 / -1; text-align: center; border-bottom: 0; padding: .45rem .5rem .1rem; }
+            .multi tbody td { padding: .25rem .15rem .45rem; min-width: 0; }
+            .multi-sum { padding: .9rem .35rem .6rem; gap: .5rem .25rem; }
+            .multi-p .ph { --s: 52px !important; }
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>NBA Player Comparison Tool</h1>
-        <div class="subtitle">Compare any two NBA players across 140+ categories</div>
+        <div class="subtitle">Compare two, three or four NBA players across 140+ categories</div>
 
         <div id="loadingMessage" class="loading">
             <div class="spinner"></div>
@@ -309,6 +355,9 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Players 3 and 4 (filled in by initMultiInputs) -->
+            <div id="career-more-players"></div>
 
             <button class="compare-button" onclick="runComparison()" id="compareBtn">
                 Compare Players
@@ -386,6 +435,9 @@
                     </div>
                 </div>
 
+                <!-- Players 3 and 4 (filled in by initMultiInputs) -->
+                <div id="range-more-players"></div>
+
                 <div class="range-controls">
                     <div class="range-control-group">
                         <label>Range Type</label>
@@ -408,7 +460,7 @@
                 </div>
 
                 <div class="range-diff-toggle">
-                    <label><input type="checkbox" id="range-diff-p2" onchange="toggleDiffRange()"> Use different range for Player 2</label>
+                    <label><input type="checkbox" id="range-diff-p2" onchange="toggleDiffRange()"> <span id="range-diff-text">Use different range for Player 2</span></label>
                 </div>
 
                 <div class="range-controls" id="range-p2-fields" style="display: none;">
@@ -423,6 +475,9 @@
                         <select id="range-to2-cal" class="range-select" style="display: none;" onchange="onCalSelectChange()"></select>
                     </div>
                 </div>
+
+                <!-- Player 3 and 4 ranges, after Player 2's -->
+                <div id="range-more-fields"></div>
 
                 <button class="compare-button" onclick="compareRange()">Compare Range</button>
 
@@ -550,6 +605,7 @@
                 await loadData();
                 
                 setupAutocomplete();
+                initMultiInputs();
                 
                 // Check URL params for player comparison
                 const urlParams = new URLSearchParams(window.location.search);
@@ -559,7 +615,7 @@
                 // Make sure the rows of every player named in the URL are loaded before the
                 // URL handling below (combine, range and career all read playerData directly).
                 const urlNames = [];
-                [urlP1, urlP2].forEach(v => {
+                [urlP1, urlP2, urlParams.get('p3'), urlParams.get('p4')].forEach(v => {
                     if (v) v.split(',').forEach(n => { const r = findPlayerName(n.trim()); if (r) urlNames.push(r); });
                 });
                 await ensurePlayers(urlNames);
@@ -615,7 +671,9 @@
                     document.getElementById('player1-bottom').value = p1;
                     document.getElementById('player2-bottom').value = p2;
                     updateStickyPlayerOptions();
-                    setTimeout(() => compareFromInputs(), 0);
+                    // p3 / p4 in the link: three or four players
+                    const more = p1 === urlP1 && p2 === urlP2 && fillMultiFromURL('career', urlParams);
+                    setTimeout(() => (more ? runMulti('career') : compareFromInputs()), 0);
                 }
                 
                 showLoading(false);
@@ -1037,7 +1095,7 @@
             const url = new URL(window.location);
             url.searchParams.set('p1', side1.join(','));
             url.searchParams.set('p2', side2.join(','));
-            ['mode', 'from', 'to', 'from2', 'to2'].forEach(k => url.searchParams.delete(k));
+            ['mode', 'from', 'to', 'from2', 'to2'].concat(MULTI_PARAMS).forEach(k => url.searchParams.delete(k));
             window.history.pushState({}, '', url);
             document.title = combineTitle(side1, side2);
         }
@@ -1078,6 +1136,7 @@
         // otherwise delegates to the unchanged single-player flow (compareFromInputs).
         function runComparison() {
             if (!dataLoaded) { compareFromInputs(); return; }
+            if (multiRows('career').length) { runMulti('career'); return; }
             const side1 = collectSidePlayers(1);
             const side2 = collectSidePlayers(2);
 
@@ -1165,6 +1224,7 @@
         }
 
         function comparePlayer(player1Name, player2Name) {
+            clearMultiInputs('career'); // a two-player comparison (loop, suggestion chips, shuffle)
             const resultsDiv = document.getElementById('results');
             resultsDiv.innerHTML = '<div class="loading"><div class="spinner"></div><div>Comparing players…</div></div>';
             
@@ -1173,7 +1233,7 @@
             url.searchParams.set('p1', player1Name);
             url.searchParams.set('p2', player2Name);
             // Keep career URLs clean: drop any Range Comparison params if present
-            ['mode', 'from', 'to', 'from2', 'to2'].forEach(k => url.searchParams.delete(k));
+            ['mode', 'from', 'to', 'from2', 'to2'].concat(MULTI_PARAMS).forEach(k => url.searchParams.delete(k));
             window.history.pushState({}, '', url);
             
             // Update page title
@@ -2400,14 +2460,14 @@
         const fitObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(entries => {
             entries.forEach(e => {
                 const w = Math.round(e.contentRect.width);
-                if (w && fitWidths.get(e.target) !== w) { fitWidths.set(e.target, w); fitComparison(e.target); }
+                if (w && fitWidths.get(e.target) !== w) { fitWidths.set(e.target, w); fitMulti(e.target); fitComparison(e.target); }
             });
         }) : null;
         function watchFit(wrap) {
             if (fitObserver && !fitWidths.has(wrap)) { fitWidths.set(wrap, Math.round(wrap.getBoundingClientRect().width)); fitObserver.observe(wrap); }
         }
         if (document.fonts) {
-            const refitAll = () => document.querySelectorAll('.filter-cmp-wrap').forEach(fitComparison);
+            const refitAll = () => document.querySelectorAll('.filter-cmp-wrap').forEach(w => { fitMulti(w); fitComparison(w); });
             document.fonts.ready.then(refitAll);
             if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', refitAll);
         }
@@ -2829,6 +2889,7 @@
                 const rp2 = document.getElementById('range-player2');
                 if (!rp1.value) rp1.value = document.getElementById('player1-top').value || '';
                 if (!rp2.value) rp2.value = document.getElementById('player2-top').value || '';
+                if (!multiRows('range').length) multiRows('career').forEach(r => addMultiRow('range', r.input.value.trim(), false));
             } else {
                 rangePanel.style.display = 'none';
                 careerPanel.style.display = 'block';
@@ -2857,6 +2918,7 @@
                 if (se) se.style.display = isCal ? '' : 'none';
             });
             if (isCal) populateCalendarYears();
+            syncMultiInputs('range');
         }
 
         // Format an NBA ending-year as a full season label, e.g. 2018 -> "2017-18".
@@ -2895,12 +2957,13 @@
         function populateCalendarYears() {
             const p1 = findPlayerName((document.getElementById('range-player1').value || '').trim());
             const p2 = findPlayerName((document.getElementById('range-player2').value || '').trim());
-            const need = [p1, p2].filter(Boolean);
+            const more = multiRows('range').map(r => findPlayerName(r.input.value.trim())).filter(Boolean);
+            const need = [p1, p2].concat(more).filter(Boolean);
             if (need.some(n => !isPlayerLoaded(n))) {
                 // Fill the dropdowns again once the players' seasons have arrived.
                 ensurePlayers(need).then(() => populateCalendarYears()).catch(err => console.error('[ComparePlayers]', err));
             }
-            const union = getUnionYears([p1, p2].filter(Boolean));
+            const union = getUnionYears([p1, p2].concat(more).filter(Boolean));
             const p2years = p2 ? getUnionYears([p2]) : union;
             populateOneYearSelect('range-from-cal', 'range-from', union, false);
             populateOneYearSelect('range-to-cal', 'range-to', union, true);
@@ -2921,6 +2984,7 @@
         function toggleDiffRange() {
             const checked = document.getElementById('range-diff-p2').checked;
             document.getElementById('range-p2-fields').style.display = checked ? 'flex' : 'none';
+            syncMultiInputs('range');
         }
 
         function setupRangeAutocomplete() {
@@ -3189,6 +3253,7 @@
         // mode is the internal value ('season' | 'age'); the URL uses 'seasons' | 'ages'.
         function updateRangeURL(p1, p2, mode, from1, to1, useDiff, from2, to2) {
             const url = new URL(window.location);
+            MULTI_PARAMS.forEach(k => url.searchParams.delete(k));
             url.searchParams.set('p1', p1);
             url.searchParams.set('p2', p2);
             url.searchParams.set('mode', mode === 'age' ? 'ages' : (mode === 'calendar' ? 'calendar' : 'seasons'));
@@ -3238,6 +3303,8 @@
             // For a calendar URL, sync the dropdowns to the now-set year values.
             if (mode === 'calendar') populateCalendarYears();
 
+            fillMultiFromURL('range', urlParams);
+
             // Auto-run only when we have a complete, resolvable comparison.
             if (p1 && p2 && from && to && findPlayerName(p1) && findPlayerName(p2)) {
                 setTimeout(() => compareRange(), 0);
@@ -3246,6 +3313,7 @@
 
         function compareRange() {
             if (!dataLoaded) return;
+            if (multiRows('range').length) { runMulti('range'); return; }
 
             const p1 = findPlayerName(document.getElementById('range-player1').value.trim());
             const p2 = findPlayerName(document.getElementById('range-player2').value.trim());
@@ -3314,6 +3382,293 @@
                 resultsDiv.insertAdjacentHTML('beforeend', '<div class="range-summary" style="font-weight: 400;">No data found for the selected ranges.</div>');
             }
         }
+
+        // ==========================================
+        // THREE OR FOUR PLAYERS (Dec 2026, additive) — (c) HoopsMatic
+        // "+ Compare a third player" opens Player 3, then Player 4, on both tabs. With one
+        // filled in, the Compare buttons come here; with neither, nothing below runs and the
+        // two-player comparison is exactly as it was. Every value comes from the same stat
+        // functions, on the same year-filtered rows the range comparison uses.
+        // ==========================================
+        const MULTI_TABS = { career: null, range: null };   // tab -> { box, rows: { 3: {...}, 4: {...} } }
+        const MULTI_PARAMS = ['p3', 'p4', 'from3', 'to3', 'from4', 'to4'];
+        const multiEl = (tag, props, kids) => {
+            const e = document.createElement(tag);
+            Object.keys(props || {}).forEach(k => { if (k in e) e[k] = props[k]; else e.setAttribute(k, props[k]); });
+            (kids || []).forEach(c => e.append(c));
+            return e;
+        };
+
+        function initMultiInputs() {
+            ['career', 'range'].forEach(tab => {
+                const box = document.getElementById(tab + '-more-players');
+                const list = multiEl('div', { className: 'more-players' });
+                const add = multiEl('button', { type: 'button', className: 'add-player-link more-add' });
+                const msg = multiEl('p', { className: 'more-msg', role: 'status', hidden: true });
+                box.append(list, add, msg);
+                MULTI_TABS[tab] = { list, add, msg, rows: [] };
+                add.addEventListener('click', () => addMultiRow(tab, '', true));
+                syncMultiInputs(tab);
+            });
+        }
+        function addMultiRow(tab, name, focus) {
+            const T = MULTI_TABS[tab];
+            if (T.rows.length >= 2) return;
+            const id = 'more-' + tab + '-' + Math.random().toString(36).slice(2, 8);
+            const label = multiEl('label', { className: 'sr-only', htmlFor: id });
+            const input = multiEl('input', { type: 'text', id, className: 'player-autocomplete', placeholder: 'Type player name...', value: name || '', autocomplete: 'off', spellcheck: false });
+            const sug = multiEl('div', { className: 'autocomplete-suggestions' });
+            const x = multiEl('button', { type: 'button', className: 'more-remove', textContent: '×' });
+            const range = multiEl('div', { className: 'more-range' });
+            const card = multiEl('div', { className: 'more-card' }, [label, multiEl('div', { className: 'more-line' }, [multiEl('div', { className: 'player-select-wrapper' }, [input, sug]), x])]);
+            const row = { card, label, input, x, range, from: '', to: '' };
+            x.addEventListener('click', () => { T.rows.splice(T.rows.indexOf(row), 1); card.remove(); range.remove(); multiMessage(tab, ''); syncMultiInputs(tab); T.add.focus(); });
+            attachAutocomplete(input, sug);
+            // a picked suggestion fills the box after its own click handler
+            sug.addEventListener('click', () => setTimeout(() => syncMultiInputs(tab), 0));
+            input.addEventListener('change', () => syncMultiInputs(tab));
+            T.rows.push(row); T.list.append(card);
+            if (tab === 'range') document.getElementById('range-more-fields').append(range);
+            syncMultiInputs(tab);
+            if (focus) input.focus();
+        }
+        // labels, the "+" link and each player's own range fields, from what is on the page now
+        function syncMultiInputs(tab) {
+            const T = MULTI_TABS[tab];
+            if (!T) return;
+            T.add.hidden = T.rows.length >= 2;
+            T.add.textContent = T.rows.length ? '+ Compare a fourth player' : '+ Compare a third player';
+            T.rows.forEach((r, i) => {
+                r.label.textContent = 'Player ' + (i + 3);
+                r.input.setAttribute('aria-label', 'Player ' + (i + 3));
+                r.x.setAttribute('aria-label', 'Remove player ' + (i + 3));
+            });
+            // (the message stays until the next Compare: hiding it here would move the button under a click)
+            if (tab !== 'range') return;
+            document.getElementById('range-diff-text').textContent = T.rows.length ? 'Use a different range for each player' : 'Use different range for Player 2';
+            const mode = document.getElementById('range-mode').value, diff = document.getElementById('range-diff-p2').checked;
+            const unit = mode === 'age' ? 'age' : (mode === 'calendar' ? 'year' : 'season #');
+            T.rows.forEach((r, i) => {
+                r.range.textContent = '';
+                r.range.hidden = !diff;
+                if (!diff) return;
+                const name = findPlayerName(r.input.value.trim());
+                if (mode === 'calendar' && name && !isPlayerLoaded(name)) ensurePlayers([name]).then(() => syncMultiInputs('range')).catch(() => {});
+                const years = name && isPlayerLoaded(name) ? getUnionYears([name]) : [];
+                [['from', 'From'], ['to', 'To']].forEach(([k, w]) => {
+                    const id = r.input.id + '-' + k;
+                    let f;
+                    if (mode === 'calendar') {
+                        f = multiEl('select', { id, className: 'range-select' }, years.map(y => multiEl('option', { value: y, textContent: formatSeasonLabel(y) })));
+                        f.disabled = !years.length;
+                        r[k] = years.includes(String(r[k])) ? String(r[k]) : (k === 'from' ? years[0] : years[years.length - 1]) || '';
+                    } else {
+                        f = multiEl('input', { type: 'number', id, className: 'range-number', min: 1 });
+                        if (!r[k] || r[k] > 1000) r[k] = document.getElementById('range-' + k).value;
+                    }
+                    f.value = r[k];
+                    f.addEventListener('change', () => { r[k] = f.value; });
+                    r.range.append(multiEl('div', { className: 'range-control-group' }, [multiEl('label', { htmlFor: id, textContent: 'Player ' + (i + 3) + ' ' + w + ' (' + unit + ')' }), f]));
+                });
+            });
+        }
+        function multiMessage(tab, text) {
+            const m = MULTI_TABS[tab].msg;
+            m.textContent = text; m.hidden = !text;
+        }
+        const multiRows = tab => (MULTI_TABS[tab] ? MULTI_TABS[tab].rows.filter(r => r.input.value.trim()) : []);
+        function clearMultiInputs(tab) {
+            const T = MULTI_TABS[tab];
+            if (T && T.rows.length) { T.rows.forEach(r => { r.card.remove(); r.range.remove(); }); T.rows = []; multiMessage(tab, ''); syncMultiInputs(tab); }
+        }
+        // Players 3 and 4 (and their ranges) from a shared link
+        function fillMultiFromURL(tab, q) {
+            clearMultiInputs(tab);
+            [3, 4].forEach(i => {
+                const name = findPlayerName((q.get('p' + i) || '').trim());
+                if (!name) return;
+                addMultiRow(tab, name, false);
+                const r = MULTI_TABS[tab].rows[MULTI_TABS[tab].rows.length - 1];
+                r.from = parseInt(q.get('from' + i), 10) || ''; r.to = parseInt(q.get('to' + i), 10) || '';
+            });
+            syncMultiInputs(tab);
+            return multiRows(tab).length > 0;
+        }
+
+        // The players on a tab, with their ranges: { specs, mode } or { err }
+        function multiSpecs(tab) {
+            const raw = tab === 'career' ? ['player1-top', 'player2-top'] : ['range-player1', 'range-player2'];
+            const typed = raw.map(id => document.getElementById(id).value.trim()).concat(multiRows(tab).map(r => r.input.value.trim()));
+            if (tab === 'career' && document.querySelectorAll('.extra-player-input').length &&
+                [...document.querySelectorAll('.extra-player-input')].some(i => i.value.trim())) return { err: 'Combined players work with two sides only. Remove the added player, or remove Player 3 and Player 4.' };
+            const specs = [];
+            for (let i = 0; i < typed.length; i++) {
+                if (!typed[i]) return { err: 'Fill in Player ' + (i + 1) + '.' };
+                const name = findPlayerName(typed[i]);
+                if (!name) return { err: '"' + typed[i] + '" was not found. Pick the player from the suggestions.' };
+                if (specs.some(s => s.name === name)) return { err: name + ' is in there twice. Pick different players.' };
+                specs.push({ name, from: null, to: null });
+            }
+            if (tab === 'career') return { specs, mode: null };
+            const mode = document.getElementById('range-mode').value, diff = document.getElementById('range-diff-p2').checked;
+            const num = v => parseInt(v, 10), val = id => num(document.getElementById(id).value), extra = multiRows(tab);
+            specs.forEach((s, i) => {
+                const r = diff && i > 1 ? extra[i - 2] : null;
+                s.from = r ? num(r.from) : val(diff && i === 1 ? 'range-from2' : 'range-from');
+                s.to = r ? num(r.to) : val(diff && i === 1 ? 'range-to2' : 'range-to');
+            });
+            if (specs.some(s => isNaN(s.from) || isNaN(s.to))) return { err: 'Enter a From and a To for the range.' };
+            if (specs.some(s => s.from > s.to)) return { err: '"From" must be less than or equal to "To".' };
+            return { specs, mode, diff };
+        }
+
+        // Who leads a row, by the two-player rules: everyone with the best value, or nobody when all are level or
+        // there is nobody to compare with. In the ALWAYS sections no value means he never won it.
+        const MULTI_ALWAYS = ['ACCOLADES', 'BEST AWARDS RANKING', 'YEARS RECEIVING VOTES', 'SIGNATURE SHOES', 'PLAYOFF SUCCESS'];
+        const MULTI_TRACKED = ['NBA CAREER AVERAGES', 'NBA CAREER TOTALS', 'NBA SEASON PEAK'];
+        const MULTI_UNTRACKED = /steal|block|turnover|three|3p|stl|blk|tov/i;
+        function multiLeaders(vals, least, section, metric) {
+            let c = vals.map((v, i) => ({ i, n: v === null ? NaN : parseNumericValue(v) })).filter(x => !isNaN(x.n));
+            if (MULTI_TRACKED.includes(section) && MULTI_UNTRACKED.test(metric)) c = c.filter(x => x.n !== 0);
+            const always = MULTI_ALWAYS.includes(section);
+            if (!c.length || (c.length < 2 && !(always && c[0].n > 0))) return [];
+            const best = least ? Math.min(...c.map(x => x.n)) : Math.max(...c.map(x => x.n));
+            const top = c.filter(x => x.n === best);
+            return top.length === (always ? vals.length : c.length) ? [] : top.map(x => x.i);
+        }
+        // { section: [{ metric, vals, lead }] }, in the tool's order
+        function multiCategories(cmp) {
+            const years = new Map(cmp.specs.map(s => [s.name, cmp.mode ? computeInRangeYears(s.name, s.from, s.to, cmp.mode) : null]));
+            const keep = (n, y) => years.has(n) && (!years.get(n) || years.get(n).has(parseInt(y, 10)));
+            cmp.specs.forEach(s => { s.years = years.get(s.name); });
+            const orig = {}, cats = {};
+            ['rsStats', 'poStats', 'awards', 'awardVotes', 'salaries', 'nba2k'].forEach(k => { orig[k] = playerData[k]; });
+            const k2 = cmp.mode ? cmp.specs.map(s => build2KCloneForRange(s.name, s.years)).filter(Boolean) : orig.nba2k;
+            try {
+                playerData.rsStats = orig.rsStats.filter(r => keep(r.PLAYER, r.YEAR));
+                playerData.poStats = orig.poStats.filter(r => keep(r.PLAYER, r.YEAR));
+                playerData.awards = orig.awards.filter(r => keep(r['PLAYER / COACH'], r.YEAR));
+                playerData.awardVotes = orig.awardVotes.filter(r => keep(r.PLAYER, r.YEAR));
+                playerData.salaries = orig.salaries.filter(r => keep(r.PLAYER, r.YEAR));
+                playerData.nba2k = k2;
+                let sec = null;
+                (cmp.mode ? buildRangeComparisons() : playerData.comparisons).forEach(c => {
+                    const metric = c['Comparison points'], how = c['Who wins?'], src = c['Wheres the data?'];
+                    if (!how && !src) { sec = metric; cats[sec] = []; return; }
+                    if (!sec || !metric) return;
+                    const vals = cmp.specs.map(s => { const v = getPlayerStat(s.name, metric, src); return v === undefined ? null : v; });
+                    if (vals.every(v => v === null)) return;
+                    if (MULTI_TRACKED.includes(sec) && MULTI_UNTRACKED.test(metric) && vals.every(v => v !== null && parseFloat(v) === 0)) return;
+                    cats[sec].push({ metric, vals, lead: multiLeaders(vals, how === 'Least', sec, metric) });
+                });
+            } finally { Object.assign(playerData, orig); }
+            return cats;
+        }
+
+        function multiURL(cmp) {
+            const url = new URL(window.location);
+            ['mode', 'from', 'to', 'from2', 'to2'].concat(MULTI_PARAMS).forEach(k => url.searchParams.delete(k));
+            cmp.specs.forEach((s, i) => url.searchParams.set('p' + (i + 1), s.name));
+            if (cmp.mode) {
+                url.searchParams.set('mode', cmp.mode === 'age' ? 'ages' : (cmp.mode === 'calendar' ? 'calendar' : 'seasons'));
+                cmp.specs.forEach((s, i) => { if (!i || cmp.diff) { url.searchParams.set('from' + (i ? i + 1 : ''), s.from); url.searchParams.set('to' + (i ? i + 1 : ''), s.to); } });
+            }
+            window.history.pushState({}, '', url);
+            document.title = cmp.specs.map(s => s.name).join(' vs ') + ' - ' + (cmp.mode ? 'NBA Comparison' : 'NBA Career Comparison');
+        }
+        function runMulti(tab) {
+            const cmp = multiSpecs(tab);
+            multiMessage(tab, cmp.err || '');
+            if (cmp.err) return;
+            multiURL(cmp);
+            const out = document.getElementById(tab === 'career' ? 'results' : 'range-results');
+            out.innerHTML = '<div class="loading"><div class="spinner"></div><div>Comparing players…</div></div>';
+            const seq = ++careerCompareSeq;
+            ensurePlayers(cmp.specs.map(s => s.name)).then(() => {
+                if (seq !== careerCompareSeq) return;
+                const cats = multiCategories(cmp);
+                const none = cmp.mode ? cmp.specs.find(s => !playerData.rsStats.some(r => r.PLAYER === s.name && s.years.has(parseInt(r.YEAR, 10)))) : null;
+                if (none) { out.innerHTML = ''; multiMessage(tab, none.name + ' has no seasons in that range.'); return; }
+                out.innerHTML = '<div class="filter-cmp-wrap"></div>';
+                renderMulti(out.firstChild, cmp, cats);
+            }).catch(err => {
+                console.error('[ComparePlayers]', err);
+                if (seq !== careerCompareSeq) return;
+                out.innerHTML = '';
+                multiMessage(tab, "Couldn't load the player database. Try again in a moment.");
+            });
+        }
+
+        // one player's line under his name: his seasons in the range
+        function multiSpan(cmp, s) {
+            if (!cmp.mode) return '';
+            const ys = playerData.rsStats.filter(r => r.PLAYER === s.name && s.years.has(parseInt(r.YEAR, 10))).map(r => parseInt(r.YEAR, 10));
+            const a = Math.min(...ys), b = Math.max(...ys), span = a === b ? formatSeasonLabel(a) : formatSeasonLabel(a) + ' to ' + formatSeasonLabel(b);
+            return cmp.mode === 'calendar' ? span : (cmp.mode === 'age' ? 'Ages ' : 'Seasons ') + s.from + '–' + s.to + ', ' + span;
+        }
+        function renderMulti(wrap, cmp, cats) {
+            const names = cmp.specs.map(s => s.name), n = names.length, hidden = new Set();
+            const nameHtml = nm => playerNameLinks(nm);
+            const num = v => {
+                const t = v === null ? '' : /^\d{4,}$/.test(String(v)) ? Number(v).toLocaleString('en-US') : String(v);
+                return v === null ? '<span class="no-data">–</span>' : `<span class="num" data-full="${hmEsc(t)}">${hmEsc(t)}</span>`;
+            };
+            function render() {
+                const tot = names.map(() => 0), sec = {};
+                Object.keys(cats).forEach(k => {
+                    sec[k] = names.map(() => 0);
+                    if (hidden.has(k)) return;
+                    cats[k].forEach(r => r.lead.forEach(i => { sec[k][i]++; if (k !== 'DRAFT COMBINE') tot[i]++; }));
+                });
+                const best = Math.max(...tot);
+                let html = `<div class="multi-sum" style="--n:${n}">` + names.map((nm, i) =>
+                    `<div class="multi-p s${i + 1}">${playerFace(nm, 'ph', 64)}<div class="multi-name">${nameHtml(nm)}</div>` +
+                    (cmp.mode ? `<div class="multi-span">${hmEsc(multiSpan(cmp, cmp.specs[i]))}</div>` : '') +
+                    `<div class="multi-tot${best > 0 && tot[i] === best ? ' lead' : ''}">${tot[i]}</div></div>`).join('') +
+                    '<p class="multi-note">Categories led. Players tied for the best in a category each get it.</p></div>';
+                Object.keys(cats).forEach((k, ki) => {
+                    if (!cats[k].length) return;
+                    const off = hidden.has(k), id = 'multi-sec-' + ki;
+                    html += `<div class="category-section${off ? ' cmp-section-hidden' : ''}"><div class="category-title" id="${id}">
+                        <label class="cmp-toggle-label" title="Show or hide this section"><input type="checkbox" class="cmp-sec-check" data-section="${hmEsc(k)}" aria-label="Show ${hmEsc(k)}" ${off ? '' : 'checked'}></label>
+                        ${hmEsc(k)}</div>`;
+                    if (!off) {
+                        html += `<div class="cmp-box multi-box"><table class="multi" role="table" aria-labelledby="${id}" style="--n:${n}"><thead role="rowgroup"><tr role="row"><th role="columnheader" class="multi-corner"><span class="sr-only">Category</span></th>` +
+                            names.map((nm, i) => `<th role="columnheader" scope="col" class="s${i + 1}">${playerFace(nm, 'f')}<div class="multi-name">${nameHtml(nm)}</div></th>`).join('') + '</tr></thead><tbody role="rowgroup">' +
+                            threesLast(cats[k]).map(r => `<tr role="row"><th role="rowheader" scope="row">${hmEsc(r.metric)}</th>` + r.vals.map((v, i) =>
+                                `<td role="cell" class="player-value${r.lead.includes(i) ? ' winner s' + (i + 1) : ''}">${num(v)}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>';
+                    }
+                    html += '</div>';
+                });
+                wrap.innerHTML = html;
+                fitMulti(wrap); fitComparison(wrap); watchFit(wrap);
+                wrap.querySelectorAll('.cmp-sec-check').forEach((cb, i) => cb.addEventListener('change', function() {
+                    const s = this.getAttribute('data-section');
+                    if (this.checked) hidden.delete(s); else hidden.add(s);
+                    render();
+                    wrap.querySelectorAll('.cmp-sec-check')[i].focus();
+                }));
+            }
+            render();
+        }
+        // Names in narrow columns: smaller, then "S. Gilgeous-Alexander", then the surname alone (it may break at its
+        // own hyphen). Never cut, never broken inside a word; the full name stays for screen readers.
+        function fitMulti(scope) {
+            const nav = document.getElementById('hm-nav');
+            const stuck = nav && getComputedStyle(nav).position === 'sticky' ? nav.offsetHeight : 0;
+            scope.style.setProperty('--nav-h', stuck + 'px');
+            scope.querySelectorAll('.multi-name').forEach(el => {
+                const pn = el.querySelector('.pn'), full = pn.dataset.full;
+                const set = (t, hy) => { pn.innerHTML = t === full ? nameWords(full) : `<span aria-hidden="true">${nameWords(t, hy)}</span><span class="sr-only">${hmEsc(full)}</span>`; el.style.fontSize = ''; };
+                set(full);
+                if (shrinkToFit(el, 11.5)) return;
+                set(initialName(full));
+                if (shrinkToFit(el, 11.5)) return;
+                set(full.split(/\s+/).slice(1).join(' ') || full, true);
+                shrinkToFit(el, 8.5);
+            });
+        }
+        // ===== end of three or four players =====
     </script>
 </body>
 </html>
