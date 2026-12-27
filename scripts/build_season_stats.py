@@ -6,8 +6,21 @@ Builds data/stats/rs-stats.csv and data/stats/po-stats.csv: the "RS Stats" and
 Why: in Oct 2026 the All-Time Database grew too big for Google to export, and the
 jobs that read these two tabs failed daily. Past seasons never change, so they are
 frozen from the last good copies; only the season in progress is rebuilt, every day,
-from NBA's public storage bucket (the box scores behind cdn.nba.com, which blocks
-servers; no key needed).
+from box scores. No key needed.
+
+Where the current season comes from (the run prints "Source: ..."):
+  regular season  Ball Don't Lie (BDL), through the public export that Stat Streaks
+                  publishes every day (EXPORT_URL below), with NBA.com's game and player ids
+                  backup: NBA's public storage bucket (the box scores behind cdn.nba.com,
+                  which blocks servers), for the whole season, when the export is missing or
+                  broken, lacks a game NBA.com has as finished, or has a player whose NBA
+                  name cannot be found
+  playoffs        always NBA's bucket: the export has no playoffs
+To go back to NBA.com for everything, set SEASON_STATS_SOURCE=nba (in GitHub: Settings >
+Secrets and variables > Actions > Variables). Not set, or "bdl", means BDL.
+Players are matched by NBA id. BDL spells some names differently ("Bobby Portis", NBA.com's
+"Bobby Portis Jr."), so its names are never used: data/stats/player-ids.json keeps NBA.com's
+name for each id, and a new player's comes from the NBA box score of his latest game.
 
   data/stats/rs-frozen.csv      RS Stats through 2025-26: salary-season-finder's copy
                                 of the tab (Oct 16 2026, 2025-26 final), byte for byte,
@@ -37,10 +50,10 @@ Every rebuilt row matches the tab's layout and formats (checked against 2025-26)
   - PO RESULT: First Round / Conf Semis / Conf Finalist / Finalist / Champion from
     the series results; empty while the team is still playing
 Known, accepted differences from the old tab: minutes can differ by 0.1 (NBA rounds
-each game), and a stat NBA corrects after the game may not reach the box score.
+each game; BDL gives whole minutes per game, so a season can be a few minutes off), and a stat NBA corrects after the game may not reach the box score.
 
 Safety, before anything is written (exit 1 leaves every file as committed):
-  - every box score of a finished game must download
+  - every NBA box score the run needs must download
   - past seasons: the new rs-stats.csv / po-stats.csv minus the current season must be
     byte-identical to the committed files minus the current season
   - games played never go down: every player in the committed current-season file is
@@ -60,7 +73,7 @@ import time
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal, ROUND_HALF_UP
 
 import name_guard  # keeps the previous spelling when the sheet misspells a name
@@ -69,6 +82,9 @@ from name_corrections import correct_name  # data-corrections/name-corrections.j
 BUCKET = 'https://nba-prod-us-east-1-mediaops-stats.s3.amazonaws.com/NBA'
 SCHEDULE_URL = BUCKET + '/staticData/scheduleLeagueV2.json'
 BOX_URL = BUCKET + '/liveData/boxscore/boxscore_{}.json'
+# Stat Streaks' daily export of BDL box scores; the manifest links one pair of files per season.
+EXPORT_BASE = 'https://jsierrahoopshype.github.io/nba-stat-streaks/exports/nba-boxscores/'
+EXPORT_URL = EXPORT_BASE + 'manifest.json'
 # The light HoopsMatic spreadsheet's "HM Codes" tab: NBA name -> HoopsHype name.
 HM_CODES_URL = ('https://docs.google.com/spreadsheets/d/1Wxqb2qD848ZEb0jVpVkJfN4-XzKy5qhOmdWMeFTe1ow'
                 '/export?format=csv&gid=1892686525')
@@ -80,6 +96,7 @@ RS_FROZEN = f'{STATS_DIR}/rs-frozen.csv'
 PO_FROZEN = f'{STATS_DIR}/po-frozen.csv'
 RS_OUT = f'{STATS_DIR}/rs-stats.csv'
 PO_OUT = f'{STATS_DIR}/po-stats.csv'
+IDS_OUT = f'{STATS_DIR}/player-ids.json'
 KEPT_OUT = f'{STATS_DIR}/kept-names.json'
 AGE_REF = (2, 8)   # month, day: the tab's "AGE (Feb 1)" is the age on Feb 8
 CRLF = '\r\n'      # the tab's CSV export: CRLF, no line break after the last row
@@ -90,6 +107,9 @@ STATS = [('PTS', 'points'), ('FGM', 'fieldGoalsMade'), ('FGA', 'fieldGoalsAttemp
          ('ORB', 'reboundsOffensive'), ('DRB', 'reboundsDefensive'), ('REB', 'reboundsTotal'),
          ('AST', 'assists'), ('STL', 'steals'), ('BLK', 'blocks'), ('TOV', 'turnovers'),
          ('PF', 'foulsPersonal')]
+# The same stats under the export's names, in STATS order.
+EXPORT_STATS = ('pts', 'fgm', 'fga', 'tpm', 'tpa', 'ftm', 'fta', 'oreb', 'dreb', 'reb',
+                'ast', 'stl', 'blk', 'tov', 'pf')
 
 
 def fail(message):
@@ -260,6 +280,142 @@ def load_boxscores(game_ids):
     return games
 
 
+# ── The BDL export ──
+
+class ExportProblem(Exception):
+    """The export cannot be used for this run; the reason is the message."""
+
+
+def ndjson(raw):
+    return [json.loads(line) for line in raw.decode('utf-8').splitlines() if line.strip()]
+
+
+def adds_up(r):
+    """A possible stat line: no more made than attempted, points and rebounds that sum."""
+    return (r['tpm'] <= r['fgm'] <= r['fga'] and r['tpm'] <= r['tpa'] <= r['fga'] and r['ftm'] <= r['fta']
+            and r['pts'] == 2 * r['fgm'] + r['tpm'] + r['ftm'] and r['reb'] == r['oreb'] + r['dreb']
+            and r['min'] <= 80)   # 48 minutes and six overtimes
+
+
+def load_export(year, scheduled, final_ids):
+    """The season's games from the export, in the shape of NBA's box scores so the rest of
+    the script treats both alike. Raises ExportProblem unless the export is complete: every
+    game NBA.com has as final, and every line sound. scheduled: {gameId: NBA schedule game}."""
+    try:
+        manifest = json.loads(get(EXPORT_URL))
+        entry = manifest['seasons'].get(str(year))
+        if entry is None:
+            raise ExportProblem(f'it has no {year} season')
+        urls = [entry['games_file'], entry['boxscores']]
+        if not all(u.startswith(EXPORT_BASE) for u in urls):
+            raise ExportProblem('its files are not where they should be')
+        game_rows, lines = (ndjson(get(u)) for u in urls)
+        left_out = {k: n for k, n in entry['left_out'].items()
+                    if n and k in ('no_nba_game_id', 'player_lines_left_out', 'players_without_nba_id')}
+        if left_out:
+            raise ExportProblem(f'it says it is incomplete: {left_out}')
+        if (len(game_rows), len(lines)) != (entry['games'], entry['player_lines']):
+            raise ExportProblem(f'its files have {len(game_rows)} games and {len(lines)} player lines, '
+                                f"its manifest says {entry['games']} and {entry['player_lines']}")
+        games = {}
+        for g in game_rows:
+            gid, s = g['gameId'], scheduled.get(g['gameId'])
+            if s is None or gid in games:
+                raise ExportProblem(f'game {gid} is repeated or not a regular-season game')
+            if (g['home'], g['away']) != (s['homeTeam']['teamTricode'], s['awayTeam']['teamTricode']):
+                raise ExportProblem(f"game {gid} is {g['away']} @ {g['home']}, not NBA.com's teams")
+            games[gid] = {'homeTeam': {'teamTricode': g['home'], 'score': g['homeScore'], 'players': []},
+                          'awayTeam': {'teamTricode': g['away'], 'score': g['awayScore'], 'players': []}}
+        seen = set()
+        for r in lines:
+            gid, pid, game = r['gameId'], r['personId'], games[r['gameId']]
+            side = next((t for t in game.values() if t['teamTricode'] == r['team']), None)
+            values = [r['min'], *(r[k] for k in EXPORT_STATS)]
+            if side is None or (gid, pid) in seen or type(pid) is not int \
+                    or not all(type(v) is int and v >= 0 for v in values) or not adds_up(r):
+                raise ExportProblem(f'a bad player line (game {gid}, player {pid})')
+            seen.add((gid, pid))
+            side['players'].append({
+                'personId': pid, 'played': '1',   # players who did not play are not in the export
+                'statistics': {'minutes': f"PT{r['min']}M0.00S",
+                               **{src: r[k] for (_, src), k in zip(STATS, EXPORT_STATS)}}})
+        for gid, game in games.items():
+            for t in game.values():
+                if len(t['players']) < 5 or sum(p['statistics']['points'] for p in t['players']) != t['score']:
+                    raise ExportProblem(f"game {gid}: {t['teamTricode']}'s player lines do not add up to its score")
+    except ExportProblem:
+        raise
+    except Exception as e:   # noqa: BLE001 - whatever is wrong with it, NBA.com is the backup
+        raise ExportProblem(f'missing or broken ({type(e).__name__}: {e})') from e
+    missing = [gid for gid in final_ids if gid not in games]
+    if missing:
+        raise ExportProblem(f'it lacks {len(missing)} finished game(s): '
+                            + ', '.join(label(scheduled[gid]) for gid in missing[:15]))
+    return games
+
+
+def label(g):
+    return f"{g['awayTeam']['teamTricode']} @ {g['homeTeam']['teamTricode']} {g['gameDateEst'][:10]}"
+
+
+def load_ids():
+    """{NBA id: NBA.com's name}; empty if the file is missing or unreadable (it is then
+    filled again from box scores)."""
+    try:
+        return {int(k): v for k, v in json.loads(read(IDS_OUT))['players'].items() if v}
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return {}
+
+
+def name_players(games, order, ids):
+    """Puts NBA.com's name on every export line, by id. Names not in ids yet come from the
+    NBA box score of the player's latest game (added to ids)."""
+    latest = {p['personId']: gid for gid in order for t in games[gid].values() for p in t['players']
+              if p['personId'] not in ids}
+    try:
+        for gid in sorted(set(latest.values())):
+            box = json.loads(get(BOX_URL.format(gid)))['game']
+            for side in ('homeTeam', 'awayTeam'):
+                for p in box[side]['players']:
+                    if latest.get(p['personId']) == gid and p.get('name'):
+                        ids[p['personId']] = p['name']
+    except Exception as e:   # noqa: BLE001
+        raise ExportProblem(f'a new player\'s NBA name could not be looked up ({e})') from e
+    unknown = [f'{pid} (game {gid})' for pid, gid in latest.items() if pid not in ids]
+    if unknown:
+        raise ExportProblem(f"no NBA.com name for player id {', '.join(unknown[:10])}")
+    for g in games.values():
+        for t in g.values():
+            for p in t['players']:
+                p['name'] = ids[p['personId']]
+
+
+def wanted_source():
+    value = os.environ.get('SEASON_STATS_SOURCE', '').strip().lower()
+    if value not in ('', 'bdl', 'nba', 'nba.com'):
+        fail(f'SEASON_STATS_SOURCE is "{value}"; use bdl or nba')
+    return 'nba' if value.startswith('nba') else 'bdl'
+
+
+def regular_season(year, scheduled, final_ids, ids):
+    """(games, their ids in playing order) from BDL's export, or NBA.com's box scores."""
+    def in_order(gids):
+        return sorted(gids, key=lambda gid: (scheduled[gid]['gameDateTimeUTC'], gid))
+    if wanted_source() == 'nba':
+        print('::notice::Source: NBA.com box scores (SEASON_STATS_SOURCE is nba)')
+    else:
+        try:
+            games = load_export(year, scheduled, final_ids)
+            order = in_order(games)
+            name_players(games, order, ids)
+            print(f"::notice::Source: Ball Don't Lie export, {len(order)} games"
+                  + (f', last one {label(scheduled[order[-1]])}' if order else ''))
+            return games, order
+        except ExportProblem as e:
+            print(f"::warning::Source: NBA.com box scores. The Ball Don't Lie export was not used: {e}")
+    return load_boxscores(final_ids), in_order(final_ids)
+
+
 def aggregate(games, order):
     """Per player (by NBA personId): totals, his latest name and team, game count."""
     players = {}
@@ -383,25 +539,43 @@ def build(kind, frozen_path, out_path, year, new_rows):
     return season_path, CRLF.join(new_block), new_out, len(new_block)
 
 
+def warn_missing(scheduled, games):
+    """Says which games should be over by now but are in neither source (a late game NBA.com has
+    not posted yet, or a postponed one)."""
+    over = (datetime.now(timezone.utc) - timedelta(hours=4)).strftime('%Y-%m-%dT%H:%M:%SZ')
+    late = [label(g) for gid, g in scheduled.items()
+            if gid not in games and g['gameDateTimeUTC'] < over and g.get('postponedStatus') != 'Y']
+    if late:
+        print(f"::warning::Not in the stats yet, no final box score: {', '.join(late[:15])}")
+
+
 def main():
     schedule = json.loads(get(SCHEDULE_URL))['leagueSchedule']
     season = schedule['seasonYear']                      # '2026-27'
     year = int(season[:4]) + 1                           # the YEAR column: 2027
-    final = [g for d in schedule['gameDates'] for g in d['games'] if g.get('gameStatus') == 3]
+    every = [g for d in schedule['gameDates'] for g in d['games']]
+    final = [g for g in every if g.get('gameStatus') == 3]
     final.sort(key=lambda g: (g['gameDateTimeUTC'], g['gameId']))
     rs_ids = [g['gameId'] for g in final if g['gameId'].startswith('002')]   # not preseason,
     po_ids = [g['gameId'] for g in final if g['gameId'].startswith('004')]   # play-in or Cup final
     print(f'{season}: {len(rs_ids)} regular-season and {len(po_ids)} playoff games final')
 
     hm, birthdays = load_hm_codes(), load_birthdays()
-    games = load_boxscores(rs_ids + po_ids)
-    rs_players, po_players = aggregate(games, rs_ids), aggregate(games, po_ids)
+    ids = load_ids()
+    scheduled = {g['gameId']: g for g in every if g['gameId'].startswith('002')}
+    rs_games, rs_order = regular_season(year, scheduled, rs_ids, ids)
+    warn_missing(scheduled, rs_games)
+    po_games = load_boxscores(po_ids)
+    rs_players, po_players = aggregate(rs_games, rs_order), aggregate(po_games, po_ids)
+    ids.update({pid: t['NBA_NAME'] for t_all in (rs_players, po_players) for pid, t in t_all.items()})
     kept = keep_names([*rs_players.values(), *po_players.values()], year, hm)
     rs = rs_rows(rs_players, year, hm, birthdays)
-    po_games = {gid: games[gid] for gid in po_ids}
     po = po_rows(po_players, year, hm, birthdays, po_results(po_games))
 
     outputs = [build('rs', RS_FROZEN, RS_OUT, year, rs), build('po', PO_FROZEN, PO_OUT, year, po)]
+    write(IDS_OUT, json.dumps({'_about': "Written by scripts/build_season_stats.py: NBA.com's name for each NBA player "
+                                         'id, for the NB CODE column. Do not edit.',
+                               'players': {str(k): ids[k] for k in sorted(ids)}}, ensure_ascii=False, indent=1) + '\n')
     write(KEPT_OUT, json.dumps({'_about': 'Written every night by scripts/build_season_stats.py: sheet spellings '
                                           'the name check replaced (scripts/name_guard.py). Do not edit.',
                                 'renames': kept}, ensure_ascii=False, indent=2) + '\n')
