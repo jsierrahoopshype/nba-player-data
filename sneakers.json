@@ -1,667 +1,145 @@
 [
-  {
-    "PLAYER": "LeBron James",
-    "BRAND": "Nike",
-    "NUMBER_OF_SHOES": 41,
-    "FIRST_YEAR": 2003,
-    "LAST_YEAR": 2025
-  },
-  {
-    "PLAYER": "Michael Jordan",
-    "BRAND": "Jordan",
-    "NUMBER_OF_SHOES": 40,
-    "FIRST_YEAR": 1984,
-    "LAST_YEAR": 2025
-  },
-  {
-    "PLAYER": "Kobe Bryant",
-    "BRAND": "adidas (prior), Nike",
-    "NUMBER_OF_SHOES": 35,
-    "FIRST_YEAR": 1997,
-    "LAST_YEAR": 2021
-  },
-  {
-    "PLAYER": "Kevin Durant",
-    "BRAND": "Nike",
-    "NUMBER_OF_SHOES": 26,
-    "FIRST_YEAR": 2009,
-    "LAST_YEAR": 2023
-  },
-  {
-    "PLAYER": "Dwyane Wade",
-    "BRAND": "Li-Ning, Jordan, Converse (prior)",
-    "NUMBER_OF_SHOES": 21,
-    "FIRST_YEAR": 2005,
-    "LAST_YEAR": 2024
-  },
-  {
-    "PLAYER": "Allen Iverson",
-    "BRAND": "Reebok",
-    "NUMBER_OF_SHOES": 18,
-    "FIRST_YEAR": 1996,
-    "LAST_YEAR": 2022
-  },
-  {
-    "PLAYER": "Derrick Rose",
-    "BRAND": "adidas",
-    "NUMBER_OF_SHOES": 16,
-    "FIRST_YEAR": 2010,
-    "LAST_YEAR": 2022
-  },
-  {
-    "PLAYER": "Kevin Garnett",
-    "BRAND": "Anta, adidas, And1, Nike (prior)",
-    "NUMBER_OF_SHOES": 15,
-    "FIRST_YEAR": 1998,
-    "LAST_YEAR": 2016
-  },
-  {
-    "PLAYER": "Carmelo Anthony",
-    "BRAND": "Jordan",
-    "NUMBER_OF_SHOES": 13,
-    "FIRST_YEAR": 2004,
-    "LAST_YEAR": 2017
-  },
-  {
-    "PLAYER": "Chris Paul",
-    "BRAND": "Jordan",
-    "NUMBER_OF_SHOES": 13,
-    "FIRST_YEAR": 2008,
-    "LAST_YEAR": 2020
-  },
-  {
-    "PLAYER": "Stephen Curry",
-    "BRAND": "Under Armour",
-    "NUMBER_OF_SHOES": 12,
-    "FIRST_YEAR": 2014,
-    "LAST_YEAR": 2024
-  },
-  {
-    "PLAYER": "Shaquille O'Neal",
-    "BRAND": "Reebok, Li-Ning",
-    "NUMBER_OF_SHOES": 12,
-    "FIRST_YEAR": 1993,
-    "LAST_YEAR": 2004
-  },
-  {
-    "PLAYER": "Shane Battier",
-    "BRAND": "Peak, Oakley (prior)",
-    "NUMBER_OF_SHOES": 11,
-    "FIRST_YEAR": 2002,
-    "LAST_YEAR": 2014
-  },
-  {
-    "PLAYER": "Kyrie Irving",
-    "BRAND": "Nike (prior); ANTA",
-    "NUMBER_OF_SHOES": 10,
-    "FIRST_YEAR": 2014,
-    "LAST_YEAR": 2024
-  },
-  {
-    "PLAYER": "Klay Thompson",
-    "BRAND": "Anta",
-    "NUMBER_OF_SHOES": 10,
-    "FIRST_YEAR": 2015,
-    "LAST_YEAR": 2024
-  },
-  {
-    "PLAYER": "Damian Lillard",
-    "BRAND": "adidas",
-    "NUMBER_OF_SHOES": 9,
-    "FIRST_YEAR": 2015,
-    "LAST_YEAR": 2024
-  },
-  {
-    "PLAYER": "Dwight Howard",
-    "BRAND": "Peak, adidas (prior)",
-    "NUMBER_OF_SHOES": 9,
-    "FIRST_YEAR": 2010,
-    "LAST_YEAR": 2017
-  },
-  {
-    "PLAYER": "James Harden",
-    "BRAND": "adidas",
-    "NUMBER_OF_SHOES": 8,
-    "FIRST_YEAR": 2016,
-    "LAST_YEAR": 2024
-  },
-  {
-    "PLAYER": "Metta World Peace",
-    "BRAND": "Panda's Friend, Peak, Ball'N, Protege, K1X, LA Gear",
-    "NUMBER_OF_SHOES": 8,
-    "FIRST_YEAR": 2004,
-    "LAST_YEAR": 2011
-  },
-  {
-    "PLAYER": "Charles Barkley",
-    "BRAND": "Nike",
-    "NUMBER_OF_SHOES": 8,
-    "FIRST_YEAR": 1993,
-    "LAST_YEAR": 1998
-  },
-  {
-    "PLAYER": "Tony Parker",
-    "BRAND": "Peak",
-    "NUMBER_OF_SHOES": 7,
-    "FIRST_YEAR": 2014,
-    "LAST_YEAR": 2020
-  },
-  {
-    "PLAYER": "Scottie Pippen",
-    "BRAND": "Nike",
-    "NUMBER_OF_SHOES": 7,
-    "FIRST_YEAR": 1996,
-    "LAST_YEAR": 2015
-  },
-  {
-    "PLAYER": "Gary Payton",
-    "BRAND": "Nike",
-    "NUMBER_OF_SHOES": 7,
-    "FIRST_YEAR": 1997,
-    "LAST_YEAR": 2002
-  },
-  {
-    "PLAYER": "Tim Duncan",
-    "BRAND": "adidas, Nike (prior)",
-    "NUMBER_OF_SHOES": 7,
-    "FIRST_YEAR": 1998,
-    "LAST_YEAR": 2007
-  },
-  {
-    "PLAYER": "Grant Hill",
-    "BRAND": "Fila",
-    "NUMBER_OF_SHOES": 7,
-    "FIRST_YEAR": 1995,
-    "LAST_YEAR": 2001
-  },
-  {
-    "PLAYER": "Clyde Frazier",
-    "BRAND": "Puma",
-    "NUMBER_OF_SHOES": 7,
-    "FIRST_YEAR": 1971,
-    "LAST_YEAR": 1976
-  },
-  {
-    "PLAYER": "Vince Carter",
-    "BRAND": "Nike, Puma (prior)",
-    "NUMBER_OF_SHOES": 7,
-    "FIRST_YEAR": 1999,
-    "LAST_YEAR": 2006
-  },
-  {
-    "PLAYER": "LaMelo Ball",
-    "BRAND": "Puma, BBB (prior)",
-    "NUMBER_OF_SHOES": 6,
-    "FIRST_YEAR": 2017,
-    "LAST_YEAR": 2025
-  },
-  {
-    "PLAYER": "Paul George",
-    "BRAND": "Nike",
-    "NUMBER_OF_SHOES": 6,
-    "FIRST_YEAR": 2017,
-    "LAST_YEAR": 2022
-  },
-  {
-    "PLAYER": "Russell Westbrook",
-    "BRAND": "Jordan",
-    "NUMBER_OF_SHOES": 6,
-    "FIRST_YEAR": 2018,
-    "LAST_YEAR": 2023
-  },
-  {
-    "PLAYER": "Giannis Antetokounmpo",
-    "BRAND": "Nike",
-    "NUMBER_OF_SHOES": 6,
-    "FIRST_YEAR": 2019,
-    "LAST_YEAR": 2024
-  },
-  {
-    "PLAYER": "Rajon Rondo",
-    "BRAND": "Anta",
-    "NUMBER_OF_SHOES": 6,
-    "FIRST_YEAR": 2014,
-    "LAST_YEAR": 2019
-  },
-  {
-    "PLAYER": "Hakeem Olajuwon",
-    "BRAND": "Etonic, Spalding (prior), LA Gear (prior)",
-    "NUMBER_OF_SHOES": 6,
-    "FIRST_YEAR": 1984,
-    "LAST_YEAR": 2014
-  },
-  {
-    "PLAYER": "Bob Cousy",
-    "BRAND": "Randolph Manufacturing, PF",
-    "NUMBER_OF_SHOES": 6,
-    "FIRST_YEAR": 1960,
-    "LAST_YEAR": 1964
-  },
-  {
-    "PLAYER": "Gordon Hayward",
-    "BRAND": "Anta",
-    "NUMBER_OF_SHOES": 5,
-    "FIRST_YEAR": 2020,
-    "LAST_YEAR": 2024
-  },
-  {
-    "PLAYER": "Langston Galloway",
-    "BRAND": "ETHICS, Q4 (prior)",
-    "NUMBER_OF_SHOES": 5,
-    "FIRST_YEAR": 2018,
-    "LAST_YEAR": 2022
-  },
-  {
-    "PLAYER": "John Wall",
-    "BRAND": "adidas, Reebok (prior)",
-    "NUMBER_OF_SHOES": 5,
-    "FIRST_YEAR": 2010,
-    "LAST_YEAR": 2015
-  },
-  {
-    "PLAYER": "Chris Webber",
-    "BRAND": "Dada Supreme, Fila, Nike (prior)",
-    "NUMBER_OF_SHOES": 5,
-    "FIRST_YEAR": 1995,
-    "LAST_YEAR": 2002
-  },
-  {
-    "PLAYER": "Dennis Rodman",
-    "BRAND": "Converse, Nike (prior)",
-    "NUMBER_OF_SHOES": 5,
-    "FIRST_YEAR": 1996,
-    "LAST_YEAR": 1999
-  },
-  {
-    "PLAYER": "Shawn Kemp",
-    "BRAND": "Reebok",
-    "NUMBER_OF_SHOES": 5,
-    "FIRST_YEAR": 1994,
-    "LAST_YEAR": 1998
-  },
-  {
-    "PLAYER": "Patrick Ewing",
-    "BRAND": "Ewing Athletics, adidas",
-    "NUMBER_OF_SHOES": 5,
-    "FIRST_YEAR": 1986,
-    "LAST_YEAR": 1993
-  },
-  {
-    "PLAYER": "Luka Doncic",
-    "BRAND": "Jordan",
-    "NUMBER_OF_SHOES": 4,
-    "FIRST_YEAR": 2022,
-    "LAST_YEAR": 2025
-  },
-  {
-    "PLAYER": "Jayson Tatum",
-    "BRAND": "Jordan",
-    "NUMBER_OF_SHOES": 4,
-    "FIRST_YEAR": 2023,
-    "LAST_YEAR": 2025
-  },
-  {
-    "PLAYER": "Zion Williamson",
-    "BRAND": "Jordan",
-    "NUMBER_OF_SHOES": 4,
-    "FIRST_YEAR": 2021,
-    "LAST_YEAR": 2025
-  },
-  {
-    "PLAYER": "Kawhi Leonard",
-    "BRAND": "New Balance",
-    "NUMBER_OF_SHOES": 4,
-    "FIRST_YEAR": 2020,
-    "LAST_YEAR": 2023
-  },
-  {
-    "PLAYER": "Spencer Dinwiddie",
-    "BRAND": "361 Degrees, K8RIOS (prior)",
-    "NUMBER_OF_SHOES": 4,
-    "FIRST_YEAR": 2018,
-    "LAST_YEAR": 2022
-  },
-  {
-    "PLAYER": "Julius Erving",
-    "BRAND": "Converse",
-    "NUMBER_OF_SHOES": 4,
-    "FIRST_YEAR": 1976,
-    "LAST_YEAR": 2011
-  },
-  {
-    "PLAYER": "Kareem Abdul-Jabbar",
-    "BRAND": "LA Gear, adidas",
-    "NUMBER_OF_SHOES": 4,
-    "FIRST_YEAR": 1977,
-    "LAST_YEAR": 2001
-  },
-  {
-    "PLAYER": "Xavier McDaniel",
-    "BRAND": "Xanthus, Spot-Bilt (prior)",
-    "NUMBER_OF_SHOES": 4,
-    "FIRST_YEAR": 1987,
-    "LAST_YEAR": 1995
-  },
-  {
-    "PLAYER": "Austin Reaves",
-    "BRAND": "Rigorer",
-    "NUMBER_OF_SHOES": 3,
-    "FIRST_YEAR": 2023,
-    "LAST_YEAR": 2025
-  },
-  {
-    "PLAYER": "Ja Morant",
-    "BRAND": "Nike",
-    "NUMBER_OF_SHOES": 3,
-    "FIRST_YEAR": 2023,
-    "LAST_YEAR": 2025
-  },
-  {
-    "PLAYER": "CJ McCollum",
-    "BRAND": "Li-Ning",
-    "NUMBER_OF_SHOES": 3,
-    "FIRST_YEAR": 2022,
-    "LAST_YEAR": 2024
-  },
-  {
-    "PLAYER": "Trae Young",
-    "BRAND": "adidas",
-    "NUMBER_OF_SHOES": 3,
-    "FIRST_YEAR": 2021,
-    "LAST_YEAR": 2023
-  },
-  {
-    "PLAYER": "Lonzo Ball",
-    "BRAND": "BBB",
-    "NUMBER_OF_SHOES": 3,
-    "FIRST_YEAR": 2017,
-    "LAST_YEAR": 2019
-  },
-  {
-    "PLAYER": "Jamal Crawford",
-    "BRAND": "Brandblack",
-    "NUMBER_OF_SHOES": 3,
-    "FIRST_YEAR": 2014,
-    "LAST_YEAR": 2016
-  },
-  {
-    "PLAYER": "Baron Davis",
-    "BRAND": "Li-Ning",
-    "NUMBER_OF_SHOES": 3,
-    "FIRST_YEAR": 2010,
-    "LAST_YEAR": 2011
-  },
-  {
-    "PLAYER": "Jason Kidd",
-    "BRAND": "Peak, Nike (prior)",
-    "NUMBER_OF_SHOES": 3,
-    "FIRST_YEAR": 1997,
-    "LAST_YEAR": 2008
-  },
-  {
-    "PLAYER": "Latrell Sprewell",
-    "BRAND": "Dada Supreme, And1, Converse (prior)",
-    "NUMBER_OF_SHOES": 3,
-    "FIRST_YEAR": 1994,
-    "LAST_YEAR": 2003
-  },
-  {
-    "PLAYER": "Jerry Stackhouse",
-    "BRAND": "Fila",
-    "NUMBER_OF_SHOES": 3,
-    "FIRST_YEAR": 1996,
-    "LAST_YEAR": 1999
-  },
-  {
-    "PLAYER": "Karl Malone",
-    "BRAND": "Apex, LA Gear (prior)",
-    "NUMBER_OF_SHOES": 3,
-    "FIRST_YEAR": 1991,
-    "LAST_YEAR": 1997
-  },
-  {
-    "PLAYER": "Magic Johnson",
-    "BRAND": "Converse, MVP",
-    "NUMBER_OF_SHOES": 3,
-    "FIRST_YEAR": 1986,
-    "LAST_YEAR": 1996
-  },
-  {
-    "PLAYER": "Anthony Edwards",
-    "BRAND": "adidas",
-    "NUMBER_OF_SHOES": 2,
-    "FIRST_YEAR": 2023,
-    "LAST_YEAR": 2025
-  },
-  {
-    "PLAYER": "Devin Booker",
-    "BRAND": "Nike",
-    "NUMBER_OF_SHOES": 2,
-    "FIRST_YEAR": 2024,
-    "LAST_YEAR": 2025
-  },
-  {
-    "PLAYER": "Andrew Wiggins",
-    "BRAND": "Peak",
-    "NUMBER_OF_SHOES": 2,
-    "FIRST_YEAR": 2023,
-    "LAST_YEAR": 2023
-  },
-  {
-    "PLAYER": "Jimmy Butler",
-    "BRAND": "Li-Ning",
-    "NUMBER_OF_SHOES": 2,
-    "FIRST_YEAR": 2022,
-    "LAST_YEAR": 2023
-  },
-  {
-    "PLAYER": "Brandon Jennings",
-    "BRAND": "Under Armour",
-    "NUMBER_OF_SHOES": 2,
-    "FIRST_YEAR": 2010,
-    "LAST_YEAR": 2011
-  },
-  {
-    "PLAYER": "Kevin Love",
-    "BRAND": "361",
-    "NUMBER_OF_SHOES": 2,
-    "FIRST_YEAR": 2011,
-    "LAST_YEAR": 2012
-  },
-  {
-    "PLAYER": "Gilbert Arenas",
-    "BRAND": "adidas",
-    "NUMBER_OF_SHOES": 2,
-    "FIRST_YEAR": 2006,
-    "LAST_YEAR": 2007
-  },
-  {
-    "PLAYER": "Steve Francis",
-    "BRAND": "Reebok",
-    "NUMBER_OF_SHOES": 2,
-    "FIRST_YEAR": 2001,
-    "LAST_YEAR": 2002
-  },
-  {
-    "PLAYER": "Ben Wallace",
-    "BRAND": "And1, Starbury (prior)",
-    "NUMBER_OF_SHOES": 2,
-    "FIRST_YEAR": 2003,
-    "LAST_YEAR": 2007
-  },
-  {
-    "PLAYER": "Eddie Jones",
-    "BRAND": "Jordan",
-    "NUMBER_OF_SHOES": 2,
-    "FIRST_YEAR": 1999,
-    "LAST_YEAR": 2000
-  },
-  {
-    "PLAYER": "Antoine Walker",
-    "BRAND": "adidas",
-    "NUMBER_OF_SHOES": 2,
-    "FIRST_YEAR": 1998,
-    "LAST_YEAR": 1999
-  },
-  {
-    "PLAYER": "David Robinson",
-    "BRAND": "Nike",
-    "NUMBER_OF_SHOES": 2,
-    "FIRST_YEAR": 1979,
-    "LAST_YEAR": 1999
-  },
-  {
-    "PLAYER": "Vin Baker",
-    "BRAND": "Jordan",
-    "NUMBER_OF_SHOES": 2,
-    "FIRST_YEAR": 1998,
-    "LAST_YEAR": 1999
-  },
-  {
-    "PLAYER": "Alonzo Mourning",
-    "BRAND": "Nike",
-    "NUMBER_OF_SHOES": 2,
-    "FIRST_YEAR": 1997,
-    "LAST_YEAR": 1998
-  },
-  {
-    "PLAYER": "Stephon Marbury",
-    "BRAND": "And1",
-    "NUMBER_OF_SHOES": 2,
-    "FIRST_YEAR": 1996,
-    "LAST_YEAR": 1997
-  },
-  {
-    "PLAYER": "Isiah Thomas",
-    "BRAND": "Asics, Puma (prior)",
-    "NUMBER_OF_SHOES": 2,
-    "FIRST_YEAR": 1989,
-    "LAST_YEAR": 1990
-  },
-  {
-    "PLAYER": "James Worthy",
-    "BRAND": "New Balance",
-    "NUMBER_OF_SHOES": 2,
-    "FIRST_YEAR": 1986,
-    "LAST_YEAR": 1986
-  },
-  {
-    "PLAYER": "Earl Monroe",
-    "BRAND": "Jordache, PONY",
-    "NUMBER_OF_SHOES": 2,
-    "FIRST_YEAR": 1980,
-    "LAST_YEAR": 1981
-  },
-  {
-    "PLAYER": "Cade Cunningham",
-    "BRAND": "Nike",
-    "NUMBER_OF_SHOES": 1,
-    "FIRST_YEAR": 2026,
-    "LAST_YEAR": 2026
-  },
-  {
-    "PLAYER": "Scoot Henderson",
-    "BRAND": "Puma",
-    "NUMBER_OF_SHOES": 1,
-    "FIRST_YEAR": 2023,
-    "LAST_YEAR": 2023
-  },
-  {
-    "PLAYER": "Joel Embiid",
-    "BRAND": "Under Armour",
-    "NUMBER_OF_SHOES": 1,
-    "FIRST_YEAR": 2020,
-    "LAST_YEAR": 2020
-  },
-  {
-    "PLAYER": "Matthew Dellavedova",
-    "BRAND": "Peak",
-    "NUMBER_OF_SHOES": 1,
-    "FIRST_YEAR": 2017,
-    "LAST_YEAR": 2017
-  },
-  {
-    "PLAYER": "Monta Ellis",
-    "BRAND": "And1",
-    "NUMBER_OF_SHOES": 1,
-    "FIRST_YEAR": 2011,
-    "LAST_YEAR": 2011
-  },
-  {
-    "PLAYER": "Luis Scola",
-    "BRAND": "Anta",
-    "NUMBER_OF_SHOES": 1,
-    "FIRST_YEAR": 2007,
-    "LAST_YEAR": 2007
-  },
-  {
-    "PLAYER": "Larry Bird",
-    "BRAND": "Converse",
-    "NUMBER_OF_SHOES": 1,
-    "FIRST_YEAR": 1986,
-    "LAST_YEAR": 1986
-  },
-  {
-    "PLAYER": "John Salley",
-    "BRAND": "Osaga",
-    "NUMBER_OF_SHOES": 1,
-    "FIRST_YEAR": 1990,
-    "LAST_YEAR": 1990
-  },
-  {
-    "PLAYER": "Drazen Petrovic",
-    "BRAND": "Kronos",
-    "NUMBER_OF_SHOES": 1,
-    "FIRST_YEAR": 1986,
-    "LAST_YEAR": 1986
-  },
-  {
-    "PLAYER": "Spud Webb",
-    "BRAND": "PONY",
-    "NUMBER_OF_SHOES": 1,
-    "FIRST_YEAR": 1985,
-    "LAST_YEAR": 1985
-  },
-  {
-    "PLAYER": "Ralph Sampson",
-    "BRAND": "Puma",
-    "NUMBER_OF_SHOES": 1,
-    "FIRST_YEAR": 1984,
-    "LAST_YEAR": 1984
-  },
-  {
-    "PLAYER": "LaPhonso Ellis",
-    "BRAND": "PONY",
-    "NUMBER_OF_SHOES": 1,
-    "FIRST_YEAR": 1985,
-    "LAST_YEAR": 1985
-  },
-  {
-    "PLAYER": "Dominique Wilkins",
-    "BRAND": "Brooks",
-    "NUMBER_OF_SHOES": 1,
-    "FIRST_YEAR": 1983,
-    "LAST_YEAR": 1983
-  },
-  {
-    "PLAYER": "David Thompson",
-    "BRAND": "PONY",
-    "NUMBER_OF_SHOES": 1,
-    "FIRST_YEAR": 1979,
-    "LAST_YEAR": 1979
-  },
-  {
-    "PLAYER": "Bob McAdoo",
-    "BRAND": "PONY",
-    "NUMBER_OF_SHOES": 1,
-    "FIRST_YEAR": 1976,
-    "LAST_YEAR": 1976
-  },
-  {
-    "PLAYER": "Willis Reed",
-    "BRAND": "Voit",
-    "NUMBER_OF_SHOES": 1,
-    "FIRST_YEAR": 1970,
-    "LAST_YEAR": 1970
-  }
+{"PLAYER":"Aaron Gordon","BRAND":"361 Degrees","NUMBER_OF_SHOES":6,"FIRST_YEAR":2020,"LAST_YEAR":2025,"COULD_BE":6,"DONE":true,"SECONDARY":0,"SLUG":"aaron-gordon"},
+{"PLAYER":"Al Harrington","BRAND":"Protege","NUMBER_OF_SHOES":1,"FIRST_YEAR":2008,"LAST_YEAR":2008,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"al-harrington"},
+{"PLAYER":"Allen Iverson","BRAND":"Reebok","NUMBER_OF_SHOES":15,"FIRST_YEAR":1996,"LAST_YEAR":2014,"COULD_BE":15,"DONE":true,"SECONDARY":3,"SLUG":"allen-iverson"},
+{"PLAYER":"Alonzo Mourning","BRAND":"Nike","NUMBER_OF_SHOES":1,"FIRST_YEAR":1997,"LAST_YEAR":1997,"COULD_BE":2,"DONE":false,"SECONDARY":0,"SLUG":"alonzo-mourning"},
+{"PLAYER":"Andrew Wiggins","BRAND":"PEAK","NUMBER_OF_SHOES":5,"FIRST_YEAR":2022,"LAST_YEAR":2026,"COULD_BE":5,"DONE":false,"SECONDARY":0,"SLUG":"andrew-wiggins"},
+{"PLAYER":"Anfernee Hardaway","BRAND":"Nike","NUMBER_OF_SHOES":6,"FIRST_YEAR":1995,"LAST_YEAR":2015,"COULD_BE":6,"DONE":true,"SECONDARY":0,"SLUG":"penny-hardaway"},
+{"PLAYER":"Anthony Edwards","BRAND":"adidas","NUMBER_OF_SHOES":3,"FIRST_YEAR":2023,"LAST_YEAR":2026,"COULD_BE":3,"DONE":false,"SECONDARY":1,"SLUG":"anthony-edwards"},
+{"PLAYER":"Antoine Walker","BRAND":"adidas","NUMBER_OF_SHOES":1,"FIRST_YEAR":1998,"LAST_YEAR":1998,"COULD_BE":2,"DONE":false,"SECONDARY":0,"SLUG":"antoine-walker"},
+{"PLAYER":"Austin Reaves","BRAND":"Rigorer","NUMBER_OF_SHOES":3,"FIRST_YEAR":2023,"LAST_YEAR":2025,"COULD_BE":3,"DONE":false,"SECONDARY":0,"SLUG":"austin-reaves"},
+{"PLAYER":"Baron Davis","BRAND":"Li-Ning","NUMBER_OF_SHOES":4,"FIRST_YEAR":2009,"LAST_YEAR":2010,"COULD_BE":4,"DONE":false,"SECONDARY":0,"SLUG":"baron-davis"},
+{"PLAYER":"Ben Wallace","BRAND":"Starbury","NUMBER_OF_SHOES":1,"FIRST_YEAR":2007,"LAST_YEAR":2007,"COULD_BE":2,"DONE":false,"SECONDARY":0,"SLUG":"ben-wallace"},
+{"PLAYER":"Billy Ray Bates","BRAND":"Grosby","NUMBER_OF_SHOES":1,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"billy-ray-bates"},
+{"PLAYER":"Bob Cousy","BRAND":"P.F. Flyers, Randolph Manufacturing","NUMBER_OF_SHOES":2,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":6,"DONE":false,"SECONDARY":0,"SLUG":"bob-cousy"},
+{"PLAYER":"Bob McAdoo","BRAND":"PONY","NUMBER_OF_SHOES":1,"FIRST_YEAR":1976,"LAST_YEAR":1976,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"bob-mcadoo"},
+{"PLAYER":"Bobby Hurley","BRAND":"ITZ","NUMBER_OF_SHOES":1,"FIRST_YEAR":1993,"LAST_YEAR":1993,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"bobby-hurley"},
+{"PLAYER":"Brandin Podziemski","BRAND":"Rigorer","NUMBER_OF_SHOES":1,"FIRST_YEAR":2024,"LAST_YEAR":2024,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"brandin-podziemski"},
+{"PLAYER":"Brandon Jennings","BRAND":"Under Armour","NUMBER_OF_SHOES":2,"FIRST_YEAR":2010,"LAST_YEAR":2011,"COULD_BE":2,"DONE":false,"SECONDARY":0,"SLUG":"brandon-jennings"},
+{"PLAYER":"CJ McCollum","BRAND":"Li-Ning","NUMBER_OF_SHOES":3,"FIRST_YEAR":2021,"LAST_YEAR":2023,"COULD_BE":3,"DONE":true,"SECONDARY":0,"SLUG":"cj-mccollum"},
+{"PLAYER":"Cade Cunningham","BRAND":"","NUMBER_OF_SHOES":0,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"cade-cunningham"},
+{"PLAYER":"Carmelo Anthony","BRAND":"Jordan","NUMBER_OF_SHOES":13,"FIRST_YEAR":2004,"LAST_YEAR":2016,"COULD_BE":13,"DONE":true,"SECONDARY":0,"SLUG":"carmelo-anthony"},
+{"PLAYER":"Chandler Parsons","BRAND":"ANTA","NUMBER_OF_SHOES":2,"FIRST_YEAR":2013,"LAST_YEAR":2014,"COULD_BE":2,"DONE":false,"SECONDARY":0,"SLUG":"chandler-parsons"},
+{"PLAYER":"Charles Barkley","BRAND":"Nike","NUMBER_OF_SHOES":7,"FIRST_YEAR":1993,"LAST_YEAR":1996,"COULD_BE":8,"DONE":false,"SECONDARY":0,"SLUG":"charles-barkley"},
+{"PLAYER":"Chauncey Billups","BRAND":"adidas","NUMBER_OF_SHOES":1,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"chauncey-billups"},
+{"PLAYER":"Chris Paul","BRAND":"Jordan","NUMBER_OF_SHOES":12,"FIRST_YEAR":2007,"LAST_YEAR":2018,"COULD_BE":12,"DONE":true,"SECONDARY":0,"SLUG":"chris-paul"},
+{"PLAYER":"Chris Webber","BRAND":"Nike, FILA, Dada Supreme","NUMBER_OF_SHOES":3,"FIRST_YEAR":1995,"LAST_YEAR":2001,"COULD_BE":5,"DONE":false,"SECONDARY":0,"SLUG":"chris-webber"},
+{"PLAYER":"Chuck Hayes","BRAND":"Qiaodan","NUMBER_OF_SHOES":1,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"chuck-hayes"},
+{"PLAYER":"D'Angelo Russell","BRAND":"Li-Ning","NUMBER_OF_SHOES":2,"FIRST_YEAR":2024,"LAST_YEAR":2025,"COULD_BE":2,"DONE":false,"SECONDARY":0,"SLUG":"d-angelo-russell"},
+{"PLAYER":"Damian Lillard","BRAND":"adidas","NUMBER_OF_SHOES":10,"FIRST_YEAR":2014,"LAST_YEAR":2024,"COULD_BE":10,"DONE":true,"SECONDARY":0,"SLUG":"damian-lillard"},
+{"PLAYER":"Darryl Dawkins","BRAND":"PONY","NUMBER_OF_SHOES":1,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"darryl-dawkins"},
+{"PLAYER":"David Robinson","BRAND":"","NUMBER_OF_SHOES":0,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":2,"DONE":false,"SECONDARY":0,"SLUG":"david-robinson"},
+{"PLAYER":"David Thompson","BRAND":"PONY","NUMBER_OF_SHOES":1,"FIRST_YEAR":1979,"LAST_YEAR":1979,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"david-thompson"},
+{"PLAYER":"De'Aaron Fox","BRAND":"Under Armour","NUMBER_OF_SHOES":3,"FIRST_YEAR":2024,"LAST_YEAR":2026,"COULD_BE":3,"DONE":true,"SECONDARY":0,"SLUG":"de-aaron-fox"},
+{"PLAYER":"Dee Brown (1968)","BRAND":"Reebok","NUMBER_OF_SHOES":1,"FIRST_YEAR":1992,"LAST_YEAR":1992,"COULD_BE":1,"DONE":true,"SECONDARY":0,"SLUG":"dee-brown"},
+{"PLAYER":"Dennis Rodman","BRAND":"Nike, Converse","NUMBER_OF_SHOES":4,"FIRST_YEAR":1996,"LAST_YEAR":1997,"COULD_BE":5,"DONE":false,"SECONDARY":0,"SLUG":"dennis-rodman"},
+{"PLAYER":"Derrick Rose","BRAND":"adidas","NUMBER_OF_SHOES":11,"FIRST_YEAR":2010,"LAST_YEAR":2020,"COULD_BE":11,"DONE":true,"SECONDARY":2,"SLUG":"derrick-rose"},
+{"PLAYER":"Devin Booker","BRAND":"Nike","NUMBER_OF_SHOES":2,"FIRST_YEAR":2023,"LAST_YEAR":2025,"COULD_BE":2,"DONE":false,"SECONDARY":0,"SLUG":"devin-booker"},
+{"PLAYER":"Dikembe Mutombo","BRAND":"adidas","NUMBER_OF_SHOES":2,"FIRST_YEAR":1993,"LAST_YEAR":1993,"COULD_BE":3,"DONE":false,"SECONDARY":0,"SLUG":"dikembe-mutombo"},
+{"PLAYER":"Dominique Wilkins","BRAND":"Reebok","NUMBER_OF_SHOES":1,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":2,"DONE":false,"SECONDARY":0,"SLUG":"dominique-wilkins"},
+{"PLAYER":"Donovan Mitchell","BRAND":"adidas","NUMBER_OF_SHOES":8,"FIRST_YEAR":2019,"LAST_YEAR":2026,"COULD_BE":8,"DONE":false,"SECONDARY":0,"SLUG":"donovan-mitchell"},
+{"PLAYER":"Drazen Petrovic","BRAND":"Kronos","NUMBER_OF_SHOES":1,"FIRST_YEAR":1986,"LAST_YEAR":1986,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"drazen-petrovic"},
+{"PLAYER":"Dwight Howard","BRAND":"adidas, PEAK","NUMBER_OF_SHOES":10,"FIRST_YEAR":2010,"LAST_YEAR":2018,"COULD_BE":12,"DONE":false,"SECONDARY":0,"SLUG":"dwight-howard"},
+{"PLAYER":"Dwyane Wade","BRAND":"Converse, Jordan, Li-Ning","NUMBER_OF_SHOES":18,"FIRST_YEAR":2005,"LAST_YEAR":2025,"COULD_BE":21,"DONE":false,"SECONDARY":2,"SLUG":"dwyane-wade"},
+{"PLAYER":"Earl Monroe","BRAND":"Jordache","NUMBER_OF_SHOES":1,"FIRST_YEAR":1981,"LAST_YEAR":1981,"COULD_BE":2,"DONE":false,"SECONDARY":0,"SLUG":"earl-monroe"},
+{"PLAYER":"Eddie Jones","BRAND":"Jordan","NUMBER_OF_SHOES":2,"FIRST_YEAR":1998,"LAST_YEAR":1999,"COULD_BE":2,"DONE":false,"SECONDARY":0,"SLUG":"eddie-jones"},
+{"PLAYER":"Elton Brand","BRAND":"Converse","NUMBER_OF_SHOES":3,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":3,"DONE":true,"SECONDARY":0,"SLUG":"elton-brand"},
+{"PLAYER":"Evan Turner","BRAND":"Li-Ning","NUMBER_OF_SHOES":2,"FIRST_YEAR":2011,"LAST_YEAR":2011,"COULD_BE":2,"DONE":false,"SECONDARY":0,"SLUG":"evan-turner"},
+{"PLAYER":"Gary Payton","BRAND":"Nike","NUMBER_OF_SHOES":5,"FIRST_YEAR":1998,"LAST_YEAR":2002,"COULD_BE":7,"DONE":false,"SECONDARY":0,"SLUG":"gary-payton"},
+{"PLAYER":"George Gervin","BRAND":"","NUMBER_OF_SHOES":0,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"george-gervin"},
+{"PLAYER":"George Hill","BRAND":"","NUMBER_OF_SHOES":0,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"george-hill"},
+{"PLAYER":"Giannis Antetokounmpo","BRAND":"Nike","NUMBER_OF_SHOES":8,"FIRST_YEAR":2019,"LAST_YEAR":2026,"COULD_BE":8,"DONE":true,"SECONDARY":5,"SLUG":"giannis-antetokounmpo"},
+{"PLAYER":"Gilbert Arenas","BRAND":"adidas","NUMBER_OF_SHOES":2,"FIRST_YEAR":2006,"LAST_YEAR":2007,"COULD_BE":2,"DONE":true,"SECONDARY":0,"SLUG":"gilbert-arenas"},
+{"PLAYER":"Glen Rice","BRAND":"Nautica","NUMBER_OF_SHOES":1,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"glen-rice"},
+{"PLAYER":"Glenn Robinson","BRAND":"Reebok","NUMBER_OF_SHOES":1,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"glenn-robinson"},
+{"PLAYER":"Gordon Hayward","BRAND":"ANTA","NUMBER_OF_SHOES":5,"FIRST_YEAR":2019,"LAST_YEAR":2023,"COULD_BE":5,"DONE":true,"SECONDARY":0,"SLUG":"gordon-hayward"},
+{"PLAYER":"Grant Hill","BRAND":"FILA","NUMBER_OF_SHOES":5,"FIRST_YEAR":1994,"LAST_YEAR":1998,"COULD_BE":7,"DONE":false,"SECONDARY":0,"SLUG":"grant-hill"},
+{"PLAYER":"Hakeem Olajuwon","BRAND":"Etonic, Spalding","NUMBER_OF_SHOES":2,"FIRST_YEAR":1984,"LAST_YEAR":1995,"COULD_BE":6,"DONE":false,"SECONDARY":0,"SLUG":"hakeem-olajuwon"},
+{"PLAYER":"Hersey Hawkins","BRAND":"FILA","NUMBER_OF_SHOES":1,"FIRST_YEAR":1995,"LAST_YEAR":1995,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"hersey-hawkins"},
+{"PLAYER":"Isaiah Rider","BRAND":"Converse","NUMBER_OF_SHOES":1,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":1,"DONE":true,"SECONDARY":0,"SLUG":"isaiah-rider"},
+{"PLAYER":"Isiah Thomas","BRAND":"PUMA, ASICS","NUMBER_OF_SHOES":2,"FIRST_YEAR":1989,"LAST_YEAR":1989,"COULD_BE":2,"DONE":false,"SECONDARY":0,"SLUG":"isiah-thomas"},
+{"PLAYER":"Ja Morant","BRAND":"Nike","NUMBER_OF_SHOES":4,"FIRST_YEAR":2022,"LAST_YEAR":2026,"COULD_BE":4,"DONE":false,"SECONDARY":0,"SLUG":"ja-morant"},
+{"PLAYER":"Jamal Crawford","BRAND":"Brandblack","NUMBER_OF_SHOES":3,"FIRST_YEAR":2013,"LAST_YEAR":2015,"COULD_BE":3,"DONE":true,"SECONDARY":0,"SLUG":"jamal-crawford"},
+{"PLAYER":"Jamal Mashburn","BRAND":"","NUMBER_OF_SHOES":0,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":2,"DONE":false,"SECONDARY":0,"SLUG":"jamal-mashburn"},
+{"PLAYER":"James Harden","BRAND":"adidas","NUMBER_OF_SHOES":11,"FIRST_YEAR":2016,"LAST_YEAR":2026,"COULD_BE":11,"DONE":true,"SECONDARY":0,"SLUG":"james-harden"},
+{"PLAYER":"James Worthy","BRAND":"New Balance","NUMBER_OF_SHOES":2,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":2,"DONE":false,"SECONDARY":0,"SLUG":"james-worthy"},
+{"PLAYER":"Jason Kidd","BRAND":"Nike, PEAK","NUMBER_OF_SHOES":4,"FIRST_YEAR":1996,"LAST_YEAR":2009,"COULD_BE":4,"DONE":false,"SECONDARY":0,"SLUG":"jason-kidd"},
+{"PLAYER":"Jaylen Brown","BRAND":"741 Performance","NUMBER_OF_SHOES":1,"FIRST_YEAR":2024,"LAST_YEAR":2024,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"jaylen-brown"},
+{"PLAYER":"Jayson Tatum","BRAND":"Jordan","NUMBER_OF_SHOES":5,"FIRST_YEAR":2022,"LAST_YEAR":2026,"COULD_BE":5,"DONE":false,"SECONDARY":0,"SLUG":"jayson-tatum"},
+{"PLAYER":"Jeremy Lin","BRAND":"Xtep","NUMBER_OF_SHOES":6,"FIRST_YEAR":2020,"LAST_YEAR":2026,"COULD_BE":6,"DONE":false,"SECONDARY":0,"SLUG":"jeremy-lin"},
+{"PLAYER":"Jerry Stackhouse","BRAND":"FILA","NUMBER_OF_SHOES":3,"FIRST_YEAR":1995,"LAST_YEAR":1998,"COULD_BE":3,"DONE":true,"SECONDARY":0,"SLUG":"jerry-stackhouse"},
+{"PLAYER":"Jimmer Fredette","BRAND":"361 Degrees","NUMBER_OF_SHOES":1,"FIRST_YEAR":2017,"LAST_YEAR":2017,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"jimmer-fredette"},
+{"PLAYER":"Jimmy Butler","BRAND":"Li-Ning","NUMBER_OF_SHOES":5,"FIRST_YEAR":2022,"LAST_YEAR":2026,"COULD_BE":5,"DONE":false,"SECONDARY":0,"SLUG":"jimmy-butler-iii"},
+{"PLAYER":"Joakim Noah","BRAND":"Le Coq Sportif","NUMBER_OF_SHOES":3,"FIRST_YEAR":2009,"LAST_YEAR":2011,"COULD_BE":3,"DONE":false,"SECONDARY":0,"SLUG":"joakim-noah"},
+{"PLAYER":"Joel Embiid","BRAND":"Under Armour, Skechers","NUMBER_OF_SHOES":2,"FIRST_YEAR":2020,"LAST_YEAR":2025,"COULD_BE":2,"DONE":false,"SECONDARY":0,"SLUG":"joel-embiid"},
+{"PLAYER":"John Havlicek","BRAND":"PONY","NUMBER_OF_SHOES":1,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"john-havlicek"},
+{"PLAYER":"John Salley","BRAND":"","NUMBER_OF_SHOES":0,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"john-salley"},
+{"PLAYER":"John Wall","BRAND":"Reebok, adidas","NUMBER_OF_SHOES":5,"FIRST_YEAR":2010,"LAST_YEAR":2015,"COULD_BE":5,"DONE":false,"SECONDARY":0,"SLUG":"john-wall"},
+{"PLAYER":"John Wallace","BRAND":"Karl Kani","NUMBER_OF_SHOES":1,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"john-wallace"},
+{"PLAYER":"Jonathan Isaac","BRAND":"UNITUS","NUMBER_OF_SHOES":1,"FIRST_YEAR":2023,"LAST_YEAR":2023,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"jonathan-isaac"},
+{"PLAYER":"Julius Erving","BRAND":"Converse","NUMBER_OF_SHOES":1,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":4,"DONE":false,"SECONDARY":0,"SLUG":"julius-erving"},
+{"PLAYER":"Kareem Abdul-Jabbar","BRAND":"adidas","NUMBER_OF_SHOES":1,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":4,"DONE":false,"SECONDARY":0,"SLUG":"kareem-abdul-jabbar"},
+{"PLAYER":"Karl Malone","BRAND":"Apex","NUMBER_OF_SHOES":1,"FIRST_YEAR":1996,"LAST_YEAR":1996,"COULD_BE":3,"DONE":false,"SECONDARY":0,"SLUG":"karl-malone"},
+{"PLAYER":"Kawhi Leonard","BRAND":"New Balance","NUMBER_OF_SHOES":5,"FIRST_YEAR":2020,"LAST_YEAR":2026,"COULD_BE":5,"DONE":true,"SECONDARY":0,"SLUG":"kawhi-leonard"},
+{"PLAYER":"Keldon Johnson","BRAND":"Qiaodan","NUMBER_OF_SHOES":1,"FIRST_YEAR":2022,"LAST_YEAR":2022,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"keldon-johnson"},
+{"PLAYER":"Kevin Durant","BRAND":"Nike","NUMBER_OF_SHOES":19,"FIRST_YEAR":2008,"LAST_YEAR":2025,"COULD_BE":19,"DONE":true,"SECONDARY":9,"SLUG":"kevin-durant"},
+{"PLAYER":"Kevin Garnett","BRAND":"Nike, AND1, adidas, ANTA","NUMBER_OF_SHOES":15,"FIRST_YEAR":1998,"LAST_YEAR":2015,"COULD_BE":16,"DONE":false,"SECONDARY":0,"SLUG":"kevin-garnett"},
+{"PLAYER":"Kevin Johnson","BRAND":"Converse","NUMBER_OF_SHOES":1,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"kevin-johnson"},
+{"PLAYER":"Kevin Love","BRAND":"361 Degrees","NUMBER_OF_SHOES":2,"FIRST_YEAR":2011,"LAST_YEAR":2013,"COULD_BE":2,"DONE":false,"SECONDARY":0,"SLUG":"kevin-love"},
+{"PLAYER":"Klay Thompson","BRAND":"ANTA","NUMBER_OF_SHOES":11,"FIRST_YEAR":2015,"LAST_YEAR":2025,"COULD_BE":11,"DONE":true,"SECONDARY":0,"SLUG":"klay-thompson"},
+{"PLAYER":"Kobe Bryant","BRAND":"adidas, Nike","NUMBER_OF_SHOES":21,"FIRST_YEAR":1997,"LAST_YEAR":2019,"COULD_BE":21,"DONE":true,"SECONDARY":0,"SLUG":"kobe-bryant"},
+{"PLAYER":"Kyrie Irving","BRAND":"Nike, ANTA","NUMBER_OF_SHOES":11,"FIRST_YEAR":2014,"LAST_YEAR":2025,"COULD_BE":11,"DONE":true,"SECONDARY":1,"SLUG":"kyrie-irving"},
+{"PLAYER":"LaMelo Ball","BRAND":"PUMA","NUMBER_OF_SHOES":6,"FIRST_YEAR":2021,"LAST_YEAR":2026,"COULD_BE":7,"DONE":false,"SECONDARY":0,"SLUG":"lamelo-ball"},
+{"PLAYER":"LaPhonso Ellis","BRAND":"","NUMBER_OF_SHOES":0,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":""},
+{"PLAYER":"Langston Galloway","BRAND":"Q4 Sports, ETHICS","NUMBER_OF_SHOES":4,"FIRST_YEAR":2018,"LAST_YEAR":2022,"COULD_BE":5,"DONE":false,"SECONDARY":0,"SLUG":"langston-galloway"},
+{"PLAYER":"Larry Bird","BRAND":"","NUMBER_OF_SHOES":0,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":""},
+{"PLAYER":"Larry Johnson (1969)","BRAND":"Converse","NUMBER_OF_SHOES":5,"FIRST_YEAR":1991,"LAST_YEAR":1996,"COULD_BE":6,"DONE":false,"SECONDARY":0,"SLUG":"larry-johnson"},
+{"PLAYER":"Latrell Sprewell","BRAND":"Converse, Dada Supreme, AND1","NUMBER_OF_SHOES":4,"FIRST_YEAR":1994,"LAST_YEAR":2003,"COULD_BE":4,"DONE":false,"SECONDARY":0,"SLUG":"latrell-sprewell"},
+{"PLAYER":"LeBron James","BRAND":"Nike","NUMBER_OF_SHOES":24,"FIRST_YEAR":2003,"LAST_YEAR":2026,"COULD_BE":24,"DONE":true,"SECONDARY":24,"SLUG":"lebron-james"},
+{"PLAYER":"Lonzo Ball","BRAND":"Big Baller Brand","NUMBER_OF_SHOES":2,"FIRST_YEAR":2017,"LAST_YEAR":2019,"COULD_BE":3,"DONE":false,"SECONDARY":0,"SLUG":"lonzo-ball"},
+{"PLAYER":"Louis Williams","BRAND":"PEAK","NUMBER_OF_SHOES":2,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":2,"DONE":false,"SECONDARY":0,"SLUG":"lou-williams"},
+{"PLAYER":"Luis Scola","BRAND":"ANTA","NUMBER_OF_SHOES":4,"FIRST_YEAR":2007,"LAST_YEAR":2008,"COULD_BE":4,"DONE":true,"SECONDARY":0,"SLUG":"luis-scola"},
+{"PLAYER":"Luka Doncic","BRAND":"Jordan","NUMBER_OF_SHOES":5,"FIRST_YEAR":2022,"LAST_YEAR":2025,"COULD_BE":5,"DONE":false,"SECONDARY":1,"SLUG":"luka-doncic"},
+{"PLAYER":"Luke Walton","BRAND":"LA Gear","NUMBER_OF_SHOES":1,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"luke-walton"},
+{"PLAYER":"Magic Johnson","BRAND":"Converse","NUMBER_OF_SHOES":2,"FIRST_YEAR":1990,"LAST_YEAR":1991,"COULD_BE":4,"DONE":false,"SECONDARY":0,"SLUG":"magic-johnson"},
+{"PLAYER":"Matthew Dellavedova","BRAND":"PEAK","NUMBER_OF_SHOES":1,"FIRST_YEAR":2016,"LAST_YEAR":2016,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"matthew-dellavedova"},
+{"PLAYER":"Metta World Peace","BRAND":"LA Gear, K1X, PEAK, BALL'N, Protege","NUMBER_OF_SHOES":6,"FIRST_YEAR":2004,"LAST_YEAR":2009,"COULD_BE":8,"DONE":false,"SECONDARY":0,"SLUG":"metta-world-peace"},
+{"PLAYER":"Michael Jordan","BRAND":"Jordan","NUMBER_OF_SHOES":41,"FIRST_YEAR":1984,"LAST_YEAR":2026,"COULD_BE":41,"DONE":true,"SECONDARY":0,"SLUG":"michael-jordan"},
+{"PLAYER":"Monta Ellis","BRAND":"AND1","NUMBER_OF_SHOES":1,"FIRST_YEAR":2011,"LAST_YEAR":2011,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"monta-ellis"},
+{"PLAYER":"Nikola Jokic","BRAND":"361 Degrees","NUMBER_OF_SHOES":2,"FIRST_YEAR":2024,"LAST_YEAR":2025,"COULD_BE":2,"DONE":false,"SECONDARY":0,"SLUG":"nikola-jokic"},
+{"PLAYER":"Patrick Ewing","BRAND":"adidas, Ewing Athletics","NUMBER_OF_SHOES":3,"FIRST_YEAR":1986,"LAST_YEAR":1993,"COULD_BE":5,"DONE":false,"SECONDARY":0,"SLUG":"patrick-ewing"},
+{"PLAYER":"Paul George","BRAND":"Nike","NUMBER_OF_SHOES":6,"FIRST_YEAR":2016,"LAST_YEAR":2021,"COULD_BE":6,"DONE":false,"SECONDARY":0,"SLUG":"paul-george"},
+{"PLAYER":"Paul Pierce","BRAND":"Nike","NUMBER_OF_SHOES":8,"FIRST_YEAR":2004,"LAST_YEAR":2011,"COULD_BE":8,"DONE":true,"SECONDARY":0,"SLUG":"paul-pierce"},
+{"PLAYER":"Pete Maravich","BRAND":"Pro-Keds","NUMBER_OF_SHOES":1,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"pete-maravich"},
+{"PLAYER":"Rajon Rondo","BRAND":"ANTA","NUMBER_OF_SHOES":3,"FIRST_YEAR":2013,"LAST_YEAR":2020,"COULD_BE":6,"DONE":false,"SECONDARY":0,"SLUG":"rajon-rondo"},
+{"PLAYER":"Ralph Sampson","BRAND":"PUMA","NUMBER_OF_SHOES":1,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":2,"DONE":false,"SECONDARY":0,"SLUG":"ralph-sampson"},
+{"PLAYER":"Russell Westbrook","BRAND":"Jordan","NUMBER_OF_SHOES":6,"FIRST_YEAR":2017,"LAST_YEAR":2022,"COULD_BE":6,"DONE":true,"SECONDARY":1,"SLUG":"russell-westbrook"},
+{"PLAYER":"Sasha Vujacic","BRAND":"","NUMBER_OF_SHOES":0,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"sasha-vujacic"},
+{"PLAYER":"Scoot Henderson","BRAND":"PUMA","NUMBER_OF_SHOES":3,"FIRST_YEAR":2023,"LAST_YEAR":2025,"COULD_BE":3,"DONE":true,"SECONDARY":0,"SLUG":"scoot-henderson"},
+{"PLAYER":"Scottie Pippen","BRAND":"Nike","NUMBER_OF_SHOES":6,"FIRST_YEAR":1997,"LAST_YEAR":2014,"COULD_BE":7,"DONE":false,"SECONDARY":0,"SLUG":"scottie-pippen"},
+{"PLAYER":"Shai Gilgeous-Alexander","BRAND":"Converse","NUMBER_OF_SHOES":1,"FIRST_YEAR":2025,"LAST_YEAR":2025,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"shai-gilgeous-alexander"},
+{"PLAYER":"Shane Battier","BRAND":"Oakley, PEAK","NUMBER_OF_SHOES":10,"FIRST_YEAR":2002,"LAST_YEAR":2014,"COULD_BE":11,"DONE":false,"SECONDARY":0,"SLUG":"shane-battier"},
+{"PLAYER":"Shaquille O'Neal","BRAND":"Reebok, Dunkman, Li-Ning","NUMBER_OF_SHOES":16,"FIRST_YEAR":1992,"LAST_YEAR":2009,"COULD_BE":20,"DONE":false,"SECONDARY":0,"SLUG":"shaquille-o-neal"},
+{"PLAYER":"Shawn Kemp","BRAND":"Reebok","NUMBER_OF_SHOES":5,"FIRST_YEAR":1994,"LAST_YEAR":1997,"COULD_BE":7,"DONE":false,"SECONDARY":0,"SLUG":"shawn-kemp"},
+{"PLAYER":"Spencer Dinwiddie","BRAND":"K8IROS, 361 Degrees","NUMBER_OF_SHOES":6,"FIRST_YEAR":2018,"LAST_YEAR":2025,"COULD_BE":6,"DONE":false,"SECONDARY":0,"SLUG":"spencer-dinwiddie"},
+{"PLAYER":"Spud Webb","BRAND":"","NUMBER_OF_SHOES":0,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"spud-webb"},
+{"PLAYER":"Stephen Curry","BRAND":"Under Armour","NUMBER_OF_SHOES":13,"FIRST_YEAR":2014,"LAST_YEAR":2025,"COULD_BE":13,"DONE":true,"SECONDARY":0,"SLUG":"stephen-curry"},
+{"PLAYER":"Stephen Jackson","BRAND":"Protege","NUMBER_OF_SHOES":1,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"stephen-jackson"},
+{"PLAYER":"Stephon Marbury","BRAND":"AND1, Starbury","NUMBER_OF_SHOES":5,"FIRST_YEAR":1996,"LAST_YEAR":2006,"COULD_BE":5,"DONE":false,"SECONDARY":0,"SLUG":"stephon-marbury"},
+{"PLAYER":"Steve Francis","BRAND":"Reebok, ANTA","NUMBER_OF_SHOES":2,"FIRST_YEAR":2001,"LAST_YEAR":2007,"COULD_BE":3,"DONE":false,"SECONDARY":0,"SLUG":"steve-francis"},
+{"PLAYER":"Steve Nash","BRAND":"Nike","NUMBER_OF_SHOES":1,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"steve-nash"},
+{"PLAYER":"Tim Duncan","BRAND":"Nike, adidas","NUMBER_OF_SHOES":4,"FIRST_YEAR":2000,"LAST_YEAR":2006,"COULD_BE":7,"DONE":false,"SECONDARY":0,"SLUG":"tim-duncan"},
+{"PLAYER":"Tim Hardaway","BRAND":"Nike","NUMBER_OF_SHOES":1,"FIRST_YEAR":1998,"LAST_YEAR":1998,"COULD_BE":1,"DONE":true,"SECONDARY":0,"SLUG":"tim-hardaway"},
+{"PLAYER":"Tony Parker","BRAND":"PEAK","NUMBER_OF_SHOES":7,"FIRST_YEAR":2013,"LAST_YEAR":2019,"COULD_BE":7,"DONE":true,"SECONDARY":0,"SLUG":"tony-parker"},
+{"PLAYER":"Tracy McGrady","BRAND":"adidas","NUMBER_OF_SHOES":6,"FIRST_YEAR":2001,"LAST_YEAR":2006,"COULD_BE":8,"DONE":false,"SECONDARY":0,"SLUG":"tracy-mcgrady"},
+{"PLAYER":"Trae Young","BRAND":"adidas","NUMBER_OF_SHOES":3,"FIRST_YEAR":2021,"LAST_YEAR":2023,"COULD_BE":3,"DONE":true,"SECONDARY":0,"SLUG":"trae-young"},
+{"PLAYER":"Tyrese Haliburton","BRAND":"PUMA","NUMBER_OF_SHOES":1,"FIRST_YEAR":2025,"LAST_YEAR":2025,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"tyrese-haliburton"},
+{"PLAYER":"Tyrese Maxey","BRAND":"New Balance","NUMBER_OF_SHOES":1,"FIRST_YEAR":2026,"LAST_YEAR":2026,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"tyrese-maxey"},
+{"PLAYER":"Vin Baker","BRAND":"Jordan","NUMBER_OF_SHOES":1,"FIRST_YEAR":1999,"LAST_YEAR":1999,"COULD_BE":2,"DONE":false,"SECONDARY":0,"SLUG":"vin-baker"},
+{"PLAYER":"Vince Carter","BRAND":"Nike","NUMBER_OF_SHOES":6,"FIRST_YEAR":2000,"LAST_YEAR":2005,"COULD_BE":7,"DONE":false,"SECONDARY":0,"SLUG":"vince-carter"},
+{"PLAYER":"Walt Frazier","BRAND":"PUMA, Spalding","NUMBER_OF_SHOES":2,"FIRST_YEAR":1973,"LAST_YEAR":1973,"COULD_BE":7,"DONE":false,"SECONDARY":0,"SLUG":"clyde-frazier"},
+{"PLAYER":"Willis Reed","BRAND":"","NUMBER_OF_SHOES":0,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"willis-reed"},
+{"PLAYER":"Xavier McDaniel","BRAND":"Xanthus","NUMBER_OF_SHOES":1,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":4,"DONE":false,"SECONDARY":0,"SLUG":"xavier-mcdaniel"},
+{"PLAYER":"Yao Ming","BRAND":"Reebok","NUMBER_OF_SHOES":1,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":2,"DONE":false,"SECONDARY":0,"SLUG":"yao-ming"},
+{"PLAYER":"Zion Williamson","BRAND":"Jordan","NUMBER_OF_SHOES":4,"FIRST_YEAR":2020,"LAST_YEAR":2024,"COULD_BE":4,"DONE":true,"SECONDARY":0,"SLUG":"zion-williamson"}
 ]

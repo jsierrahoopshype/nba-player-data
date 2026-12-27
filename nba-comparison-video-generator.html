@@ -1489,14 +1489,43 @@
             return null;
         }
 
+        // ===== SIGNATURE SHOES (this block is the same in nba-player-comparison-tool.html and
+        // nba-comparison-video-generator.html; scripts/test_signature_shoes.mjs checks that) =====
+        // sneakers.json holds Signature Sneakers' own counts: confirmed lead models only. COULD_BE is the highest
+        // his count could still reach, DONE whether his history is complete. A row is settled only when nothing
+        // still being checked could change who leads it.
+        var SHOE_LABELS = { 'Number of Shoes': 'Signature models' };
+        function shoeSpan(row) {
+            return row && row.FIRST_YEAR && row.LAST_YEAR ? row.LAST_YEAR - row.FIRST_YEAR : null;
+        }
+        // The lowest and the highest his number can be. Not in the file: 0 shoes, for good.
+        function shoeRange(row, metric) {
+            if (!row) return { low: 0, high: 0, done: true };
+            var low = metric === 'Number of Shoes' ? row.NUMBER_OF_SHOES || 0 : shoeSpan(row);
+            var done = row.DONE === true && low !== null;   // a complete history without a season on file has no known years
+            low = low || 0;
+            return { low: low, high: done ? low : (metric === 'Number of Shoes' ? Math.max(low, row.COULD_BE || 0) : Infinity), done: done };
+        }
+        // rows: one per player, undefined when he is not in the file.
+        // lead: who gets the point (nobody when all are level); wait: whose number keeps the row from being settled.
+        function shoeVerdict(rows, metric) {
+            var r = rows.map(function(row) { return shoeRange(row, metric); }), top = [];
+            // in the running: everyone nobody else is certain to beat
+            r.forEach(function(a, i) { if (!r.some(function(b, j) { return j !== i && b.low > a.high; })) top.push(i); });
+            var wait = top.length > 1 ? top.filter(function(i) { return !r[i].done; }) : [];
+            return { lead: wait.length || top.length === rows.length ? [] : top, wait: wait };
+        }
+        // ===== end of SIGNATURE SHOES =====
+
+        function sneakerRow(playerName) {
+            return playerData.sneakers.find(function(row) { return row.PLAYER === playerName; });
+        }
         function getSneakerStat(playerName, metric) {
-            var playerRow = playerData.sneakers.find(function(row) { return row.PLAYER === playerName; });
+            var playerRow = sneakerRow(playerName);
             if (!playerRow) return null;
-            if (metric === 'Number of Shoes') return playerRow.NUMBER_OF_SHOES || null;
-            if (metric === 'Years from first to last') {
-                var span = playerRow.LAST_YEAR - playerRow.FIRST_YEAR;
-                return span > 0 ? span : null;
-            }
+            // no confirmed model, but one could still be: not a 0
+            if (metric === 'Number of Shoes') return playerRow.NUMBER_OF_SHOES || (playerRow.DONE ? null : 'Being checked');
+            if (metric === 'Years from first to last') return shoeSpan(playerRow) || null;
             return null;
         }
 
@@ -1646,6 +1675,14 @@
                     }
                 }
 
+                // Signature shoes: the comparison tool's winners; a row that is not settled is left out of the video
+                if (dataSource === 'Sneakers.csv') {
+                    var shoes = shoeVerdict([sneakerRow(player1Name), sneakerRow(player2Name)], category);
+                    if (shoes.wait.length) return;
+                    awardPoint = shoes.lead.length === 1;
+                    winner = awardPoint ? 'player' + (shoes.lead[0] + 1) : 'tie';
+                }
+
                 if (awardPoint) {
                     if (winner === 'player1') {
                         currentSectionObj.sectionP1++;
@@ -1676,7 +1713,7 @@
 
                     if (!skipRow) {
                         currentSectionObj.items.push({
-                            metric: category,
+                            metric: SHOE_LABELS[category] || category,
                             p1Value: p1Value !== null ? String(p1Value) : '-',
                             p2Value: p2Value !== null ? String(p2Value) : '-',
                             winner: winner
@@ -4859,7 +4896,7 @@
             'Max vertical leap': 'Max vert.', 'Max bench press': 'Bench', 'Years with MVP votes': 'MVP vote yrs',
             'Years with DPOY votes': 'DPOY vote yrs', 'Years with ROY votes': 'ROY vote yrs', 'Years with Sixth Man votes': '6MOY vote yrs',
             'Years with MIP votes': 'MIP vote yrs', 'Years with Clutch Player votes': 'Clutch vote yrs',
-            'Years with Hustle Award votes': 'Hustle vote yrs', 'Number of Shoes': 'Shoes', 'Years from first to last': 'Shoe years',
+            'Years with Hustle Award votes': 'Hustle vote yrs', 'Signature models': 'Sig. models', 'Years from first to last': 'Shoe years',
             'Average career rating': 'Avg rating', 'Highest rating': 'Top rating', 'Lowest rating': 'Low rating'
         };
         function shortLabel(l) {

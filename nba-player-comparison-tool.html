@@ -203,6 +203,12 @@
         .comparison-row.winner-right .player-value.winner { background: var(--tb); font-weight: 700; }
         .metric-name { justify-content: center; text-align: center; font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: .72rem; color: var(--text); }
         .no-data { color: var(--text-secondary); font-weight: 500; }
+        /* signature shoes: a row nobody leads yet, and the text under the section */
+        .metric-name:has(.not-settled) { flex-direction: column; }
+        .not-settled { display: block; font-size: .68rem; font-weight: 500; color: var(--text-secondary); }
+        .shoe-notes { margin-top: .7rem; font-size: .86rem; line-height: 1.5; color: var(--text); }
+        .shoe-notes p + p { margin-top: .3rem; }
+        .shoe-notes a { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
 
         /* more comparisons: Head to Head's chips */
         .suggestions-section { margin: 1.6rem 0 1rem; }
@@ -1405,6 +1411,15 @@
                     }
                 }
                 
+                // Signature shoes: a row still open gives nobody the point, and is not a tie
+                let wait = null;
+                if (dataSource === 'Sneakers.csv') {
+                    const names = [player1Name, player2Name], v = shoeVerdict(names.map(sneakerRow), category);
+                    wait = v.wait.map(i => names[i]);
+                    awardPoint = v.lead.length === 1;
+                    winner = wait.length ? 'unsettled' : awardPoint ? 'player' + (v.lead[0] + 1) : 'tie';
+                }
+                
                 // Award points
                 if (awardPoint) {
                     if (winner === 'player1') {
@@ -1423,10 +1438,11 @@
                 }
                 
                 categories[currentSection].push({
-                    metric: category,
+                    metric: SHOE_LABELS[category] || category,
                     player1Value: p1Value,
                     player2Value: p2Value,
-                    winner: winner
+                    winner: winner,
+                    ...(wait ? { wait: wait } : {})
                 });
             });
             
@@ -2197,20 +2213,73 @@
             return null;
         }
 
+        // ===== SIGNATURE SHOES (this block is the same in nba-player-comparison-tool.html and
+        // nba-comparison-video-generator.html; scripts/test_signature_shoes.mjs checks that) =====
+        // sneakers.json holds Signature Sneakers' own counts: confirmed lead models only. COULD_BE is the highest
+        // his count could still reach, DONE whether his history is complete. A row is settled only when nothing
+        // still being checked could change who leads it.
+        var SHOE_LABELS = { 'Number of Shoes': 'Signature models' };
+        function shoeSpan(row) {
+            return row && row.FIRST_YEAR && row.LAST_YEAR ? row.LAST_YEAR - row.FIRST_YEAR : null;
+        }
+        // The lowest and the highest his number can be. Not in the file: 0 shoes, for good.
+        function shoeRange(row, metric) {
+            if (!row) return { low: 0, high: 0, done: true };
+            var low = metric === 'Number of Shoes' ? row.NUMBER_OF_SHOES || 0 : shoeSpan(row);
+            var done = row.DONE === true && low !== null;   // a complete history without a season on file has no known years
+            low = low || 0;
+            return { low: low, high: done ? low : (metric === 'Number of Shoes' ? Math.max(low, row.COULD_BE || 0) : Infinity), done: done };
+        }
+        // rows: one per player, undefined when he is not in the file.
+        // lead: who gets the point (nobody when all are level); wait: whose number keeps the row from being settled.
+        function shoeVerdict(rows, metric) {
+            var r = rows.map(function(row) { return shoeRange(row, metric); }), top = [];
+            // in the running: everyone nobody else is certain to beat
+            r.forEach(function(a, i) { if (!r.some(function(b, j) { return j !== i && b.low > a.high; })) top.push(i); });
+            var wait = top.length > 1 ? top.filter(function(i) { return !r[i].done; }) : [];
+            return { lead: wait.length || top.length === rows.length ? [] : top, wait: wait };
+        }
+        // ===== end of SIGNATURE SHOES =====
+
+        function sneakerRow(playerName) {
+            return playerData.sneakers.find(row => row.PLAYER === playerName);
+        }
+        const SHOE_CHECKING = 'Being checked';
         function getSneakerStat(playerName, metric) {
-            const playerRow = playerData.sneakers.find(row => row.PLAYER === playerName);
+            const playerRow = sneakerRow(playerName);
             if (!playerRow) return null;
             
             if (metric === 'Number of Shoes') {
-                return playerRow.NUMBER_OF_SHOES;
+                // no confirmed model, but one could still be: not a 0
+                return playerRow.NUMBER_OF_SHOES || (playerRow.DONE ? 0 : SHOE_CHECKING);
             } else if (metric === 'Years from first to last') {
-                // Calculate span: Last year - First year
-                const span = playerRow.LAST_YEAR - playerRow.FIRST_YEAR;
-                return span;
+                return shoeSpan(playerRow);
             }
             
             return null;
         }
+        // The text under the section: what is counted, who also has secondary models, and what is not settled.
+        // items: the section's rows on the page, each with .metric and .wait (names).
+        function shoeNotes(names, items) {
+            const SHOES = 'https://hoopsmatic.com/signature-sneakers/', and = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1];
+            const out = [`Confirmed lead models only. Retros, colorways, low versions and secondary lines are not counted. <a href="${SHOES}method/">How we count</a>`];
+            names.forEach(n => {
+                const row = sneakerRow(n), k = row ? row.SECONDARY || 0 : 0;
+                if (!k) return;
+                const who = /^[a-z0-9-]+$/.test(row.SLUG) ? `<a href="${SHOES}player/${row.SLUG}/">${hmEsc(n)}</a>` : hmEsc(n);
+                out.push(`${who} also has ${Number(k)} secondary model${k === 1 ? '' : 's'}.`);
+            });
+            const open = {};   // the same players can keep both rows open: said once
+            items.forEach(it => { if (it.wait && it.wait.length) (open[it.wait.join('|')] = open[it.wait.join('|')] || { wait: it.wait, rows: [] }).rows.push(it.metric); });
+            Object.keys(open).forEach(k => {
+                const o = open[k], checking = o.wait.filter(n => !sneakerRow(n).DONE), undated = o.wait.filter(n => sneakerRow(n).DONE), why = [];
+                if (checking.length) why.push(`the shoe history of ${and(checking.map(hmEsc))} is still being checked`);
+                if (undated.length) why.push(`we don’t know the release seasons for ${and(undated.map(hmEsc))} yet`);
+                out.push(`${and(o.rows.map(m => '“' + hmEsc(m) + '”'))} ${o.rows.length > 1 ? 'are' : 'is'} not settled: ${why.join(', and ')}.`);
+            });
+            return `<div class="shoe-notes">${out.map(t => `<p>${t}</p>`).join('')}</div>`;
+        }
+        const NOT_SETTLED = '<span class="not-settled">Not settled</span>';
 
         function get2KRating(playerName, metric) {
             const playerRow = playerData.nba2k.find(row => 
@@ -2544,21 +2613,23 @@
                                 </div>`;
                         threesLast(items).forEach(item => {
                             const rowClass = item.winner === 'player1' ? 'winner-left' :
-                                            item.winner === 'player2' ? 'winner-right' : 'tie';
+                                            item.winner === 'player2' ? 'winner-right' :
+                                            item.winner === 'unsettled' ? 'unsettled' : 'tie';
                             const p1Class = item.winner === 'player1' ? 'player-value winner' : 'player-value';
                             const p2Class = item.winner === 'player2' ? 'player-value winner' : 'player-value';
-                            const numSpan = (v) => `<span class="num" data-full="${hmEsc(v)}">${hmEsc(v)}</span>`;
+                            const numSpan = (v) => v === SHOE_CHECKING ? `<span class="no-data">${v}</span>` : `<span class="num" data-full="${hmEsc(v)}">${hmEsc(v)}</span>`;
                             const p1Display = item.player1Value !== null ? numSpan(item.player1Value) : '<span class="no-data">–</span>';
                             const p2Display = item.player2Value !== null ? numSpan(item.player2Value) : '<span class="no-data">–</span>';
 
                             html += `
                                 <div class="comparison-row ${rowClass}">
                                     <div class="${p1Class}">${p1Display}</div>
-                                    <div class="metric-name">${esc(item.metric)}</div>
+                                    <div class="metric-name">${esc(item.metric)}${item.winner === 'unsettled' ? NOT_SETTLED : ''}</div>
                                     <div class="${p2Class}">${p2Display}</div>
                                 </div>`;
                         });
                         html += `</div>`;
+                        if (sec === 'SIGNATURE SHOES') html += shoeNotes([p1, p2], items);
                     }
 
                     html += `</div>`;
@@ -3559,6 +3630,11 @@
                     const vals = cmp.specs.map(s => { const v = getPlayerStat(s.name, metric, src); return v === undefined ? null : v; });
                     if (vals.every(v => v === null)) return;
                     if (MULTI_TRACKED.includes(sec) && MULTI_UNTRACKED.test(metric) && vals.every(v => v !== null && parseFloat(v) === 0)) return;
+                    if (src === 'Sneakers.csv') {
+                        const v = shoeVerdict(cmp.specs.map(s => sneakerRow(s.name)), metric);
+                        cats[sec].push({ metric: SHOE_LABELS[metric] || metric, vals, lead: v.lead, wait: v.wait.map(i => cmp.specs[i].name) });
+                        return;
+                    }
                     cats[sec].push({ metric, vals, lead: multiLeaders(vals, how === 'Least', sec, metric) });
                 });
             } finally { Object.assign(playerData, orig); }
@@ -3611,6 +3687,7 @@
             const nameHtml = nm => playerNameLinks(nm);
             const num = v => {
                 const t = v === null ? '' : /^\d{4,}$/.test(String(v)) ? Number(v).toLocaleString('en-US') : String(v);
+                if (v === SHOE_CHECKING) return `<span class="no-data">${v}</span>`;
                 return v === null ? '<span class="no-data">–</span>' : `<span class="num" data-full="${hmEsc(t)}">${hmEsc(t)}</span>`;
             };
             function render() {
@@ -3635,8 +3712,9 @@
                     if (!off) {
                         html += `<div class="cmp-box multi-box"><table class="multi" role="table" aria-labelledby="${id}" style="--n:${n}"><thead role="rowgroup"><tr role="row"><th role="columnheader" class="multi-corner"><span class="sr-only">Category</span></th>` +
                             names.map((nm, i) => `<th role="columnheader" scope="col" class="s${i + 1}">${playerFace(nm, 'f')}<div class="multi-name">${nameHtml(nm)}</div></th>`).join('') + '</tr></thead><tbody role="rowgroup">' +
-                            threesLast(cats[k]).map(r => `<tr role="row"><th role="rowheader" scope="row">${hmEsc(r.metric)}</th>` + r.vals.map((v, i) =>
+                            threesLast(cats[k]).map(r => `<tr role="row"><th role="rowheader" scope="row">${hmEsc(r.metric)}${r.wait && r.wait.length ? NOT_SETTLED : ''}</th>` + r.vals.map((v, i) =>
                                 `<td role="cell" class="player-value${r.lead.includes(i) ? ' winner s' + (i + 1) : ''}">${num(v)}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>';
+                        if (k === 'SIGNATURE SHOES') html += shoeNotes(names, cats[k]);
                     }
                     html += '</div>';
                 });
