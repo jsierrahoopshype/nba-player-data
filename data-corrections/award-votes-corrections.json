@@ -1,5 +1,13 @@
 {
   "_about": "Fixes to Award Votes sheet rows given to the wrong player, applied by scripts/update-award-votes.py after every fetch (scripts/vote_corrections.py). Each entry names one player, one award (as written in awardVotes.json) and one year (the year the season ended); his other rows are not touched. action 'move' gives the row to new_player, action 'remove' leaves it out. If the sheet no longer has the wrong row, the script logs 'already fixed in sheet' and does nothing. The same mistakes in awards.json are in awards-corrections.json.",
+  "_labels": "Award labels the sheet writes in another way, corrected in every row of every season before the corrections below, which name the right label.",
+  "labels": [
+    {
+      "label": "Sixth",
+      "new_label": "Sixth Man",
+      "reason": "The sheet's 2026 rows say Sixth; every other season says Sixth Man, the label the comparison tool reads"
+    }
+  ],
   "corrections": [
     {
       "action": "move",
@@ -103,6 +111,46 @@
       "award": "MIP",
       "year": "1992",
       "reason": "He was 14 in 1992 and first played in the NBA in 1998-99. Whose vote it is, is not known"
+    },
+    {
+      "action": "move",
+      "player": "Dee Brown",
+      "new_player": "Dee Brown (1968)",
+      "award": "ROY",
+      "year": "1991",
+      "reason": "Two NBA players had this name; Dee Brown (1968) played from 1990-91 to 2001-02, Dee Brown (1984) from 2006-07"
+    },
+    {
+      "action": "move",
+      "player": "Dee Brown",
+      "new_player": "Dee Brown (1968)",
+      "award": "MIP",
+      "year": "1999",
+      "reason": "Two NBA players had this name; Dee Brown (1968) played from 1990-91 to 2001-02, Dee Brown (1984) from 2006-07"
+    },
+    {
+      "action": "move",
+      "player": "Dee Brown",
+      "new_player": "Dee Brown (1968)",
+      "award": "Sixth Man",
+      "year": "1999",
+      "reason": "Two NBA players had this name; Dee Brown (1968) played from 1990-91 to 2001-02, Dee Brown (1984) from 2006-07"
+    },
+    {
+      "action": "move",
+      "player": "Mike James",
+      "new_player": "Mike James (1975)",
+      "award": "MIP",
+      "year": "2006",
+      "reason": "Two NBA players had this name; Mike James (1975) played for Toronto in 2005-06, Mike James (1990) first played in 2017-18"
+    },
+    {
+      "action": "move",
+      "player": "Mark Davis",
+      "new_player": "Mark Davis (1973)",
+      "award": "Sixth Man",
+      "year": "1997",
+      "reason": "Two NBA players had this name; Mark Davis (1973) played for Philadelphia in 1996-97, Mark Davis (1963) only in 1988-89"
     }
   ]
 }

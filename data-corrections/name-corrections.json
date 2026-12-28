@@ -4,6 +4,10 @@
     {"old_name": "Hathorne Wingo", "new_name": "Hawthorne Wingo",
      "source": "https://en.wikipedia.org/wiki/1972%E2%80%9373_New_York_Knicks_season"},
     {"old_name": "Tyreke Kay", "new_name": "Tyreke Key",
-     "source": "NBA.com box scores and player list (www.nba.com/player/1642615/tyreke-key)"}
+     "source": "NBA.com box scores and player list (www.nba.com/player/1642615/tyreke-key)"},
+    {"old_name": "Ban Adebayo", "new_name": "Bam Adebayo",
+     "source": "Award Votes sheet, Defensive Player 2025; every other row and bio.json have Bam Adebayo"},
+    {"old_name": "NIckeil Alexander-Walker", "new_name": "Nickeil Alexander-Walker",
+     "source": "Award Votes sheet, Most Improved 2026; every other row and bio.json have Nickeil Alexander-Walker"}
   ]
 }

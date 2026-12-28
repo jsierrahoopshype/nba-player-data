@@ -92,10 +92,12 @@ def main():
     print("Applying data-corrections/award-votes-corrections.json:")
     print("Votes moved to the right player / left out: %d / %d" % apply_vote_corrections(new_records))
     apply_vote_corrections(existing, log=False)
+    # Misspelled names too: after the merge, the sheet's row and the corrected one would both stay
+    apply_name_corrections(new_records, 'the Award Votes sheet')
+    apply_name_corrections(existing, OUTPUT_PATH)
     combined = deduplicate(existing + new_records)
     added = len(combined) - len(existing)
     print(f"After merge + dedup: {len(combined)} total ({added} net new)")
-    apply_name_corrections(combined, OUTPUT_PATH)
 
     with open(OUTPUT_PATH, 'w', encoding='utf-8') as f:
         json.dump(combined, f, ensure_ascii=False, indent=2)
