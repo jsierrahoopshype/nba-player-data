@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Votes the Award Votes sheet gives to the wrong player (data-corrections/award-votes-corrections.json).
+"""Votes the Award Votes sheet gives to the wrong player, and award labels it writes in another way
+(data-corrections/award-votes-corrections.json).
 
 name-corrections.json renames a player everywhere; these entries move or leave out one row each, found by
 player, award and year. update-award-votes.py applies them to the sheet's rows and to the committed ones
-before it puts both together, so a wrong row cannot come back as a new one.
+before it puts both together, so a wrong row cannot come back as a new one. "labels" are corrected first, in
+every season, so each entry names the award by its right label.
 Run directly to correct the committed awardVotes.json without reading the sheet:
     python scripts/vote_corrections.py
 """
@@ -19,10 +21,30 @@ def load(path=PATH):
         return json.load(f)['corrections']
 
 
+def load_labels(path=PATH):
+    """{label in the sheet: right label}"""
+    with open(path, encoding='utf-8') as f:
+        return {x['label']: x['new_label'] for x in json.load(f)['labels']}
+
+
+def fix_labels(rows, labels=None, log=True):
+    """Give every row whose AWARD is exactly a wrong label the right one. Returns the number of rows changed."""
+    n = 0
+    for old, new in (load_labels() if labels is None else labels).items():
+        hits = [r for r in rows if r['AWARD'] == old]
+        for r in hits:
+            r['AWARD'] = new
+        n += len(hits)
+        if log:
+            print(f"  Award label {old} -> {new}: " + (f"{len(hits)} row(s)" if hits else 'already fixed in sheet, skipped'))
+    return n
+
+
 def apply_vote_corrections(rows, corrections=None, log=True):
-    """Apply the corrections to rows (changed in place). A correction without a matching row does nothing
-    and says so. Returns (rows moved, rows left out)."""
+    """Correct the award labels, then apply the corrections to rows (changed in place).
+    A correction without a matching row does nothing and says so. Returns (rows moved, rows left out)."""
     say = print if log else (lambda *a: None)
+    fix_labels(rows, log=log)
     moved = removed = 0
     for c in load() if corrections is None else corrections:
         if c['action'] not in ('move', 'remove'):
