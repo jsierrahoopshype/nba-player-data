@@ -651,6 +651,11 @@
     "Wheres the data?": "Award-Votes.csv"
   },
   {
+    "Comparison points": "Sixth Man of the Year",
+    "Who wins?": "Least",
+    "Wheres the data?": "Award-Votes.csv"
+  },
+  {
     "Comparison points": "Most Improved Player",
     "Who wins?": "Least",
     "Wheres the data?": "Award-Votes.csv"
@@ -709,11 +714,6 @@
     "Comparison points": "SIGNATURE SHOES",
     "Who wins?": "",
     "Wheres the data?": ""
-  },
-  {
-    "Comparison points": "Years with Hustle Award votes",
-    "Who wins?": "Most",
-    "Wheres the data?": "Award-Votes.csv"
   },
   {
     "Comparison points": "Number of Shoes",
