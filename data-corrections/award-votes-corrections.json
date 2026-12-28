@@ -1,0 +1,108 @@
+{
+  "_about": "Fixes to Award Votes sheet rows given to the wrong player, applied by scripts/update-award-votes.py after every fetch (scripts/vote_corrections.py). Each entry names one player, one award (as written in awardVotes.json) and one year (the year the season ended); his other rows are not touched. action 'move' gives the row to new_player, action 'remove' leaves it out. If the sheet no longer has the wrong row, the script logs 'already fixed in sheet' and does nothing. The same mistakes in awards.json are in awards-corrections.json.",
+  "corrections": [
+    {
+      "action": "move",
+      "player": "Tim Hardaway",
+      "new_player": "Tim Hardaway Jr",
+      "award": "ROY",
+      "year": "2014",
+      "reason": "Tim Hardaway played from 1989-90 to 2002-03; this season is his son's (2013-14 on)"
+    },
+    {
+      "action": "move",
+      "player": "Tim Hardaway",
+      "new_player": "Tim Hardaway Jr",
+      "award": "MIP",
+      "year": "2017",
+      "reason": "Tim Hardaway played from 1989-90 to 2002-03; this season is his son's (2013-14 on)"
+    },
+    {
+      "action": "move",
+      "player": "Tim Hardaway",
+      "new_player": "Tim Hardaway Jr",
+      "award": "Sixth Man",
+      "year": "2014",
+      "reason": "Tim Hardaway played from 1989-90 to 2002-03; this season is his son's (2013-14 on)"
+    },
+    {
+      "action": "move",
+      "player": "Tim Hardaway",
+      "new_player": "Tim Hardaway Jr",
+      "award": "Sixth Man",
+      "year": "2017",
+      "reason": "Tim Hardaway played from 1989-90 to 2002-03; this season is his son's (2013-14 on)"
+    },
+    {
+      "action": "move",
+      "player": "Tim Hardaway",
+      "new_player": "Tim Hardaway Jr",
+      "award": "Sixth Man",
+      "year": "2021",
+      "reason": "Tim Hardaway played from 1989-90 to 2002-03; this season is his son's (2013-14 on)"
+    },
+    {
+      "action": "move",
+      "player": "Tim Hardaway",
+      "new_player": "Tim Hardaway Jr",
+      "award": "Sixth Man",
+      "year": "2024",
+      "reason": "Tim Hardaway played from 1989-90 to 2002-03; this season is his son's (2013-14 on)"
+    },
+    {
+      "action": "move",
+      "player": "Jaren Jackson",
+      "new_player": "Jaren Jackson Jr",
+      "award": "ROY",
+      "year": "2019",
+      "reason": "Jaren Jackson played from 1989-90 to 2001-02; this season is his son's (2018-19 on)"
+    },
+    {
+      "action": "move",
+      "player": "Jaren Jackson",
+      "new_player": "Jaren Jackson Jr",
+      "award": "DPOY",
+      "year": "2022",
+      "reason": "Jaren Jackson played from 1989-90 to 2001-02; this season is his son's (2018-19 on)"
+    },
+    {
+      "action": "move",
+      "player": "Jaren Jackson",
+      "new_player": "Jaren Jackson Jr",
+      "award": "DPOY",
+      "year": "2023",
+      "reason": "Jaren Jackson played from 1989-90 to 2001-02; this season is his son's (2018-19 on)"
+    },
+    {
+      "action": "move",
+      "player": "Jaren Jackson",
+      "new_player": "Jaren Jackson Jr",
+      "award": "MIP",
+      "year": "2022",
+      "reason": "Jaren Jackson played from 1989-90 to 2001-02; this season is his son's (2018-19 on)"
+    },
+    {
+      "action": "move",
+      "player": "Jaren Jackson",
+      "new_player": "Jaren Jackson Jr",
+      "award": "MIP",
+      "year": "2023",
+      "reason": "Jaren Jackson played from 1989-90 to 2001-02; this season is his son's (2018-19 on)"
+    },
+    {
+      "action": "move",
+      "player": "Luke Jackson",
+      "new_player": "Lucious Jackson",
+      "award": "ROY",
+      "year": "1965",
+      "reason": "Lucious (Luke) Jackson was a rookie in 1964-65; the other Luke Jackson played from 2004-05"
+    },
+    {
+      "action": "remove",
+      "player": "Predrag Stojakovic",
+      "award": "MIP",
+      "year": "1992",
+      "reason": "He was 14 in 1992 and first played in the NBA in 1998-99. Whose vote it is, is not known"
+    }
+  ]
+}

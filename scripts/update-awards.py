@@ -13,6 +13,7 @@ import os
 from io import StringIO
 import requests
 
+import career_check  # lists rows outside a player's career, changes nothing
 import sheet_guard  # fail clearly and keep the committed file (scripts/sheet_guard.py)
 from name_corrections import apply_name_corrections  # data-corrections/name-corrections.json
 
@@ -186,6 +187,7 @@ def main():
 
     print(f"Successfully wrote {OUTPUT_PATH} with {len(records)} records")
     print(f"Sample: {records[0]}")
+    career_check.report(records, 'PLAYER / COACH', OUTPUT_PATH)
 
 
 if __name__ == '__main__':

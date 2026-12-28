@@ -18,6 +18,14 @@ A few Awards sheet rows have the wrong YEAR, for example Wilt Chamberlain's 1960
 
 Rows the sheet has wrong in other ways (a title the player did not win, a misspelled name) are listed in `data-corrections/awards-corrections.json`, one entry per fix: `action` (`remove` or `rename`), the row's `player`, `award`, `year` and `team` (`*` = any), `new_player` for a rename, and the `source` (the team's Wikipedia season page). `scripts/update-awards.py` applies them after every fetch (`apply_awards_corrections()`) and logs each one; when the sheet already matches a correction it logs "already fixed in sheet" and skips it. Tests: `python scripts/test_awards_corrections.py`.
 
+## Votes given to the wrong player: data-corrections/award-votes-corrections.json
+
+The Award Votes sheet has votes of sons under their fathers' names (Tim Hardaway, Jaren Jackson) and one of Lucious Jackson's under Luke Jackson. A rename would move the father's own votes too, so each entry names one row: `player`, `award` (as written in `awardVotes.json`), `year` (the year the season ended) and the `reason`. `action: "move"` gives the row to `new_player`; `action: "remove"` leaves it out (a 1992 vote for Predrag Stojakovic, who was 14). `scripts/update-award-votes.py` applies them (`scripts/vote_corrections.py`) to the sheet's rows and to the committed file before it merges them, and logs "already fixed in sheet" when the sheet no longer has the row. Tests: `python scripts/test_vote_corrections.py`.
+
+## Career check
+
+At the end of the awards and award votes updates, `scripts/career_check.py` prints the rows from seasons outside a player's NBA career (first to last season in `rsStats.json` and `poStats.json`) and the rows under a name without NBA seasons. It only prints: it changes nothing and never stops an update. Left out: Hall of Fame, anniversary teams, FIBA, Olympics, HoopsHype lists, lifetime awards, coaching awards, and the 1975 MVP votes of ABA players. Run it any time: `python scripts/career_check.py`. Tests: `python scripts/test_career_check.py`.
+
 ## Player names the sheet misspells: data-corrections/name-corrections.json
 
 One shared list of renames (`old_name` -> `new_name`, with a `source`), applied by `scripts/name_corrections.py` at the end of every update script (awards, award votes, bio, combine, 2K, RS and PO stats, salaries), just before the file is written: a field equal to the old name, or starting with it and a space (codes like "Hathorne Wingo NYK 1973"), gets the new name. A file with no such row logs "already fixed in sheet". For committed files no script regenerates (the `nba-historical-*.json` files), run `python scripts/name_corrections.py <file> ...` once. Tests: `python scripts/test_name_corrections.py`.
