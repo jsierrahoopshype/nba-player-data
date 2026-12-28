@@ -119,7 +119,7 @@
 {"PLAYER":"Scottie Pippen","BRAND":"Nike","NUMBER_OF_SHOES":6,"FIRST_YEAR":1997,"LAST_YEAR":2014,"COULD_BE":7,"DONE":false,"SECONDARY":0,"SLUG":"scottie-pippen"},
 {"PLAYER":"Shai Gilgeous-Alexander","BRAND":"Converse","NUMBER_OF_SHOES":1,"FIRST_YEAR":2025,"LAST_YEAR":2025,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"shai-gilgeous-alexander"},
 {"PLAYER":"Shane Battier","BRAND":"Oakley, PEAK","NUMBER_OF_SHOES":10,"FIRST_YEAR":2002,"LAST_YEAR":2014,"COULD_BE":11,"DONE":false,"SECONDARY":0,"SLUG":"shane-battier"},
-{"PLAYER":"Shaquille O'Neal","BRAND":"Reebok, Dunkman, Li-Ning","NUMBER_OF_SHOES":18,"FIRST_YEAR":1992,"LAST_YEAR":2010,"COULD_BE":18,"DONE":false,"SECONDARY":1,"SLUG":"shaquille-o-neal"},
+{"PLAYER":"Shaquille O'Neal","BRAND":"Reebok, Dunk.net, Dunkman, Li-Ning","NUMBER_OF_SHOES":19,"FIRST_YEAR":1992,"LAST_YEAR":2010,"COULD_BE":19,"DONE":true,"SECONDARY":1,"SLUG":"shaquille-o-neal"},
 {"PLAYER":"Shawn Kemp","BRAND":"Reebok","NUMBER_OF_SHOES":5,"FIRST_YEAR":1994,"LAST_YEAR":1997,"COULD_BE":7,"DONE":false,"SECONDARY":0,"SLUG":"shawn-kemp"},
 {"PLAYER":"Spencer Dinwiddie","BRAND":"K8IROS, 361 Degrees","NUMBER_OF_SHOES":6,"FIRST_YEAR":2018,"LAST_YEAR":2025,"COULD_BE":6,"DONE":false,"SECONDARY":0,"SLUG":"spencer-dinwiddie"},
 {"PLAYER":"Spud Webb","BRAND":"","NUMBER_OF_SHOES":0,"FIRST_YEAR":null,"LAST_YEAR":null,"COULD_BE":1,"DONE":false,"SECONDARY":0,"SLUG":"spud-webb"},
