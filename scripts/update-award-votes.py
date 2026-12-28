@@ -11,8 +11,10 @@ import json
 from io import StringIO
 import requests
 
+import career_check  # lists rows outside a player's career, changes nothing
 import sheet_guard  # fail clearly and keep the committed file (scripts/sheet_guard.py)
 from name_corrections import apply_name_corrections  # data-corrections/name-corrections.json
+from vote_corrections import apply_vote_corrections  # data-corrections/award-votes-corrections.json
 
 SHEET_ID = '1Wxqb2qD848ZEb0jVpVkJfN4-XzKy5qhOmdWMeFTe1ow'
 GID = '1639181622'  # Award Votes
@@ -86,6 +88,10 @@ def main():
     with open(OUTPUT_PATH, encoding='utf-8') as f:
         existing = json.load(f)
     print(f"Loaded {len(existing)} existing records")
+    # Both sides before the merge: a wrong row in the sheet would otherwise come back as a new one
+    print("Applying data-corrections/award-votes-corrections.json:")
+    print("Votes moved to the right player / left out: %d / %d" % apply_vote_corrections(new_records))
+    apply_vote_corrections(existing, log=False)
     combined = deduplicate(existing + new_records)
     added = len(combined) - len(existing)
     print(f"After merge + dedup: {len(combined)} total ({added} net new)")
@@ -95,6 +101,7 @@ def main():
         json.dump(combined, f, ensure_ascii=False, indent=2)
         f.write('\n')
     print(f"Successfully wrote {OUTPUT_PATH}")
+    career_check.report(combined, 'PLAYER', OUTPUT_PATH)
 
 
 if __name__ == '__main__':

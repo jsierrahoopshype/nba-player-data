@@ -249,6 +249,15 @@
       "year": "2027",
       "team": "Portland Trail Blazers",
       "source": "https://www.nba.com/news/all-tournament-team-emirates-nba-cup-2026"
+    },
+    {
+      "action": "rename",
+      "player": "Luke Jackson",
+      "new_player": "Lucious Jackson",
+      "award": "All-Star",
+      "year": "1965",
+      "team": "*",
+      "source": "https://en.wikipedia.org/wiki/1965_NBA_All-Star_Game"
     }
   ]
 }
