@@ -2216,8 +2216,8 @@
         // ===== SIGNATURE SHOES (this block is the same in nba-player-comparison-tool.html and
         // nba-comparison-video-generator.html; scripts/test_signature_shoes.mjs checks that) =====
         // sneakers.json holds Signature Sneakers' own counts: confirmed lead models only. COULD_BE is the highest
-        // his count could still reach, DONE whether his history is complete. A row is settled only when nothing
-        // still being checked could change who leads it.
+        // his count could still reach, DONE whether his history is complete. A row is settled only when no shoe
+        // we have not confirmed could change who leads it.
         var SHOE_LABELS = { 'Number of Shoes': 'Signature models' };
         function shoeSpan(row) {
             return row && row.FIRST_YEAR && row.LAST_YEAR ? row.LAST_YEAR - row.FIRST_YEAR : null;
@@ -2244,21 +2244,21 @@
         function sneakerRow(playerName) {
             return playerData.sneakers.find(row => row.PLAYER === playerName);
         }
-        const SHOE_CHECKING = 'Being checked';
+        const SHOE_UNKNOWN = '–';
         function getSneakerStat(playerName, metric) {
             const playerRow = sneakerRow(playerName);
             if (!playerRow) return null;
             
             if (metric === 'Number of Shoes') {
                 // no confirmed model, but one could still be: not a 0
-                return playerRow.NUMBER_OF_SHOES || (playerRow.DONE ? 0 : SHOE_CHECKING);
+                return playerRow.NUMBER_OF_SHOES || (playerRow.DONE ? 0 : SHOE_UNKNOWN);
             } else if (metric === 'Years from first to last') {
                 return shoeSpan(playerRow);
             }
             
             return null;
         }
-        // The text under the section: what is counted, who also has secondary models, and what is not settled.
+        // The text under the section: what is counted, who also has secondary models, and which rows are too close to call.
         // items: the section's rows on the page, each with .metric and .wait (names).
         function shoeNotes(names, items) {
             const SHOES = 'https://hoopsmatic.com/signature-sneakers/', and = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1];
@@ -2272,14 +2272,14 @@
             const open = {};   // the same players can keep both rows open: said once
             items.forEach(it => { if (it.wait && it.wait.length) (open[it.wait.join('|')] = open[it.wait.join('|')] || { wait: it.wait, rows: [] }).rows.push(it.metric); });
             Object.keys(open).forEach(k => {
-                const o = open[k], checking = o.wait.filter(n => !sneakerRow(n).DONE), undated = o.wait.filter(n => sneakerRow(n).DONE), why = [];
-                if (checking.length) why.push(`the shoe history of ${and(checking.map(hmEsc))} is still being checked`);
+                const o = open[k], more = o.wait.filter(n => !sneakerRow(n).DONE), undated = o.wait.filter(n => sneakerRow(n).DONE), why = [];
+                if (more.length) why.push(`${and(more.map(hmEsc))} may have more shoes than the ones we have confirmed`);
                 if (undated.length) why.push(`we don’t know the release seasons for ${and(undated.map(hmEsc))} yet`);
-                out.push(`${and(o.rows.map(m => '“' + hmEsc(m) + '”'))} ${o.rows.length > 1 ? 'are' : 'is'} not settled: ${why.join(', and ')}.`);
+                out.push(`Nobody gets the point for ${and(o.rows.map(m => '“' + hmEsc(m) + '”'))}: ${why.join(', and ')}.`);
             });
             return `<div class="shoe-notes">${out.map(t => `<p>${t}</p>`).join('')}</div>`;
         }
-        const NOT_SETTLED = '<span class="not-settled">Not settled</span>';
+        const NOT_SETTLED = '<span class="not-settled">Too close to call</span>';
 
         function get2KRating(playerName, metric) {
             const playerRow = playerData.nba2k.find(row => 
@@ -2617,7 +2617,7 @@
                                             item.winner === 'unsettled' ? 'unsettled' : 'tie';
                             const p1Class = item.winner === 'player1' ? 'player-value winner' : 'player-value';
                             const p2Class = item.winner === 'player2' ? 'player-value winner' : 'player-value';
-                            const numSpan = (v) => v === SHOE_CHECKING ? `<span class="no-data">${v}</span>` : `<span class="num" data-full="${hmEsc(v)}">${hmEsc(v)}</span>`;
+                            const numSpan = (v) => v === SHOE_UNKNOWN ? `<span class="no-data">${v}</span>` : `<span class="num" data-full="${hmEsc(v)}">${hmEsc(v)}</span>`;
                             const p1Display = item.player1Value !== null ? numSpan(item.player1Value) : '<span class="no-data">–</span>';
                             const p2Display = item.player2Value !== null ? numSpan(item.player2Value) : '<span class="no-data">–</span>';
 
@@ -3687,7 +3687,7 @@
             const nameHtml = nm => playerNameLinks(nm);
             const num = v => {
                 const t = v === null ? '' : /^\d{4,}$/.test(String(v)) ? Number(v).toLocaleString('en-US') : String(v);
-                if (v === SHOE_CHECKING) return `<span class="no-data">${v}</span>`;
+                if (v === SHOE_UNKNOWN) return `<span class="no-data">${v}</span>`;
                 return v === null ? '<span class="no-data">–</span>' : `<span class="num" data-full="${hmEsc(t)}">${hmEsc(t)}</span>`;
             };
             function render() {

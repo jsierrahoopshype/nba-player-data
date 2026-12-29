@@ -77,14 +77,14 @@ test('not in the file: 0 shoes, and he loses', () => {
   const pg = page([p('A', 1), open('B', 1, 3)]); both(pg, 'A', 'Nobody', M, 'A'); both(pg, 'B', 'Nobody', M, 'B'); both(pg, 'A', 'Nobody', Y, 'A'); both(pg, 'B', 'Nobody', Y, 'B');
   assert.equal(pg.two('Nobody', 'No One').items.length, 0); assert.equal(pg.clip('Nobody', 'No One').items.length, 0);
 });
-test('no confirmed model but one being checked: "Being checked", not 0', () => {
+test('no confirmed model and an unfinished history: a dash, not 0', () => {
   const none = { FIRST_YEAR: null, LAST_YEAR: null, BRAND: '' }, pg = page([open('A', 0, 2, none), p('B', 3), p('C', 2), p('Z', 0, none)]);
-  assert.equal(pg.two('A', 'B').row(M).player1Value, 'Being checked'); assert.equal(pg.clip('A', 'B').row(M).p1Value, 'Being checked'); assert.equal(pg.many('A', 'B', 'C').row(M).vals[0], 'Being checked'); assert.equal(pg.two('Z', 'B').row(M).player1Value, 0);
+  assert.equal(pg.two('A', 'B').row(M).player1Value, '–'); assert.equal(pg.clip('A', 'B').row(M).p1Value, '–'); assert.equal(pg.many('A', 'B', 'C').row(M).vals[0], '–'); assert.equal(pg.two('Z', 'B').row(M).player1Value, 0);
   both(pg, 'A', 'B', M, 'B'); both(pg, 'A', 'C', M, 'unsettled'); both(pg, 'A', 'Nobody', M, 'unsettled'); both(pg, 'A', 'B', Y, 'unsettled');
 });
 test('confirmed models without a season: the years are unknown, not 0', () => {
   const pg = page([p('A', 3, { FIRST_YEAR: null, LAST_YEAR: null }), p('B', 2)]); assert.equal(pg.two('A', 'B').row(Y).player1Value, null); both(pg, 'A', 'B', Y, 'unsettled'); both(pg, 'A', 'B', M, 'A');
-  assert.match(pg.two('A', 'B').notes, /“Years from first to last” is not settled: we don’t know the release seasons for A yet\./);
+  assert.match(pg.two('A', 'B').notes, /Nobody gets the point for “Years from first to last”: we don’t know the release seasons for A yet\./);
 });
 test('three and four players: the leader must pass the rule against each of the others', () => {
   const pg = page([p('A', 10), p('B', 8), open('C', 2, 9), open('D', 2, 10), p('E', 10), open('F', 10, 10), open('G', 1, 12)]), lead = (...x) => { const r = pg.many(...x).row(M); return [r.lead.map((i) => x[i]).join(), r.wait.join()]; };
@@ -102,14 +102,21 @@ test('three and four players: every pair of the file, the leader passes the pair
 test('the text under the section', () => {
   const t = live.two('LeBron James', 'Michael Jordan').notes, link = 'https://hoopsmatic.com/signature-sneakers/';
   assert.ok(t.includes(`Confirmed lead models only. Retros, colorways, low versions and secondary lines are not counted. <a href="${link}method/">How we count</a>`));
-  assert.ok(t.includes(`<a href="${link}player/lebron-james/">LeBron James</a> also has 24 secondary models.`)); assert.doesNotMatch(t, /Michael Jordan|settled/);
-  assert.match(some.two('Settled One', 'Unsettled').notes, /“Signature models” is not settled: the shoe history of Unsettled is still being checked\./);
+  assert.ok(t.includes(`<a href="${link}player/lebron-james/">LeBron James</a> also has 24 secondary models.`)); assert.doesNotMatch(t, /Michael Jordan|Nobody/);
+  assert.match(some.two('Settled One', 'Unsettled').notes, /Nobody gets the point for “Signature models”: Unsettled may have more shoes than the ones we have confirmed\./);
   const pg = page([open('A', 5, 9, { SECONDARY: 1 }), open('B', 5, 9), p('C', 5, { SLUG: '"><b>', SECONDARY: 2, PLAYER: '<i>' })]);
-  assert.match(pg.two('A', 'B').notes, /“Signature models” and “Years from first to last” are not settled: the shoe history of A and B is still being checked\./); assert.match(pg.two('A', 'B').notes, /also has 1 secondary model\./);
+  assert.match(pg.two('A', 'B').notes, /Nobody gets the point for “Signature models” and “Years from first to last”: A and B may have more shoes than the ones we have confirmed\./); assert.match(pg.two('A', 'B').notes, /also has 1 secondary model\./);
   assert.match(pg.two('A', '<i>').notes, /&lt;i&gt; also has 2 secondary models/); assert.doesNotMatch(pg.two('A', '<i>').notes, /<i>|<b>/);
 });
 test('the section stays out of ranges and combined players', () => {
   assert.doesNotMatch(between(tool, 'const RANGE_SECTIONS', ']);'), /SHOES/); assert.match(fn(video, 'buildRangeComparisons'), /excludeSections = \['DRAFT COMBINE', 'SIGNATURE SHOES'\]/); assert.match(fn(video, 'buildCombineComparisons'), /buildRangeComparisons\(\)/);
+});
+
+test('no "being checked" in either page, and the four players without a page keep their row without a link', () => {
+  for (const s of [tool, video]) assert.doesNotMatch(s, /being checked|not settled(?!\w)[:<']/i); assert.match(tool, /<span class="not-settled">Too close to call<\/span>/);
+  for (const [name, could] of [['Jamal Mashburn', 2], ['John Salley', 1], ['Spud Webb', 1], ['Willis Reed', 1]]) { const r = sneakers.find((x) => x.PLAYER === name); assert.deepEqual([r.NUMBER_OF_SHOES, r.COULD_BE, r.DONE, r.SLUG], [0, could, false, ''], name); }
+  assert.equal(live.two('Spud Webb', 'LeBron James').row(M).player1Value, '–'); both(live, 'Spud Webb', 'LeBron James', M, 'LeBron James'); assert.doesNotMatch(live.two('Spud Webb', 'LeBron James').notes, /player\/spud/);
+  const end = new Function(block(video) + fn(video, 'valOrZero') + 'return valOrZero;')(), row = live.clip('Spud Webb', 'LeBron James').row(M); assert.equal(end(row.p1Value, row.metric), '–', 'the last screen of the video'); assert.equal(end('–', 'Points'), '0'); assert.equal(end('-', M), '0');
 });
 
 if (failed.length) { console.log(`\n${failed.length} FAILED, ${n} passed`); process.exit(1); }

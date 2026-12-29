@@ -1492,8 +1492,8 @@
         // ===== SIGNATURE SHOES (this block is the same in nba-player-comparison-tool.html and
         // nba-comparison-video-generator.html; scripts/test_signature_shoes.mjs checks that) =====
         // sneakers.json holds Signature Sneakers' own counts: confirmed lead models only. COULD_BE is the highest
-        // his count could still reach, DONE whether his history is complete. A row is settled only when nothing
-        // still being checked could change who leads it.
+        // his count could still reach, DONE whether his history is complete. A row is settled only when no shoe
+        // we have not confirmed could change who leads it.
         var SHOE_LABELS = { 'Number of Shoes': 'Signature models' };
         function shoeSpan(row) {
             return row && row.FIRST_YEAR && row.LAST_YEAR ? row.LAST_YEAR - row.FIRST_YEAR : null;
@@ -1524,7 +1524,7 @@
             var playerRow = sneakerRow(playerName);
             if (!playerRow) return null;
             // no confirmed model, but one could still be: not a 0
-            if (metric === 'Number of Shoes') return playerRow.NUMBER_OF_SHOES || (playerRow.DONE ? null : 'Being checked');
+            if (metric === 'Number of Shoes') return playerRow.NUMBER_OF_SHOES || (playerRow.DONE ? null : '\u2013');
             if (metric === 'Years from first to last') return shoeSpan(playerRow) || null;
             return null;
         }
@@ -3151,8 +3151,10 @@
             return DISPLAY_LABELS[metric] || metric;
         }
 
-        // Normalize a stat value: null / '-' / '–' → '0', otherwise keep as-is
-        function valOrZero(v) {
+        // Normalize a stat value: null / '-' / '–' → '0', otherwise keep as-is.
+        // Signature models: '–' is a count we do not know, not a 0, and stays.
+        function valOrZero(v, metric) {
+            if (v === '\u2013' && metric === SHOE_LABELS['Number of Shoes']) return v;
             if (v === null || v === undefined || v === '-' || v === '\u2013' || v === '') return '0';
             return String(v);
         }
@@ -3445,8 +3447,8 @@
                         var y = rowTop + i * rowH;
                         var w = wins[i];
                         var label = labelFor(w.metric).toUpperCase();
-                        var winVal = isP1Col ? valOrZero(w.p1Value) : valOrZero(w.p2Value);
-                        var loseVal = isP1Col ? valOrZero(w.p2Value) : valOrZero(w.p1Value);
+                        var winVal = isP1Col ? valOrZero(w.p1Value, w.metric) : valOrZero(w.p2Value, w.metric);
+                        var loseVal = isP1Col ? valOrZero(w.p2Value, w.metric) : valOrZero(w.p1Value, w.metric);
                         var textY = y + rowH * 0.6;
 
                         // Alternating bg
