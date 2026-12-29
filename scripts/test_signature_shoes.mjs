@@ -29,6 +29,8 @@ const page = (rows) => {
 const M = 'Signature models', Y = 'Years from first to last', live = page(sneakers);
 const p = (PLAYER, NUMBER_OF_SHOES, o = {}) => ({ PLAYER, BRAND: 'Nike', NUMBER_OF_SHOES, FIRST_YEAR: 2000, LAST_YEAR: 2010, COULD_BE: NUMBER_OF_SHOES, DONE: true, SECONDARY: 0, SLUG: PLAYER.toLowerCase(), ...o });
 const open = (name, k, could, o = {}) => p(name, k, { COULD_BE: could, DONE: false, ...o });
+// The unfinished histories in these tests are made up: a real player's is finished one day.
+const some = page([p('Settled One', 7), open('Unsettled', 5, 8, { LAST_YEAR: 2015 }), p('Settled Two', 5)]);
 // Both pages give the same answer: w is the winner's name, 'tie' or 'unsettled'.
 const both = (pg, a, b, metric, w) => {
   for (const [x, y] of [[a, b], [b, a]]) {
@@ -45,6 +47,11 @@ test('sneakers.json: the format, and every name is in players/index.json', () =>
   for (const x of ['Walt Frazier', 'Anfernee Hardaway', 'Louis Williams', 'Dee Brown (1968)', 'Larry Johnson (1969)']) assert.ok(sneakers.some((r) => r.PLAYER === x), x);
   assert.ok(index.has('Darius Acuff')); for (const x of ['Clyde Frazier', 'Penny Hardaway', 'Lou Williams', 'Darius Acuff Jr.', 'Dee Brown', 'Larry Johnson']) assert.ok(!sneakers.some((r) => r.PLAYER === x), x);
 });
+test('a player without a signature shoe left: out of the file, or in it at 0 without a page to link to', () => {
+  assert.equal(sneakers.length, 142); for (const x of ['George Gervin', 'Sasha Vujacic']) assert.ok(!sneakers.some((r) => r.PLAYER === x), x);
+  const w = sneakers.find((r) => r.PLAYER === 'Dominique Wilkins'); assert.deepEqual([w.NUMBER_OF_SHOES, w.SLUG], [0, '']); assert.ok(sneakers.every((r) => r.SLUG || !r.NUMBER_OF_SHOES));
+  for (const [name, k] of [['Jason Kidd', 6], ['Rajon Rondo', 5], ['Kyle Lowry', 1]]) assert.equal(sneakers.find((r) => r.PLAYER === name).NUMBER_OF_SHOES, k, name);
+});
 test('both pages carry the same rule, word for word', () => assert.equal(block(tool), block(video)));
 test('the numbers agreed on December 29, 2026, in both pages', () => {
   // A later import may change these: then update them from Signature Sneakers.
@@ -55,7 +62,7 @@ test('the numbers agreed on December 29, 2026, in both pages', () => {
 });
 test('the winners agreed on, in both pages', () => {
   both(live, 'LeBron James', 'Michael Jordan', M, 'Michael Jordan'); both(live, 'Kobe Bryant', 'LeBron James', M, 'LeBron James'); both(live, 'LeBron James', 'Tim Duncan', M, 'LeBron James');
-  both(live, "Shaquille O'Neal", 'Allen Iverson', M, "Shaquille O'Neal"); both(live, 'Kevin Durant', 'Dwyane Wade', M, 'Kevin Durant'); both(live, 'Kevin Garnett', 'Allen Iverson', M, 'Kevin Garnett'); both(live, 'Dwyane Wade', "Shaquille O'Neal", M, "Shaquille O'Neal"); both(live, 'Kevin Durant', "Shaquille O'Neal", M, 'tie'); both(live, 'Russell Westbrook', 'Rajon Rondo', M, 'unsettled');
+  both(live, "Shaquille O'Neal", 'Allen Iverson', M, "Shaquille O'Neal"); both(live, 'Kevin Durant', 'Dwyane Wade', M, 'Kevin Durant'); both(live, 'Kevin Garnett', 'Allen Iverson', M, 'Kevin Garnett'); both(live, 'Dwyane Wade', "Shaquille O'Neal", M, "Shaquille O'Neal"); both(live, 'Kevin Durant', "Shaquille O'Neal", M, 'tie'); both(some, 'Settled One', 'Unsettled', M, 'unsettled');
 });
 test('models: the count must pass the other player\u2019s highest possible count', () => {
   const pg = page([p('A', 10), open('B', 5, 9), open('C', 5, 10), open('D', 5, 12), p('E', 9), open('F', 11, 15)]);
@@ -83,7 +90,7 @@ test('three and four players: the leader must pass the rule against each of the 
   const pg = page([p('A', 10), p('B', 8), open('C', 2, 9), open('D', 2, 10), p('E', 10), open('F', 10, 10), open('G', 1, 12)]), lead = (...x) => { const r = pg.many(...x).row(M); return [r.lead.map((i) => x[i]).join(), r.wait.join()]; };
   assert.deepEqual(lead('A', 'B', 'C'), ['A', '']); assert.deepEqual(lead('A', 'B', 'D'), ['', 'D']); assert.deepEqual(lead('B', 'C', 'A', 'D'), ['', 'D']); assert.deepEqual(lead('A', 'B', 'C', 'Nobody'), ['A', '']);
   assert.deepEqual(lead('A', 'B', 'E'), ['A,E', ''], 'level, both complete: each gets it, as in every other category'); assert.deepEqual(lead('A', 'B', 'F'), ['', 'F']); assert.deepEqual(lead('A', 'D', 'G', 'B'), ['', 'D,G']);
-  const real = live.many('LeBron James', 'Michael Jordan', 'Kobe Bryant', 'Dwyane Wade'); assert.deepEqual(real.row(M).lead, [1]); assert.deepEqual(live.many('Dwyane Wade', "Shaquille O'Neal", 'Allen Iverson').row(M).lead, [1]); assert.deepEqual(live.many('Russell Westbrook', 'Rajon Rondo', 'Trae Young').row(M).wait, ['Rajon Rondo']);
+  const real = live.many('LeBron James', 'Michael Jordan', 'Kobe Bryant', 'Dwyane Wade'); assert.deepEqual(real.row(M).lead, [1]); assert.deepEqual(live.many('Dwyane Wade', "Shaquille O'Neal", 'Allen Iverson').row(M).lead, [1]); assert.deepEqual(some.many('Settled One', 'Unsettled', 'Settled Two').row(M).wait, ['Unsettled']);
 });
 test('three and four players: every pair of the file, the leader passes the pair rule', () => {
   let seed = 7; const pick = () => sneakers[(seed = (seed * 48271) % 2147483647) % sneakers.length];
@@ -96,7 +103,7 @@ test('the text under the section', () => {
   const t = live.two('LeBron James', 'Michael Jordan').notes, link = 'https://hoopsmatic.com/signature-sneakers/';
   assert.ok(t.includes(`Confirmed lead models only. Retros, colorways, low versions and secondary lines are not counted. <a href="${link}method/">How we count</a>`));
   assert.ok(t.includes(`<a href="${link}player/lebron-james/">LeBron James</a> also has 24 secondary models.`)); assert.doesNotMatch(t, /Michael Jordan|settled/);
-  assert.match(live.two('Russell Westbrook', 'Rajon Rondo').notes, /“Signature models” is not settled: the shoe history of Rajon Rondo is still being checked\./);
+  assert.match(some.two('Settled One', 'Unsettled').notes, /“Signature models” is not settled: the shoe history of Unsettled is still being checked\./);
   const pg = page([open('A', 5, 9, { SECONDARY: 1 }), open('B', 5, 9), p('C', 5, { SLUG: '"><b>', SECONDARY: 2, PLAYER: '<i>' })]);
   assert.match(pg.two('A', 'B').notes, /“Signature models” and “Years from first to last” are not settled: the shoe history of A and B is still being checked\./); assert.match(pg.two('A', 'B').notes, /also has 1 secondary model\./);
   assert.match(pg.two('A', '<i>').notes, /&lt;i&gt; also has 2 secondary models/); assert.doesNotMatch(pg.two('A', '<i>').notes, /<i>|<b>/);
