@@ -110972,26 +110972,14 @@
   {
     "TEAM": "Golden State",
     "YEAR": "2027",
+    "PLAYER": "Anthony Davis",
+    "SALARY": "$58,456,566"
+  },
+  {
+    "TEAM": "Golden State",
+    "YEAR": "2027",
     "PLAYER": "Jimmy Butler",
     "SALARY": "$56,832,773"
-  },
-  {
-    "TEAM": "Golden State",
-    "YEAR": "2027",
-    "PLAYER": "Draymond Green",
-    "SALARY": "$27,678,571"
-  },
-  {
-    "TEAM": "Golden State",
-    "YEAR": "2027",
-    "PLAYER": "Kristaps Porzingis",
-    "SALARY": "$20,000,000"
-  },
-  {
-    "TEAM": "Golden State",
-    "YEAR": "2027",
-    "PLAYER": "Moses Moody",
-    "SALARY": "$12,500,000"
   },
   {
     "TEAM": "Golden State",
@@ -113066,20 +113054,32 @@
   {
     "TEAM": "Washington",
     "YEAR": "2027",
-    "PLAYER": "Anthony Davis",
-    "SALARY": "$58,456,566"
-  },
-  {
-    "TEAM": "Washington",
-    "YEAR": "2027",
     "PLAYER": "Trae Young",
     "SALARY": "$49,488,300"
   },
   {
     "TEAM": "Washington",
     "YEAR": "2027",
+    "PLAYER": "Draymond Green",
+    "SALARY": "$27,678,571"
+  },
+  {
+    "TEAM": "Washington",
+    "YEAR": "2027",
+    "PLAYER": "Kristaps Porzingis",
+    "SALARY": "$20,000,000"
+  },
+  {
+    "TEAM": "Washington",
+    "YEAR": "2027",
     "PLAYER": "AJ Dybantsa",
     "SALARY": "$14,748,000"
+  },
+  {
+    "TEAM": "Washington",
+    "YEAR": "2027",
+    "PLAYER": "Moses Moody",
+    "SALARY": "$12,500,000"
   },
   {
     "TEAM": "Washington",
