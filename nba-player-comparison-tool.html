@@ -140,6 +140,9 @@
         .ph { width: var(--s); height: var(--s); font-size: calc(var(--s) * .34); }
         .ph > img, .f > img, .fm > img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; display: block; }
         a.ph:hover, a.f:hover, a.fm:hover { text-decoration: none; }
+        .ph.none, .f.none, .fm.none { background: none; box-shadow: none !important; }
+        .score-summary:not(:has(.ph:not(.none))) .ph.none, .multi-sum:not(:has(.ph:not(.none))) .ph.none,
+        tr:not(:has(.f:not(.none))) .f.none { display: none; }
         .f { width: 24px; height: 24px; font-size: 9px; }
         .fm { width: 32px; height: 32px; font-size: 11px; }
 
@@ -2393,13 +2396,13 @@
         // Render the score summary + sections (with hide/show toggles) into `wrap`,
         // keeping a hidden-set in closure so toggling re-derives the view live.
         // ===== Look: headshots and player pages (HoopsMatic Head to Head) =====
-        // Busts from nba-headshots, the file Head to Head shows for the player, on a light grey
-        // disc; fallbacks as Head to Head's: head-uniform-480, face-tight, then no face at all
-        // (never an initials circle: HoopsMatic-wide rule, Nov 2026).
+        // The one HoopsMatic look: nba-headshots face-fill up to 64px, face-fill-320 above that,
+        // on a light grey disc. A player without a file gets no face and no initials, only the
+        // same empty space, so the names stay level (none at all when nobody there has a photo).
         const HM_HUB = 'https://hoopsmatic.com/head-to-head/player/';
-        const HS_BUST = 'https://jsierrahoopshype.github.io/nba-headshots/players/headshots/head-uniform-sharp/';
-        const HS_ERR = "var s=this.dataset.s;if(!s){this.dataset.s=1;this.src=this.src.replace('/head-uniform-sharp/','/head-uniform-480/')}" +
-            "else if(s==1){this.dataset.s=2;this.src=this.src.replace('/head-uniform-480/','/face-tight/')}else{this.onerror=null;this.parentNode.remove()}";
+        const HS_FILL = 'https://jsierrahoopshype.github.io/nba-headshots/players/headshots/face-fill/';
+        const HS_FILL_320 = 'https://jsierrahoopshype.github.io/nba-headshots/players/headshots/face-fill-320/';
+        const HS_ERR = "this.onerror=null;this.parentNode.classList.add('none');this.remove()";
         function hmEsc(v) {
             return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         }
@@ -2412,8 +2415,8 @@
         function playerFace(name, cls, size) {
             const l = playerLinks[name] || {}, url = playerPageUrl(name);
             const st = size ? ` style="--s:${size}px"` : '';
-            if (!(l.hs && /^[0-9a-z-]+$/.test(l.hs))) return '';
-            const img = `<img src="${HS_BUST + l.hs}.webp" alt="${hmEsc(name)}"${cls === 'ph' ? '' : ' loading="lazy"'} onerror="${HS_ERR}">`;
+            if (!(l.hs && /^[0-9a-z-]+$/.test(l.hs))) return cls === 'fm' ? '' : `<span class="${cls} none"${st}></span>`;
+            const img = `<img src="${(size > 64 ? HS_FILL_320 : HS_FILL) + l.hs}.webp" alt="${hmEsc(name)}"${cls === 'ph' ? '' : ' loading="lazy"'} onerror="${HS_ERR}">`;
             return url
                 ? `<a class="${cls}"${st} href="${url}" title="${hmEsc(name)} on HoopsMatic" aria-label="${hmEsc(name)}">${img}</a>`
                 : `<span class="${cls}"${st}>${img}</span>`;
