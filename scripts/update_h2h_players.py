@@ -38,7 +38,8 @@ def main():
         name, slug, first, last, stem = e[1], e[2], e[3], e[4], e[7]
         if not (isinstance(name, str) and isinstance(slug, str) and slug):
             continue
-        out.append([name, slug, first, last, stem if isinstance(stem, str) and stem else None])
+        # a stem ending in "!" has no face-fill file (Head to Head's mark): no picture
+        out.append([name, slug, first, last, stem if isinstance(stem, str) and stem and not stem.endswith('!') else None])
 
     old = []
     if os.path.exists(OUT):
