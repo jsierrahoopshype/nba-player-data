@@ -48,7 +48,7 @@ test('sneakers.json: the format, and every name is in players/index.json', () =>
   assert.ok(index.has('Darius Acuff')); for (const x of ['Clyde Frazier', 'Penny Hardaway', 'Lou Williams', 'Darius Acuff Jr.', 'Dee Brown', 'Larry Johnson']) assert.ok(!sneakers.some((r) => r.PLAYER === x), x);
 });
 test('a player without a signature shoe left: out of the file, or in it at 0 without a page to link to', () => {
-  assert.equal(sneakers.length, 142); for (const x of ['George Gervin', 'Sasha Vujacic']) assert.ok(!sneakers.some((r) => r.PLAYER === x), x);
+  assert.equal(sneakers.length, 143); for (const x of ['George Gervin', 'Sasha Vujacic']) assert.ok(!sneakers.some((r) => r.PLAYER === x), x);
   const w = sneakers.find((r) => r.PLAYER === 'Dominique Wilkins'); assert.deepEqual([w.NUMBER_OF_SHOES, w.SLUG], [0, '']); assert.ok(sneakers.every((r) => r.SLUG || !r.NUMBER_OF_SHOES));
   for (const [name, k] of [['Jason Kidd', 6], ['Rajon Rondo', 5], ['Kyle Lowry', 1]]) assert.equal(sneakers.find((r) => r.PLAYER === name).NUMBER_OF_SHOES, k, name);
 });
