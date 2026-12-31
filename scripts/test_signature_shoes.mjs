@@ -112,9 +112,9 @@ test('the section stays out of ranges and combined players', () => {
   assert.doesNotMatch(between(tool, 'const RANGE_SECTIONS', ']);'), /SHOES/); assert.match(fn(video, 'buildRangeComparisons'), /excludeSections = \['DRAFT COMBINE', 'SIGNATURE SHOES'\]/); assert.match(fn(video, 'buildCombineComparisons'), /buildRangeComparisons\(\)/);
 });
 
-test('no "being checked" in either page, and the four players without a page keep their row without a link', () => {
+test('no "being checked" in either page, and the two players without a page keep their row without a link', () => {
   for (const s of [tool, video]) assert.doesNotMatch(s, /being checked|not settled(?!\w)[:<']/i); assert.match(tool, /<span class="not-settled">Too close to call<\/span>/);
-  for (const [name, could] of [['Jamal Mashburn', 2], ['John Salley', 1], ['Spud Webb', 1], ['Willis Reed', 1]]) { const r = sneakers.find((x) => x.PLAYER === name); assert.deepEqual([r.NUMBER_OF_SHOES, r.COULD_BE, r.DONE, r.SLUG], [0, could, false, ''], name); }
+  for (const [name, could, done] of [['Spud Webb', 1, false], ['Willis Reed', 0, true]]) { const r = sneakers.find((x) => x.PLAYER === name); assert.deepEqual([r.NUMBER_OF_SHOES, r.COULD_BE, r.DONE, r.SLUG], [0, could, done, ''], name); }
   assert.equal(live.two('Spud Webb', 'LeBron James').row(M).player1Value, '–'); both(live, 'Spud Webb', 'LeBron James', M, 'LeBron James'); assert.doesNotMatch(live.two('Spud Webb', 'LeBron James').notes, /player\/spud/);
   const end = new Function(block(video) + fn(video, 'valOrZero') + 'return valOrZero;')(), row = live.clip('Spud Webb', 'LeBron James').row(M); assert.equal(end(row.p1Value, row.metric), '–', 'the last screen of the video'); assert.equal(end('–', 'Points'), '0'); assert.equal(end('-', M), '0');
 });
