@@ -783,7 +783,7 @@
             const p = (await load(H2H_DATA + 'players/bucket-' + String(id % 256).padStart(3, '0') + '.json'))[id]; return (logs[name] = p && p.s === l.hub ? readLog(p) : null);
         }
         const teamOf = (code, y) => { const t = (teams[code] || []).find(x => y - 1 >= x[0] && y - 1 <= x[1]); return t ? t[2] : code; };
-        function slice(names) { const d = pageData(); if (!CURRENT_SEASON) CURRENT_SEASON = (d.rsStats || []).reduce((m, r) => Math.max(m, Number(r.YEAR) || 0), 0); const by = (k, f) => (d[k] || []).filter(r => names.includes(r[f] || r.NAME)); playerData = Object.assign({}, d, { rsStats: by('rsStats', 'PLAYER'), poStats: by('poStats', 'PLAYER'), awards: by('awards', 'PLAYER / COACH'), awardVotes: by('awardVotes', 'PLAYER'), salaries: by('salaries', 'PLAYER'), nba2k: by('nba2k', 'PLAYER'), combine: by('combine', 'PLAYER') }); }
+        function slice(names) { const d = pageData(); if (!CURRENT_SEASON) CURRENT_SEASON = (d.rsStats || []).reduce((m, r) => Math.max(m, Number(r.YEAR) || 0), 0); const by = (k, f) => (d[k] || []).filter(r => names.includes(r[f] || r.NAME)); playerData = Object.assign({}, d, { rsStats: by('rsStats', 'PLAYER'), poStats: by('poStats', 'PLAYER'), awards: by('awards', 'PLAYER / COACH'), awardVotes: by('awardVotes', 'PLAYER'), salaries: by('salaries', 'PLAYER'), nba2k: (d.nba2k || []).filter(r => names.includes(r['Full Name']) || names.includes(r['First Name'] + ' ' + r['Last Name'])), combine: by('combine', 'PLAYER') }); }
         const extra = k => $id('hmx-' + k) && $id('hmx-' + k).checked, po = () => byGame(type()) && $id('hmPhase').value === 'po';
 
         /** Downloads what the choice needs. Returns a message when it can't be done. images: both extra blocks are offered there. */
