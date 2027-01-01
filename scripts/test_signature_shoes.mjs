@@ -12,14 +12,14 @@ const between = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); asse
 const fn = (s, name) => { const i = s.search(new RegExp(`^        function ${name}\\(`, 'm')); assert.ok(i >= 0, name); return s.slice(i, s.indexOf('\n        }\n', i) + 11); };
 let n = 0; const failed = [], test = (name, f) => { try { f(); n++; console.log('PASS ', name); } catch (e) { failed.push(name); console.log('FAIL ', name, '\n     ', e.message.split('\n').slice(0, 8).join('\n      ')); } };
 
+const engine = file('compare/engine.js'); assert.ok(tool.includes(engine.trimEnd()), 'the page carries compare/engine.js');
 const block = (s) => between(s, '        // ===== SIGNATURE SHOES (', '        // ===== end of SIGNATURE SHOES');
 const { shoeVerdict, shoeSpan } = new Function(block(tool) + 'return { shoeVerdict, shoeSpan };')();
 // The two pages' own scoring, on the shoe section plus one other section, with the given shoe rows.
 const COMPARISONS = json('comparisons.json').filter((c, i, a) => c['Wheres the data?'] === 'Sneakers.csv' || c['Comparison points'] === 'SIGNATURE SHOES');
 const page = (rows) => {
   const playerData = { sneakers: rows, comparisons: COMPARISONS };
-  const t = new Function('playerData', [between(tool, '        // ===== SIGNATURE SHOES (', '        function get2KRating('), ...['parseNumericValue', 'performComparison', 'multiLeaders', 'multiCategories', 'hmEsc'].map((f) => fn(tool, f)),
-    between(tool, '        const MULTI_ALWAYS', '        function multiLeaders'), 'function getPlayerStat(p, m) { return getSneakerStat(p, m); }', 'return { performComparison, multiCategories, shoeNotes };'].join('\n'))({ ...playerData, rsStats: [], poStats: [], awards: [], awardVotes: [], salaries: [], nba2k: [] });
+  const t = new Function('playerData', 'hmEsc', engine + '\nreturn { performComparison, multiCategories, shoeNotes };')({ ...playerData, rsStats: [], poStats: [], awards: [], awardVotes: [], salaries: [], nba2k: [] }, (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'));
   const v = new Function('playerData', [between(video, '        // ===== SIGNATURE SHOES (', '        function get2KRating('), fn(video, 'parseNumericValue'), fn(video, 'performCareerComparison'), 'function getPlayerStat(p, m) { return getSneakerStat(p, m); }', 'return performCareerComparison;'].join('\n'))(playerData);
   const two = (a, b) => { const r = t.performComparison(a, b), items = r.categories['SIGNATURE SHOES']; return { r, items, row: (m) => items.find((x) => x.metric === m), notes: t.shoeNotes([a, b], items) }; };
   const clip = (a, b) => { const r = v(a, b), items = r.sections[0]?.items || []; return { r, items, row: (m) => items.find((x) => x.metric === m) }; };
@@ -109,7 +109,7 @@ test('the text under the section', () => {
   assert.match(pg.two('A', '<i>').notes, /&lt;i&gt; also has 2 secondary models/); assert.doesNotMatch(pg.two('A', '<i>').notes, /<i>|<b>/);
 });
 test('the section stays out of ranges and combined players', () => {
-  assert.doesNotMatch(between(tool, 'const RANGE_SECTIONS', ']);'), /SHOES/); assert.match(fn(video, 'buildRangeComparisons'), /excludeSections = \['DRAFT COMBINE', 'SIGNATURE SHOES'\]/); assert.match(fn(video, 'buildCombineComparisons'), /buildRangeComparisons\(\)/);
+  assert.match(tool, /part && \(sec === 'DRAFT COMBINE' \|\| sec === 'SIGNATURE SHOES'/); assert.match(fn(video, 'buildRangeComparisons'), /excludeSections = \['DRAFT COMBINE', 'SIGNATURE SHOES'\]/); assert.match(fn(video, 'buildCombineComparisons'), /buildRangeComparisons\(\)/);
 });
 
 test('no "being checked" in either page, and the two players without a page keep their row without a link', () => {

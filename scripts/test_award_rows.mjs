@@ -16,7 +16,10 @@ const sections = {}; let now; for (const r of rows) { if (!r['Who wins?'] && !r[
 const BEST = 'BEST AWARDS RANKING', YEARS = 'YEARS RECEIVING VOTES', SIXTH = 'Sixth Man of the Year', comparisons = rows.slice(rows.findIndex((r) => r['Comparison points'] === BEST), rows.findIndex((r) => r['Comparison points'] === 'SIGNATURE SHOES'));
 const data = { awardVotes, comparisons, sneakers: [], rsStats: [], poStats: [], awards: [], salaries: [], nba2k: [] };
 const own = 'function getPlayerStat(p, m, src) { if (src !== "Award-Votes.csv") throw new Error(src); return getVotingStat(p, m); }';
-const T = new Function('playerData', [between(tool, 'var SHOE_LABELS', '        function shoeSpan('), ...['getVotingStat', 'parseNumericValue', 'performComparison', 'multiLeaders', 'multiCategories'].map((f) => fn(tool, f)), between(tool, '        const MULTI_ALWAYS', '        function multiLeaders'), own, 'return { getVotingStat, performComparison, multiCategories };'].join('\n'))(data);
+// the page's engine as it is in the page (compare/engine.js, put there by scripts/build_compare_page.mjs)
+const engine = file('compare/engine.js'); assert.ok(tool.includes(engine.trimEnd()), 'the page carries compare/engine.js');
+const T = new Function('playerData', 'hmEsc', engine + '\nreturn { performComparison, multiCategories, metricDef, cellFor, makeSide };')(data, (x) => x);
+T.getVotingStat = (p, m) => T.cellFor(T.metricDef(BEST, m, 'Least', 'Award-Votes.csv'), T.makeSide([p], null)).n;
 const V = new Function('playerData', [between(video, 'var SHOE_LABELS', '        function shoeSpan('), ...['getVotingStat', 'parseNumericValue', 'performCareerComparison'].map((f) => fn(video, f)), own, 'return { getVotingStat, performCareerComparison };'].join('\n'))(data);
 
 test('Sixth Man of the Year sits after Rookie of the Year, with its neighbors\u2019 settings', () => assert.deepEqual(sections[BEST], ['Most Valuable Player', 'Defensive Player of the Year', 'Rookie of the Year', SIXTH, 'Most Improved Player', 'Clutch Player of the Year', 'Hustle Award'].map((x) => [x, 'Least', 'Award-Votes.csv'])));
