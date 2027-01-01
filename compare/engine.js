@@ -99,7 +99,7 @@
         const TEAM_AWARD = /^(NBA Champion|NBA Cup Champion|Olympic (Gold|Silver|Bronze)|World Cup (Gold|Silver|Bronze))$/;
         const SECTION_GROUP = { SALARIES: 'Money', 'DRAFT COMBINE': 'Measurements', 'SIGNATURE SHOES': 'Culture', 'NBA 2K': 'Culture' };   // the rest: Basketball
         const SECTION_TITLE = {
-            ACCOLADES: 'Honors', 'NBA CAREER AVERAGES': 'Averages', 'NBA CAREER TOTALS': 'Totals', 'NBA SEASON PEAK': 'Season highs', 'PLAYOFF SUCCESS': 'Playoff success',
+            'PLAYOFF AVERAGES': 'Playoff averages', 'PLAYOFF TOTALS': 'Playoff totals', ACCOLADES: 'Honors', 'NBA CAREER AVERAGES': 'Averages', 'NBA CAREER TOTALS': 'Totals', 'NBA SEASON PEAK': 'Season highs', 'PLAYOFF SUCCESS': 'Playoff success',
             SALARIES: 'NBA salary', 'DRAFT COMBINE': 'Measurements', 'BEST AWARDS RANKING': 'Best finish in award voting', 'YEARS RECEIVING VOTES': 'Years with award votes',
             'SIGNATURE SHOES': 'Signature shoes', 'NBA 2K': 'NBA 2K'
         };
