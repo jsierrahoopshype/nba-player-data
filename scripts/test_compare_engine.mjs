@@ -21,6 +21,10 @@ test('one standing reach, in feet and inches', () => {
   const m = (r, t) => ({ PLAYER: r, 'STANDING REACH': t, STANDING: '106.25', HEIGHT: '80', 'HEIGHT W/O SHOES': "6' 7.25''", 'WEIGHT (LBS)': '245', WINGSPAN: '' }), c = vs({ rsStats: [season('A', 2000), season('B', 2000)], combine: [m('A', "8' 10.25''"), m('B', "9' 0.00''")] }, 'A', 'B'), reach = c['DRAFT COMBINE'].filter((r) => /reach/i.test(r.metric));
   assert.equal(reach.length, 1); assert.deepEqual(reach[0].text, [`8' 10.25"`, `9' 0"`]); assert.deepEqual(reach[0].lead, [1]); assert.deepEqual(row(c, 'Weight').lead, [], 'heavier is not better');
 });
+test('hand size is length times width, not a height', () => {
+  const m = (r, h) => ({ PLAYER: r, 'HAND SIZE': h }), c = vs({ rsStats: [season('A', 2014), season('B', 2014)], combine: [m('A', '66'), m('B', '92.5')] }, 'A', 'B'); assert.deepEqual(row(c, 'Hand size (length x width)').text, ['66 sq in', '92.5 sq in']); assert.deepEqual(row(c, 'Hand size (length x width)').lead, [1]);
+  const all = json('combine-v3.json').map((r) => parseFloat(r['HAND SIZE'])).filter((v) => v > 0); assert.ok(all.filter((v) => v > 40 && v < 140).length > all.length * 0.98, 'every hand in the file is an area');
+});
 test('level, missing, zero and not given yet are four different things', () => {
   const d = { rsStats: [season('Old', 1990), season('New', 2026), season('Other', 2026)], awards: [{ 'PLAYER / COACH': 'New', AWARD: 'NBA Cup MVP', YEAR: '2026' }, { 'PLAYER / COACH': 'New', AWARD: 'All-Star', YEAR: '2026' }, { 'PLAYER / COACH': 'Old', AWARD: 'All-Star', YEAR: '1990' }] };
   let c = vs(d, 'New', 'Old'); assert.deepEqual([row(c, 'NBA Cup MVP').lead, row(c, 'NBA Cup MVP').cells[1].st], [[], 'ineligible']); assert.equal(row(c, 'All-Star selections').tie, true);

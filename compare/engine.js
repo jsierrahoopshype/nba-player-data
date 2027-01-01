@@ -113,7 +113,8 @@
         const SALARY_LABEL = { 'Career earnings': 'Recorded NBA salary', 'Average salary': 'Average recorded salary', 'Highest salary': 'Highest recorded salary', 'Lowest salary': 'Lowest recorded salary' };
         const RATING_LABEL = { 'Average career rating': 'Average rating', 'Highest rating': 'Highest rating', 'Lowest rating': 'Lowest rating' };
         const COMBINE_COL = {
-            'Body fat': ['BODY FAT %', 'pct'], 'Hand size': ['HAND SIZE', 'len'], 'Height without shoes': ['HEIGHT W/O SHOES', 'len'], 'Standing reach': ['STANDING REACH', 'len'],
+            'Body fat': ['BODY FAT %', 'pct'], 'Hand size': ['HAND SIZE', 'area'],   // the file has length times width: 8 by 8.25 inches is 66
+            'Height without shoes': ['HEIGHT W/O SHOES', 'len'], 'Standing reach': ['STANDING REACH', 'len'],
             Weight: ['WEIGHT (LBS)', 'lbs'], Wingspan: ['WINGSPAN', 'len'], 'Lane agility time': ['LANE AGILITY', 'sec'], 'Shuttle run': ['SHUTTLE RUN', 'sec'],
             'Three quarter sprint': ['3/4 SPRINT', 'sec'], 'Standing vertical leap': ['STANDING VERT', 'in'], 'Max vertical leap': ['MAX VERT', 'in'], 'Max bench press': ['MAX BENCH', 'int']
         };
@@ -148,6 +149,7 @@
                 const c = COMBINE_COL[name];
                 // "Standing reach (inches)" is the same measurement a second time
                 Object.assign(d, c ? { kind: 'combine', col: c[0], fmt: c[1], agg: 'one measurement' } : { kind: null });
+                if (name === 'Hand size') d.label = 'Hand size (length x width)';
                 if (name === 'Weight' || name === 'Body fat') d.dir = 'none';   // heavier or lighter is not better
             } else if (src === 'Award-Votes.csv') {
                 const years = /^Years with (.+?)(?: Player| Award)? votes$/.exec(name);
@@ -287,7 +289,7 @@
             if (c.n === null) return { none: d.kind === 'voterank' ? 'None' : d.zero ? '0' : '–', untracked: 'Not kept', unavailable: '–', ineligible: 'Not given yet' }[c.st] || '–';
             if (d.kind === 'shoes') return String(c.n);
             if (d.kind === 'salary') return '$' + Math.round(c.n).toLocaleString('en-US');
-            if (d.kind === 'combine') return d.fmt === 'len' ? (c.n >= 24 ? `${Math.floor(c.n / 12)}' ${+(c.n % 12).toFixed(2)}"` : +c.n.toFixed(2) + '"') : d.fmt === 'pct' ? c.n.toFixed(1) + '%' : d.fmt === 'lbs' ? c.n + ' lb' : d.fmt === 'sec' ? c.n.toFixed(2) + ' s' : d.fmt === 'in' ? c.n + '"' : String(c.n);
+            if (d.kind === 'combine') return d.fmt === 'len' ? (c.n >= 24 ? `${Math.floor(c.n / 12)}' ${+(c.n % 12).toFixed(2)}"` : +c.n.toFixed(2) + '"') : d.fmt === 'area' ? +c.n.toFixed(2) + ' sq in' : d.fmt === 'pct' ? c.n.toFixed(1) + '%' : d.fmt === 'lbs' ? c.n + ' lb' : d.fmt === 'sec' ? c.n.toFixed(2) + ' s' : d.fmt === 'in' ? c.n + '"' : String(c.n);
             if (d.dec) return c.n.toFixed(dec ?? d.dec) + (d.unit === '%' ? '%' : '');
             return Math.round(c.n).toLocaleString('en-US');
         }
