@@ -161,7 +161,12 @@
                 r.over = pick.map(id => flat.find(x => x.id === id)).filter(Boolean).map(x => Object.assign({}, x, { group: x.id === 'g-win' ? 'His team' : 'Box score, per game', long: /^g-(ppg|rpg|apg|mpg)$/.test(x.id) ? x.metric + ' per game' : x.metric }));
                 r.raw = r.totals.map(t => ({ g: t.g, pts: t.c.PTS.have ? t.c.PTS.n : null }));
                 r.spans = r.g.map(x => `${sayDate(x.rows[0].d)} to ${sayDate(x.lastDay)}`);
-                r.notes.push('Awards, salaries and ratings are for whole seasons, so they are left out of a count of games.');
+                // honors, votes, salaries and ratings come by season: the finished seasons that fit whole inside those games
+                const ys = r.g.map((x, i) => wholeSeasons(x.rows, L[i], !!s.po, s.w.type === 'team')), by = seasonCats(s.cols.map(c => c.names[0]), ys, !!s.po);
+                if (Object.keys(by).length) {
+                    Object.assign(r.cats, by);
+                    r.notes.push(`Honors, award votes, salaries, season highs, playoffs and ratings count finished seasons that fit whole inside those games: ${s.cols.map((c, i) => `${c.names[0]}, ${plural(ys[i].size, 'season')} (${spans([...ys[i]].sort((a, b) => a - b))})`).join('; ')}.`);
+                } else r.notes.push('Honors, salaries and ratings are for whole seasons, and one of them has no finished season that fits whole inside those games.');
             } else {
                 let years = s.cols.map(() => null);
                 if (s.w.type === 'stretch') {

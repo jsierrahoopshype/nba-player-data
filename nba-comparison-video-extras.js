@@ -105,7 +105,7 @@
         const TEAM_AWARD = /^(NBA Champion|NBA Cup Champion|Olympic (Gold|Silver|Bronze)|World Cup (Gold|Silver|Bronze))$/;
         const SECTION_GROUP = { SALARIES: 'Money', 'DRAFT COMBINE': 'Measurements', 'SIGNATURE SHOES': 'Culture', 'NBA 2K': 'Culture' };   // the rest: Basketball
         const SECTION_TITLE = {
-            ACCOLADES: 'Honors', 'NBA CAREER AVERAGES': 'Averages', 'NBA CAREER TOTALS': 'Totals', 'NBA SEASON PEAK': 'Season highs', 'PLAYOFF SUCCESS': 'Playoff success',
+            'PLAYOFF AVERAGES': 'Playoff averages', 'PLAYOFF TOTALS': 'Playoff totals', ACCOLADES: 'Honors', 'NBA CAREER AVERAGES': 'Averages', 'NBA CAREER TOTALS': 'Totals', 'NBA SEASON PEAK': 'Season highs', 'PLAYOFF SUCCESS': 'Playoff success',
             SALARIES: 'NBA salary', 'DRAFT COMBINE': 'Measurements', 'BEST AWARDS RANKING': 'Best finish in award voting', 'YEARS RECEIVING VOTES': 'Years with award votes',
             'SIGNATURE SHOES': 'Signature shoes', 'NBA 2K': 'NBA 2K'
         };
@@ -608,6 +608,35 @@
             return cats;
         }
 
+        // ---- what is counted by season, next to a count of games ----
+        /**
+         * The finished seasons that fit whole inside a list of games: every game he played that season is in it. A team stint
+         * (team: true) also takes the season he joined in, when he finished it there. The season in progress never counts.
+         */
+        function wholeSeasons(rows, log, po, team) {
+            const mine = new Set(rows.map(r => r.gid)), out = new Set();
+            [...new Set(rows.map(r => r.y))].forEach(y => {
+                const all = log.rows.filter(r => r.y === y && r.po === po); if (y >= CURRENT_SEASON || !all.length) return;
+                if (team ? mine.has(all[all.length - 1].gid) : all.every(r => mine.has(r.gid))) out.add(y);
+            });
+            return out;
+        }
+        /**
+         * Honors, award votes, salaries, season highs, 2K ratings and the playoffs of those seasons, in compareSides() shape.
+         * Averages and totals of the games counted are left to compareGames(). {} when one of them has no whole season in it.
+         */
+        function seasonCats(names, years, po) {
+            if (years.some(y => !y.size)) return {};
+            const c = compareSides(names.map((n, i) => makeSide([n], years[i])), (sec, src) => sec === 'DRAFT COMBINE' || sec === 'SIGNATURE SHOES' || src === 'All-Star.csv'), out = {};
+            Object.keys(c).forEach(k => {
+                const dup = k === 'NBA CAREER AVERAGES' || k === 'NBA CAREER TOTALS';
+                if (po && dup) return;
+                const l = c[k].filter(x => po ? x.d.phase === 'po' || ['NBA Champion', 'Finals MVP', 'Conference Finals MVP'].includes(x.d.name) : !dup || x.d.phase === 'po');
+                if (l.length) out[dup ? k.replace('NBA CAREER', 'PLAYOFF') : k] = l;
+            });
+            return out;
+        }
+
         // ---- best stretch of seasons ----
         /**
          * His best n league seasons in a row by points, rebounds or assists per game. Every season in the run has to be there
@@ -754,7 +783,7 @@
             const p = (await load(H2H_DATA + 'players/bucket-' + String(id % 256).padStart(3, '0') + '.json'))[id]; return (logs[name] = p && p.s === l.hub ? readLog(p) : null);
         }
         const teamOf = (code, y) => { const t = (teams[code] || []).find(x => y - 1 >= x[0] && y - 1 <= x[1]); return t ? t[2] : code; };
-        function slice(names) { const d = pageData(); if (!CURRENT_SEASON) CURRENT_SEASON = (d.rsStats || []).reduce((m, r) => Math.max(m, Number(r.YEAR) || 0), 0); const by = (k, f) => (d[k] || []).filter(r => names.includes(r[f] || r.NAME)); playerData = Object.assign({}, d, { rsStats: by('rsStats', 'PLAYER'), poStats: by('poStats', 'PLAYER'), awards: by('awards', 'PLAYER / COACH'), awardVotes: by('awardVotes', 'PLAYER'), salaries: by('salaries', 'PLAYER'), nba2k: by('nba2k', 'PLAYER'), combine: by('combine', 'PLAYER') }); }
+        function slice(names) { const d = pageData(); if (!CURRENT_SEASON) CURRENT_SEASON = (d.rsStats || []).reduce((m, r) => Math.max(m, Number(r.YEAR) || 0), 0); const by = (k, f) => (d[k] || []).filter(r => names.includes(r[f] || r.NAME)); playerData = Object.assign({}, d, { rsStats: by('rsStats', 'PLAYER'), poStats: by('poStats', 'PLAYER'), awards: by('awards', 'PLAYER / COACH'), awardVotes: by('awardVotes', 'PLAYER'), salaries: by('salaries', 'PLAYER'), nba2k: (d.nba2k || []).filter(r => names.includes(r['Full Name']) || names.includes(r['First Name'] + ' ' + r['Last Name'])), combine: by('combine', 'PLAYER') }); }
         const extra = k => $id('hmx-' + k) && $id('hmx-' + k).checked, po = () => byGame(type()) && $id('hmPhase').value === 'po';
 
         /** Downloads what the choice needs. Returns a message when it can't be done. images: both extra blocks are offered there. */
