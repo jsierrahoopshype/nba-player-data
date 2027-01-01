@@ -100,5 +100,34 @@ test('James and Jordan: the rows, whatever today’s numbers are', () => {
   assert.deepEqual([cov.seasons.length, cov.years[0], cov.seasons.reduce((a, s) => a + s.n, 0), cov.missing], [10, 1991, 86760000, [1985, 1986, 1987, 1988, 1989, 1990]]); assert.ok(c.SALARIES.every((r) => !r.lead.length)); assert.ok(c['NBA 2K'].every((r) => !r.lead.length)); assert.match(row(c, 'Highest rating').cells[1].sub, /2 of 15 seasons/);
   const t = E.tally(c, 2), sum = (f) => Object.values(t.sections).reduce((a, s) => a + f(s), 0); assert.equal(sum((s) => s.lead[0]), t.total[0]); assert.equal(sum((s) => s.lead[1]), t.total[1]); assert.equal(t.total[0] + t.total[1] + t.level + t.out, t.rows);
 });
+const radar = () => new Function('playerData', 'hmEsc', 'CURRENT_SEASON', src + '\n' + file('compare/radar.js') + '\nreturn { percentile, ranksOf, RANK_METRICS, RANK_CATS, makeSide };');
+test('percentile: below everybody, above everybody, between two, and a stretch of equal values', () => {
+  const { percentile } = radar()({}, String, 2027), q = [0, 10, 20, 30, 40]; assert.deepEqual([percentile(q, -1), percentile(q, 41), percentile(q, 20), percentile(q, 15)], [0, 100, 50, 37.5]); assert.equal(percentile([0, 0, 0, 10, 20], 0), 25);
+});
+test('the ranks file says what radar.js would: same metrics, same pools', () => {
+  const E = radar()({}, String, 2027), R = json('players/ranks.json'), rs = json('rsStats.json'), py = file('scripts/build_player_files.py');
+  for (const id of Object.keys(E.RANK_METRICS)) assert.ok(py.includes(`('${id}', `), id);
+  for (const y of [1965, 1996, 2016]) {
+    const by = {}; for (const r of rs) if (+r.YEAR === y) { const o = by[r.PLAYER] = by[r.PLAYER] || {}; for (const c of ['GP', 'MIN', 'PTS', 'REB', 'AST', 'STL', 'BLK', 'TOV', 'FGM', 'FGA', '3P', '3PA', 'FTM', 'FTA']) if (r[c] !== '' && Number.isFinite(+r[c])) o[c] = (o[c] || 0) + +r[c]; }
+    const all = Object.values(by), top = Math.max(...all.map((o) => o.GP)), pool = all.filter((o) => o.GP >= top / 2 && o.MIN >= 15 * o.GP); assert.equal(R[y].n[0], pool.length);
+    for (const [id, [, num, den, mult, first, need]] of Object.entries(E.RANK_METRICS)) {
+      if (y < first) { assert.equal(R[y].all[id], undefined, `${id} was not kept in ${y}`); continue; }
+      const v = pool.map((o) => Object.assign({ LG: top, TSA: o.FGA + 0.44 * o.FTA }, o)).filter((o) => o[num] !== undefined && o[den] && (!need || o[need[0]] >= need[1] * o.GP)).map((o) => o[num] / o[den] * mult).sort((a, b) => a - b), q = R[y].all[id];
+      assert.ok(Math.abs(q[0] - v[0]) < 0.01 * Math.abs(v[0]) + 0.01 && Math.abs(q[20] - v[v.length - 1]) < 0.01 * v[v.length - 1], `${id} ${y}`);
+      const x = v[Math.floor(v.length * 0.7)], real = (v.filter((z) => z < x).length + v.filter((z) => z === x).length / 2) / v.length * 100; assert.ok(Math.abs(E.percentile(q, x) - real) < 5, `${id} ${y}: ${E.percentile(q, x)} and ${real}`);
+    }
+  }
+});
+test('a number nobody kept is no rank, not a low one, and a short season does not count', () => {
+  const ks = ['rsStats'], d = Object.fromEntries(ks.map((k) => [k, json(k + '.json').filter((r) => ['Wilt Chamberlain', 'Michael Jordan'].includes(r.PLAYER))])), E = radar()(d, String, 2027), R = json('players/ranks.json');
+  const w = E.ranksOf(E.makeSide(['Wilt Chamberlain'], null), R, 'all'); assert.equal(w.c['3-pointers'], null); assert.equal(w.c['Steals and blocks'], null); assert.ok(w.c.Rebounding > 90);
+  const j = E.ranksOf(E.makeSide(['Michael Jordan'], null), R, 'all'); assert.ok(j.c.Scoring > 97); assert.equal(j.m.ppg.value.toFixed(1), '30.1', 'the number shown is the career one'); assert.equal(j.m.ppg.n, j.m.gp.n - 2, 'his 18 and 17 game seasons rank only for games played');
+});
+test('the vote questions: unique ids, honors that are in the data, and a real choice in each', () => {
+  const V = json('compare-votes.json'), aw = json('awards.json'), ids = [...V.careers, ...V.seasons, ...V.trades].map((q) => q.id).concat(V.prices), H = V.honors.length; assert.equal(new Set(ids).size, ids.length); assert.ok(ids.length > 300);
+  for (const q of [...V.careers, ...V.seasons]) { const d = q.p[0].x.slice(0, H).map((v, i) => v - q.p[1].x[i]); assert.ok(d.some((v) => v > 0) && d.some((v) => v < 0), q.id + ': one side has more of everything'); }
+  const t = V.honors.findIndex((h) => h[0] === 'title'); for (const q of V.careers.slice(0, 40)) for (const p of q.p) assert.equal(p.x[t], aw.filter((r) => r['PLAYER / COACH'] === p.n && r.AWARD === 'NBA Champion').length, p.n);
+  for (const q of V.trades) for (const [k, n] of [q.a, q.b]) assert.ok(V.honors.some((h) => h[0] === k) && n >= 1);
+});
 if (failed.length) { console.log(`\n${failed.length} FAILED, ${n} passed`); process.exit(1); }
 console.log(`\nall ${n} passed`);

@@ -186,6 +186,69 @@ def build_meta(names, data, links):
             'league': {str(y): [int(x) for x in v] for y, v in sorted(league.items())}, 'p': p}
 
 
+# players/ranks.json: where a season's numbers stand against that season's players.
+# The metrics are the ones of RANK_METRICS in compare/radar.js (scripts/test_compare_engine.mjs
+# works some of them out again from there and compares).
+#   (id, number made, divided by, times, first season kept, attempts needed per game played)
+RANK_METRICS = [
+    ('ppg', 'PTS', 'GP', 1, 0, None), ('p36', 'PTS', 'MIN', 36, 1952, None),
+    ('ts', 'PTS', 'TSA', 50, 0, None), ('fg', 'FGM', 'FGA', 100, 0, None), ('ft', 'FTM', 'FTA', 100, 0, ('FTA', 1)),
+    ('apg', 'AST', 'GP', 1, 0, None), ('a36', 'AST', 'MIN', 36, 1952, None), ('ato', 'AST', 'TOV', 1, 1978, None),
+    ('rpg', 'REB', 'GP', 1, 1951, None), ('r36', 'REB', 'MIN', 36, 1952, None),
+    ('s36', 'STL', 'MIN', 36, 1974, None), ('b36', 'BLK', 'MIN', 36, 1974, None),
+    ('gp', 'GP', 'LG', 100, 0, None), ('mpg', 'MIN', 'GP', 1, 1952, None),
+    ('tpm', '3P', 'GP', 1, 1980, None), ('tp', '3P', '3PA', 100, 1980, ('3PA', 1)),
+]
+
+
+def build_ranks(data):
+    """{season: {"all": {metric: 21 steps from the lowest to the highest}, "stars": {metric: 11 steps}, "n": [players in each]}}
+    all: everybody with at least half of the season's games and 15 minutes a night. stars: that season's All-Stars."""
+    cols, per, lg, stars = ('GP', 'MIN', 'PTS', 'REB', 'AST', 'STL', 'BLK', 'TOV', 'FGM', 'FGA', '3P', '3PA', 'FTM', 'FTA'), {}, {}, {}
+    for r in data['rsStats']:
+        n, y = r.get('PLAYER'), str(r.get('YEAR', ''))
+        if not isinstance(n, str) or not y.isdigit():
+            continue
+        o = per.setdefault(int(y), {}).setdefault(n.strip(), {})
+        for c in cols:
+            try:
+                o[c] = o.get(c, 0) + float(r.get(c))
+            except (TypeError, ValueError):
+                pass
+    for r in data['awards']:
+        if r.get('AWARD') == 'All-Star' and str(r.get('YEAR', '')).isdigit():
+            stars.setdefault(int(r['YEAR']), set()).add((r.get('PLAYER / COACH') or '').strip())
+
+    def steps(v, k):
+        v = sorted(v)
+        out = []
+        for i in range(k + 1):
+            x = i / k * (len(v) - 1)
+            a = int(x)
+            out.append(float('%.4g' % (v[a] + (v[min(a + 1, len(v) - 1)] - v[a]) * (x - a))))
+        return out
+
+    res = {}
+    for y, players in sorted(per.items()):
+        top = max(o.get('GP', 0) for o in players.values())
+        for o in players.values():
+            o['LG'] = top
+            if 'FGA' in o and 'FTA' in o:
+                o['TSA'] = o['FGA'] + 0.44 * o['FTA']
+        reg = [o for o in players.values() if o.get('GP', 0) >= top / 2 and (y < 1952 or o.get('MIN', 0) >= 15 * o['GP'])]
+        sel = [players[n] for n in stars.get(y, ()) if players.get(n, {}).get('GP', 0) >= top / 4]
+        e = {'n': [len(reg), len(sel)], 'lg': int(top), 'all': {}, 'stars': {}}
+        for who, pool, k in (('all', reg, 20), ('stars', sel, 10)):
+            for mid, num, den, mult, first, need in RANK_METRICS:
+                if y < first:
+                    continue
+                v = [o[num] / o[den] * mult for o in pool if num in o and o.get(den) and (not need or o.get(need[0], 0) >= need[1] * o['GP'])]
+                if len(v) >= 10:
+                    e[who][mid] = steps(v, k)
+        res[str(y)] = e
+    return res
+
+
 def main():
     data = {}
     for key, (fname, _) in DATASETS.items():
@@ -259,7 +322,10 @@ def main():
     with open(os.path.join(OUT_DIR, 'meta.json'), 'w', encoding='utf-8') as f:
         json.dump(build_meta(names, data, links), f, ensure_ascii=False, separators=(',', ':'))
 
-    keep = {s + '.json' for s in files} | {'index.json', 'meta.json'}
+    with open(os.path.join(OUT_DIR, 'ranks.json'), 'w', encoding='utf-8') as f:
+        json.dump(build_ranks(data), f, separators=(',', ':'))
+
+    keep = {s + '.json' for s in files} | {'index.json', 'meta.json', 'ranks.json'}
     removed = 0
     for fn in os.listdir(OUT_DIR):
         if fn.endswith('.json') and fn not in keep:

@@ -103,9 +103,12 @@
         /* the players, and one row of things to do with them */
         .who { min-width: 0; }
         .ppl { display: grid; grid-template-columns: repeat(var(--n), minmax(0,1fr)); margin-top: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
-        .pp { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-top: 5px solid var(--p); } .pp + .pp { border-left: 1px solid var(--line); } .pp:first-child { border-top-left-radius: 9px; } .pp:last-child { border-top-right-radius: 9px; }
+        .pp { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-content: start; align-items: center; gap: 4px 12px; padding: 12px 16px; border-top: 5px solid var(--p); } .pp > .ph { grid-row: span 2; } .pp .sub { grid-column: 2/-1; } .pp.grp { grid-template-columns: auto minmax(0,1fr); }
+        .n3 .pp, .n4 .pp { grid-template-columns: minmax(0,1fr) auto; } .n3 .pp > .ph, .n4 .pp > .ph { grid-row: auto; } .n3 .seatbox, .n4 .seatbox { grid-row: 2; grid-column: 1/-1; } .n3 .pp .sub, .n4 .pp .sub { grid-column: 1/-1; }
+        #cmp .seat { font-size: 1.2rem; font-weight: 700; padding: 0 12px; text-overflow: ellipsis; } #cmp .rnd { width: 44px; padding: 0; display: grid; place-items: center; border-color: #a9a9b2; font-size: 1.2rem; }
+        #cmp #hq { margin-top: 8px; } #cmp .pp .sub a { text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; } .pp + .pp { border-left: 1px solid var(--line); } .pp:first-child { border-top-left-radius: 9px; } .pp:last-child { border-top-right-radius: 9px; }
         .pp .nm { display: block; font-size: 1.2rem; font-weight: 700; line-height: 1.2; } .pp .sub { display: block; font-size: .9rem; line-height: 1.35; color: var(--dim); margin-top: 3px; } .pp .sb-faces { display: flex; flex-wrap: wrap; gap: 4px; flex: none; max-width: 72px; }
-        .acts { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 4px; }
+        .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0 22px; } #cmp .acts { margin-top: 10px; } #cmp .shuf { display: inline-flex; align-items: center; gap: 8px; background: var(--ink); color: #fff; padding: 0 16px; }
         .find { margin-top: 10px; font-size: 1.16rem; line-height: 1.4; font-weight: 500; max-width: 62ch; text-wrap: pretty; } #cmp .find { margin-top: 12px; } #cmp .find a { text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
         /* choosing players */
         .pick { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px 16px; } #cmp .pick { margin-top: 16px; }
@@ -132,7 +135,9 @@
         .ct.n2 col.m { width: 36%; } .ct.nx col.m { width: 30%; } .ct.nx tbody th { text-align: left; }
         #cmp .pin { width: 32px; height: 32px; padding: 0; border: 0; background: none; color: #a9a9b2; font-size: 1rem; line-height: 1; vertical-align: middle; border-radius: 6px; } #cmp .pin:hover { background: none; color: var(--ink); } #cmp .pin[aria-pressed=true] { background: none; color: #a16207; }
         .pinning .ct tbody th .pin { display: inline-block; } .ct tbody th .pin { display: none; }
-        details.sec { margin-top: 24px; scroll-margin-top: calc(var(--nav-h) + 62px); } #cmp details.sec { margin-top: 24px; } .sec summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 14px; border-bottom: 2px solid var(--ink); padding-bottom: 7px; min-height: 34px; } .sec summary::-webkit-details-marker { display: none; } #cmp .sec summary h2 { border: 0; padding: 0; } .sec summary::after { content: ""; width: 8px; height: 8px; margin-left: auto; align-self: center; border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg); } .sec[open] > summary::after { transform: rotate(225deg); } .sec .cnt { font-size: .86rem; color: var(--dim); }
+        details.sec { margin-top: 24px; scroll-margin-top: calc(var(--nav-h) + 62px); } #cmp details.sec { margin-top: 24px; } .sec summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 14px; border-bottom: 2px solid var(--ink); padding-bottom: 7px; min-height: 34px; } .sec summary::-webkit-details-marker { display: none; } #cmp .sec summary h2 { border: 0; padding: 0; } .sec summary::after { content: ""; width: 8px; height: 8px; margin-left: auto; align-self: center; border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg); } .sec[open] > summary::after { transform: rotate(225deg); }
+        /* the section's score, each number in its player's color, filled for whoever leads more rows */
+        .score { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: .92rem; font-weight: 600; } .score > span { display: inline-flex; align-items: center; gap: 7px; } .score em { font-style: normal; } .score b { min-width: 30px; padding: 2px 7px; border-radius: 7px; text-align: center; font: 700 1.1rem/1.3 var(--mono); color: var(--p); background: var(--t); } .score .up1 b { background: var(--p); color: #fff; } .score.two { gap: 4px 7px; } .score small { font-size: .84rem; font-weight: 400; color: var(--dim); }
         .tools .plain, .tools .tick { font-size: .94rem; } .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; } #cmp .tools { margin-top: 12px; } .tools .q { flex: 1 1 240px; max-width: 380px; }
         /* chart */
         .chart { width: 100%; height: 250px; display: block; margin-top: 12px; overflow: visible; } .chart path { fill: none; stroke: var(--p); stroke-width: 2.5; vector-effect: non-scaling-stroke; } .chart .gl { stroke: var(--soft); stroke-width: 1; } .chart .cur { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 4 4; }
@@ -141,6 +146,11 @@
         .ctl { display: flex; flex-wrap: wrap; gap: 8px 12px; } #cmp .ctl { margin-top: 12px; } #cmp .ctl select { width: auto; } .say { font-size: 1rem; } #cmp .say { margin-top: 4px; min-height: 2.9em; }
         .t { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); font-size: .92rem; } .t th { background: var(--head); text-align: right; font-size: .84rem; font-weight: 600; color: var(--dim); padding: 7px 10px; } .t td { text-align: right; padding: 6px 10px; border-top: 1px solid var(--soft); } .t th:first-child, .t td:first-child { text-align: left; }
         .keep { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 0 16px; } #cmp .keep { margin-top: 16px; } .keep > summary { font-weight: 600; padding: 12px 0; cursor: pointer; } .keep > :last-child:not(summary) { padding-bottom: 14px; }
+        /* how they rank: the radar, and a card per category */
+        #cmp .rkw { display: grid; grid-template-columns: minmax(0,5fr) minmax(0,7fr); gap: 0 36px; margin-top: 10px; } .radar { display: block; width: 100%; max-width: 560px; margin: 0 auto !important; overflow: visible; } .radar .ring { fill: none; stroke: var(--line); } .radar .mid { stroke: #8e8e97; stroke-dasharray: 4 4; } .radar .shape { fill: var(--p); fill-opacity: .16; stroke: var(--p); stroke-width: 2.5; stroke-linejoin: round; } .radar circle { fill: var(--p); } .radar text { font: 600 14px 'DM Sans', sans-serif; fill: var(--ink); }
+        #cmp .rkw button { margin-top: 12px; } .rks { columns: 2; column-gap: 20px; } .rk { break-inside: avoid; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 14px 11px; } #cmp .rk { margin-bottom: 14px; } .rkh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; } .rkh h3 { font-size: 1rem; font-weight: 700; flex: 1 1 100%; } .rkh em { font-style: normal; font-size: .88rem; font-weight: 600; } .rkh b { font-size: 1.2rem; color: var(--p); } .rkh small { font-size: .84rem; color: var(--dim); }
+        #cmp .rkm { margin-top: 7px; } .rkm p { font-size: .88rem; color: var(--dim); } .rkm > div { display: grid; grid-template-columns: minmax(0,1fr) 28px 56px; align-items: center; gap: 8px; font-size: .88rem; line-height: 1.35; font-weight: 600; } .rkm .num, .rkm small { text-align: right; } .rkm small { font-size: .84rem; font-weight: 400; color: var(--dim); } .bar { height: 8px; border-radius: 4px; background: var(--head); overflow: hidden; } .bar i { display: block; height: 100%; border-radius: 4px; background: var(--p); }
+        .rk2 .rkh, .rk2 .rkm { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: baseline; gap: 0 8px; } .rk2 .rkh { border-bottom: 1px solid var(--soft); padding-bottom: 3px; } .rk2 h3, .rk2 p { text-align: center; } .rk2 .s1 { text-align: right; } .rk2 .rkm b { color: var(--ink); font-size: .95rem; } .rk2 .rkm small { text-align: inherit; } .rk2 .bars { grid-column: 1/-1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 2px; } .rk2 .bar { height: 6px; } .rk2 .bars .s0 i { margin-left: auto; }
         /* share */
         .share .link { display: flex; flex-wrap: wrap; gap: 10px; } #cmp .share .link { margin-top: 12px; } .socs { display: grid; grid-template-columns: repeat(6,1fr); gap: 10px; max-width: 900px; } #cmp .socs { margin-top: 12px; } #cmp .soc { display: flex; align-items: center; justify-content: center; min-height: 46px; border-radius: 10px; color: #fff; font-weight: 600; font-size: .95rem; } #cmp .soc:hover { text-decoration: none; filter: brightness(.88); } .soc.x0 { background: #000; } .soc.bsky { background: #0a6fd6; } .soc.fb { background: #1568d8; } .soc.wa { background: #128040; } .soc.reddit { background: #cf3a00; } .soc.telegram { background: #167cb0; }
         .made { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; } .made:not(:empty) { margin-top: 14px !important; } .made img { max-width: min(100%,420px); max-height: 460px; border-radius: 12px; display: block; } #cmp .made a { display: inline-grid; place-items: center; height: 44px; padding: 0 20px; border-radius: 8px; background: var(--ink); color: #fff; font-weight: 600; }
@@ -151,14 +161,21 @@
         /* comparison the server sends */
         #cmpSSR table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); font-size: .95rem; margin-top: 14px; } #cmpSSR th, #cmpSSR td { padding: 8px 10px; border-top: 1px solid var(--soft); text-align: right; font-weight: 500; } #cmpSSR th:first-child { text-align: left; } #cmpSSR thead th { background: var(--head); font-weight: 700; } #cmpSSR td { font-family: var(--mono); font-weight: 600; } #cmpSSR p { margin-top: 10px; max-width: 75ch; } #cmpSSR p a { text-decoration: underline; text-underline-offset: 3px; }
         .run { position: sticky; top: var(--nav-h); z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: var(--ink); color: #fff; border-radius: 10px; padding: 8px 12px; } #cmp .run { margin-top: 12px; } .run span { flex: 1 1 180px; font-weight: 600; } #cmp .run button { height: 40px; border-color: #fff; background: none; color: #fff; }
-        .blind { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } #cmp .blind { margin-top: 12px; } .blind > div { background: var(--card); border: 1px solid var(--line); border-top: 5px solid var(--p); border-radius: 10px; padding: 12px 14px; } .blind dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; } .blind dd { font-weight: 700; } .blind dt { color: var(--dim); }
-        @media (max-width: 999px) { .cols { grid-template-columns: minmax(0,1fr); } }
+/* what is an honor worth */
+        .vcols { display: grid; grid-template-columns: minmax(0,1fr); } @media (min-width: 1000px) { .vcols { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 0 36px; align-items: start; } }
+        .vbox { background: var(--card); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 10px 10px; padding: 4px 16px 16px; } #cmp .vt { margin-top: 10px; border-top: 1px solid var(--line); border-radius: 10px; } .vt thead th { position: static; } #vq { font-weight: 600; outline: 0; }
+        .vb { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; } #cmp .vb { margin-top: 14px; } #cmp .vb [data-vote] { flex: 1 1 130px; background: var(--p); border-color: var(--p); color: #fff; } #cmp .vb.big [data-vote] { height: auto; min-height: 76px; padding: 12px; font-size: 1.12rem; line-height: 1.25; }
+        .vsplit { display: flex; gap: 3px; } #cmp .vsplit { margin-top: 10px; } .vsplit span { background: var(--p); color: #fff; padding: 7px 10px; border-radius: 6px; } .vsplit .s1 { text-align: right; }
+        .vp { max-width: 520px; } #cmp .vp { margin-top: 10px; } .vp output { font-size: 2rem; font-weight: 700; } .vw { list-style: none; padding: 0; } .vw li { display: grid; grid-template-columns: minmax(0,11fr) minmax(0,12fr) 40px; align-items: center; gap: 12px; min-height: 34px; border-top: 1px solid var(--soft); } .vw i { height: 10px; border-radius: 5px; background: var(--head); overflow: hidden; } .vw i b { display: block; height: 100%; background: var(--ink); } .vw .num { text-align: right; font-weight: 700; } #worth h3 { font-size: 1.05rem; margin-top: 18px; }
+        @media (max-width: 999px) { .cols, #cmp .rkw { grid-template-columns: minmax(0,1fr); } #cmp .rks { margin-top: 16px; } }
         @media (max-width: 820px) { #cmp.w { padding: 16px 14px 32px; } #cmp section { margin-top: 24px; } .socs { grid-template-columns: repeat(3,1fr); } .chart { height: 200px; } .gapc { height: 48px; } }
         @media (max-width: 600px) {
             .r .fo { grid-template-columns: auto minmax(0,1fr); } .r .fo .v { grid-column: 1/-1; display: flex; justify-content: space-between; align-items: center; }
-            #cmp h1 { font-size: 1.5rem; } .pp { padding: 8px 10px; gap: 10px; } .pp .ph { --s: 52px !important; } .pp .nm { font-size: 1.02rem; } .pp .sub { font-size: .84rem; } #cmp .ppl { margin-top: 10px; } .find { font-size: 1.02rem; } #cmp .find { margin-top: 10px; }
-            .acts { gap: 0 16px; } #cmp .acts .plain { font-size: .88rem; } #cmp .chips { margin-top: 8px; } #cmp .chips a, #cmp .chips button { padding: 0 11px; font-size: .88rem; } #cmp .sh { margin-top: 12px; }
-            .n3 .pp, .n4 .pp { flex-direction: column; text-align: center; gap: 4px; padding: 8px 4px; } .n3 .pp .ph, .n4 .pp .ph { --s: 44px !important; } .n3 .pp .nm, .n4 .pp .nm { font-size: .88rem; } .n3 .pp .sub, .n4 .pp .sub { font-size: .84rem; } .n4 .pp .sub { display: none; }
+            #cmp h1 { font-size: 1.5rem; } .pp { padding: 8px; gap: 6px 8px; grid-template-columns: minmax(0,1fr) auto; } .pp > .ph { --s: 52px !important; grid-row: auto; } .pp .seatbox { grid-row: 2; grid-column: 1/-1; } .pp .sub { grid-column: 1/-1; } #cmp .seat { font-size: 16px; padding: 0 8px; } .pp .nm { font-size: 1.02rem; } .pp .sub { font-size: .84rem; } #cmp .ppl { margin-top: 10px; } .find { font-size: 1.02rem; } #cmp .find { margin-top: 10px; }
+            .vbox { padding: 2px 10px 12px; }
+            .rks { columns: 1; } #cmp .rk { margin-bottom: 8px; padding: 7px 10px 9px; } .radar text { font-size: 15px; }
+            .acts { gap: 0 16px; } #cmp .acts [data-jump=share], #cmp .tools [data-do=print] { display: none; } #cmp .tools { gap: 2px 14px; } #cmp .acts .plain { font-size: .88rem; } #cmp .chips { margin-top: 8px; } #cmp .chips a, #cmp .chips button { padding: 0 11px; font-size: .88rem; } #cmp .sh { margin-top: 12px; }
+            .n3.ppl, .n4.ppl { grid-template-columns: 1fr 1fr; } .n3 .pp, .n4 .pp { border-left: 0; } .n3 .pp .ph, .n4 .pp .ph { --s: 44px !important; }
             .ct td, .ct tbody th { padding: 5px 6px; height: 40px; } .ct td { font-size: .98rem; } .ct tbody th { font-size: .88rem; }
             /* three or four players: the row's name on its own line over the numbers, so nothing scrolls sideways */
             .ct.nx, .ct.nx thead, .ct.nx tbody { display: block; } .ct.nx colgroup { display: none; } .ct.nx tr { display: grid; grid-template-columns: repeat(var(--n), minmax(0,1fr)); } .ct.nx thead { position: sticky; top: calc(var(--nav-h) + 49px); z-index: 3; } .ct.nx thead th { position: static; padding: 6px 2px; font-size: .84rem; } .ct.nx thead .in { flex-direction: column; gap: 2px; } .ct.nx thead .corner { display: none; }
@@ -933,6 +950,91 @@
             for (let i = 0; i < Math.min(A.length, B.length); i++) { const s = Math.sign(A[i][1] - B[i][1]); if (s && s !== who) { if (who) out.push({ n: i + 1, to: s > 0 ? 0 : 1 }); who = s; } }
             return out;
         }
+        // ==========================================
+        // HOW THEY RANK: a radar of category scores and the numbers behind each score
+        // Every season is put next to the other players of that same season (players/ranks.json, built by
+        // build_ranks() in scripts/build_player_files.py), then his seasons are averaged by games. A 1965
+        // season is never ranked against a 2025 one, and a number nobody kept is left out, not guessed.
+        // ==========================================
+        // id, label, made, divided by, times, first season kept, [attempts needed per game], decimals, unit: as RANK_METRICS there
+        const RANK_METRICS = {
+            ppg: ['Points per game', 'PTS', 'GP', 1, 0, null, 1, ''], p36: ['Points per 36 minutes', 'PTS', 'MIN', 36, 1952, null, 1, ''],
+            ts: ['True shooting', 'PTS', 'TSA', 50, 0, null, 1, '%'], fg: ['Field goal %', 'FGM', 'FGA', 100, 0, null, 1, '%'], ft: ['Free throw %', 'FTM', 'FTA', 100, 0, ['FTA', 1], 1, '%'],
+            apg: ['Assists per game', 'AST', 'GP', 1, 0, null, 1, ''], a36: ['Assists per 36 minutes', 'AST', 'MIN', 36, 1952, null, 1, ''], ato: ['Assists per turnover', 'AST', 'TOV', 1, 1978, null, 1, ''],
+            rpg: ['Rebounds per game', 'REB', 'GP', 1, 1951, null, 1, ''], r36: ['Rebounds per 36 minutes', 'REB', 'MIN', 36, 1952, null, 1, ''],
+            s36: ['Steals per 36 minutes', 'STL', 'MIN', 36, 1974, null, 1, ''], b36: ['Blocks per 36 minutes', 'BLK', 'MIN', 36, 1974, null, 1, ''],
+            gp: ['Share of games played', 'GP', 'LG', 100, 0, null, 0, '%'], mpg: ['Minutes per game', 'MIN', 'GP', 1, 1952, null, 1, ''],
+            tpm: ['3-pointers per game', '3P', 'GP', 1, 1980, null, 1, ''], tp: ['Three-point %', '3P', '3PA', 100, 1980, ['3PA', 1], 1, '%']
+        };
+        const RANK_CATS = [['Scoring', ['ppg', 'p36']], ['Shooting', ['ts', 'fg', 'ft']], ['Passing', ['apg', 'a36', 'ato']], ['Rebounding', ['rpg', 'r36']], ['Steals and blocks', ['s36', 'b36']], ['Playing time', ['gp', 'mpg']], ['3-pointers', ['tpm', 'tp']]];
+        const RANK_MIN = 20;   // games a season needs, except for the share of games played
+        const TIERS = [[90, 'Elite'], [75, 'Great'], [60, 'Good'], [40, 'Average'], [25, 'Below average'], [0, 'Low']];
+        const tierOf = v => TIERS.find(t => Math.round(v) >= t[0])[1];
+        /** Share of the players in q (steps from the lowest to the highest) below v, 0 to 100. */
+        function percentile(q, v) {
+            const k = q.length - 1; if (v < q[0]) return 0; if (v > q[k]) return 100;
+            const same = q.indexOf(v); if (same >= 0) return (same + q.lastIndexOf(v)) / 2 / k * 100;   // equal values share the middle of their stretch
+            let i = 0; while (q[i + 1] < v) i++;
+            return (i + (v - q[i]) / (q[i + 1] - q[i])) / k * 100;
+        }
+        /** One player's ranks over a side's seasons: { metric: { pct, value, n } } and { category: score }. who: 'all' or 'stars'. */
+        function ranksOf(side, R0, who) {
+            const m = {}, c = {};
+            Object.entries(RANK_METRICS).forEach(([id, [, num, den, mult, first, need]]) => {
+                let w = 0, p = 0, a = 0, b = 0, n = 0;   // a and b: every season on file, so the number is the one in the tables above
+                side.rs.forEach(r => {
+                    const e = R0[r.y], q = e && e[who][id]; if (!q || r.y < first || !r.GP) return;
+                    const o = Object.assign({ LG: e.lg, TSA: r.FGA !== null && r.FTA !== null ? r.FGA + 0.44 * r.FTA : null }, r);
+                    if (o[num] === null || o[num] === undefined || !o[den]) return; a += o[num]; b += o[den];
+                    if ((id !== 'gp' && r.GP < RANK_MIN) || (need && !(o[need[0]] >= need[1] * r.GP))) return;
+                    p += percentile(q, o[num] / o[den] * mult) * r.GP; w += r.GP; n++;
+                });
+                m[id] = w ? { pct: p / w, value: a / b * mult, n } : null;
+            });
+            RANK_CATS.forEach(([name, ids]) => { const v = ids.map(i => m[i]).filter(Boolean); c[name] = v.length ? v.reduce((t, x) => t + x.pct, 0) / v.length : null; });
+            return { m, c };
+        }
+
+        let ranksFile = null, rankWho = 'all', K = null;   // K: what the radar shows
+        function drawRadarBox(r) {
+            const el = $('radar'); if (!el) return;
+            if (r.g || r.s.po || r.s.cols.some(c => c.names.length > 1)) { el.remove(); return; }
+            el.innerHTML = '<h2 id="h-k">How they rank</h2><div style="min-height:420px" class="wait"><span class="sr">Loading the ranks</span></div>';
+            const run = () => { ranksFile = ranksFile || cmpTakeJSON(PLAYER_FILES_URL + 'ranks.json').then(x => { if (!x.json) throw new Error('HTTP ' + x.status); return x.json; }).catch(e => { ranksFile = null; throw e; }); ranksFile.then(f => { if (R === r) drawRadar(r, f); }, e => { console.error('[Compare]', e); if (R === r) el.innerHTML = '<h2 id="h-k">How they rank</h2><div class="err"><p>The ranks didn’t load.</p><button type="button" data-do="radar">Try again</button></div>'; }); };
+            const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { io.disconnect(); if (R === r) run(); } }, { rootMargin: '500px' }); io.observe(el);
+        }
+        function drawRadar(r, file) {
+            const el = $('radar'), v = r.sides.map(x => ranksOf(x, file, rankWho)), n = v.length;
+            const axes = RANK_CATS.map(c => c[0]).filter(c => v.every(x => x.c[c] !== null)), cats = RANK_CATS.filter(([c]) => v.some(x => x.c[c] !== null)), off = cats.map(c => c[0]).filter(c => !axes.includes(c));
+            K = { r, v, axes };
+            const btn = (id, t) => `<button type="button" data-who="${id}" aria-pressed="${rankWho === id}">${t}</button>`, sw = `<div class="spans" role="group" aria-label="Ranked against">${btn('all', 'Against the league')}${btn('stars', 'Against the All-Stars')}</div>`;
+            if (!cats.length) { el.innerHTML = `<h2 id="h-k">How they rank</h2>${sw}<p class="note">Nothing to rank in this period${rankWho === 'stars' ? ' against All-Stars' : ''}.</p>`; return; }
+            const W = 440, H = 330, cx = W / 2, cy = H / 2 + 4, Rr = 112, pt = (i, s) => { const a = -Math.PI / 2 + i / axes.length * 2 * Math.PI; return [cx + Math.cos(a) * Rr * s, cy + Math.sin(a) * Rr * s]; }, poly = f => axes.map((c, i) => pt(i, f(c)).map(x => x.toFixed(1)).join(',')).join(' ');
+            const lab = (c, i) => { const [x, y] = pt(i, 1.13), an = Math.abs(x - cx) < 12 ? 'middle' : x > cx ? 'start' : 'end'; return `<text x="${x.toFixed(1)}" y="${(y + (y < cy - Rr ? -2 : y > cy + Rr * .9 ? 12 : 5)).toFixed(1)}" text-anchor="${an}">${c === 'Steals and blocks' ? `<tspan x="${x.toFixed(1)}" dy="-7">Steals</tspan><tspan x="${x.toFixed(1)}" dy="15">and blocks</tspan>` : c}</text>`; };
+            const svg = axes.length < 3 ? '' : `<svg class="radar" viewBox="0 0 ${W} ${H}" role="img" aria-label="${hmEsc(r.names.map((x, j) => x + ': ' + axes.map(c => c + ' ' + Math.round(v[j].c[c])).join(', ')).join('. '))}">${[.25, .5, .75, 1].map(s => `<polygon class="ring${s === .5 ? ' mid' : ''}" points="${poly(() => s)}"/>`).join('')}${axes.map((_, i) => { const [x, y] = pt(i, 1); return `<path class="ring" d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}"/>`; }).join('')}${v.map((x, j) => `<polygon class="shape s${j}" points="${poly(c => Math.max(x.c[c], 2) / 100)}"/>`).join('')}${v.map((x, j) => axes.map((c, i) => { const [a, b] = pt(i, Math.max(x.c[c], 2) / 100); return `<circle class="s${j}" cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="3.5"/>`; }).join('')).join('')}${axes.map(lab).join('')}</svg>`;
+            const num = (id, x) => x.value.toFixed(RANK_METRICS[id][6]) + RANK_METRICS[id][7], bar = (p, j) => `<span class="bar s${j}"><i style="width:${p.toFixed(0)}%"></i></span>`;
+            // two players: his numbers on his side, the name of the row in the middle, one bar each way
+            const pair = ([c, ids]) => { const big = j => { const s = v[j].c[c]; return `<span class="s${j}"><b class="num">${s === null ? '–' : Math.round(s)}</b> <small>${s === null ? 'not kept' : tierOf(s)}</small></span>`; }, cellOf = (x, id, j) => x.m[id] ? `<span class="s${j}"><b class="num">${Math.round(x.m[id].pct)}</b> <small class="num">${num(id, x.m[id])}</small></span>` : `<span class="s${j}"><small>no number</small></span>`;
+                return `<div class="rk rk2"><div class="rkh">${big(0)}<h3>${c}</h3>${big(1)}</div>${ids.filter(id => v.some(x => x.m[id])).map(id => `<div class="rkm">${cellOf(v[0], id, 0)}<p>${RANK_METRICS[id][0]}</p>${cellOf(v[1], id, 1)}<span class="bars">${v.map((x, j) => bar(x.m[id] ? x.m[id].pct : 0, j)).join('')}</span></div>`).join('')}</div>`; };
+            const card = n === 2 ? pair : ([c, ids]) => `<div class="rk"><div class="rkh"><h3>${c}</h3>${v.map((x, j) => `<span class="s${j}"><b class="num">${x.c[c] === null ? '–' : Math.round(x.c[c])}</b></span>`).join('')}</div>${ids.filter(id => v.some(x => x.m[id])).map(id => `<div class="rkm"><p>${RANK_METRICS[id][0]}</p>${v.map((x, j) => x.m[id] ? `<div>${bar(x.m[id].pct, j)}<span class="num">${Math.round(x.m[id].pct)}</span><small class="num">${num(id, x.m[id])}</small></div>` : `<div><span class="bar"></span><span class="num">–</span><small>–</small></div>`).join('')}</div>`).join('')}</div>`;
+            const gap = rankWho === 'stars' && r.sides.some(x => x.played.includes(CURRENT_SEASON)) && !Object.keys((file[CURRENT_SEASON] || { stars: {} }).stars).length ? ` ${seasonLabel(CURRENT_SEASON)} isn’t counted here: its All-Stars haven’t been chosen.` : '';
+            el.innerHTML = `<h2 id="h-k">How they rank</h2>${sw}<div class="rkw"><div><div class="key">${r.names.map((x, j) => `<span class="s${j}"><i></i>${hmEsc(x)}</span>`).join('')}</div>${svg}<p class="note">80 means better than 80% of ${rankWho === 'all' ? 'the players who had at least half of the games and 15 minutes a night' : 'the All-Stars'} that same season. Each season counts by the games he played.${off.length ? ` Not on the chart, because it wasn’t kept for one of them: ${off.join(', ').toLowerCase()}.` : ''}${gap}</p>${n === 2 && svg ? '<button type="button" data-do="radarimg">Save as an image</button><div class="made" id="radarmade"></div>' : ''}</div><div class="rks">${cats.map(card).join('')}</div></div>`;
+        }
+        /** The radar as an image, 1080 by 1350, in the style of HoopsMatic's other share cards. */
+        async function radarImage() {
+            const { r, v, axes } = K, W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), F = await cardFont(), col = ['#60a5fa', '#fb923c'];
+            const font = (w, s) => { g.font = `${w} ${s}px ${F}, sans-serif`; }, fit = (t, w, s, max) => { font(w, s); while (g.measureText(t).width > max && s > 16) font(w, --s); };
+            cardBack(g, W, H); await cardFaces(g, r, [W * .27, W * .73], 52, 190, col); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
+            r.s.cols.forEach((c, i) => { const t = new Set(r.names).size && asym(r.s) ? r.names[i] : c.names[0]; fit(t, 700, 42, 440); g.fillText(t, [W * .27, W * .73][i], 284); });
+            g.fillStyle = '#c9c2ea'; const sub = `${periodLine(r)}, ranked against ${rankWho === 'all' ? 'the league' : 'the All-Stars'} each season`; fit(sub, 600, 26, W - 110); g.fillText(sub, W / 2, 336);
+            g.fillStyle = '#1e1846'; g.strokeStyle = '#3b3170'; g.lineWidth = 2; g.beginPath(); g.roundRect(52, 372, W - 104, 890, 24); g.fill(); g.stroke();
+            const cx = W / 2, cy = 830, Rr = 300, pt = (i, s) => { const a = -Math.PI / 2 + i / axes.length * 2 * Math.PI; return [cx + Math.cos(a) * Rr * s, cy + Math.sin(a) * Rr * s]; }, ring = f => { g.beginPath(); axes.forEach((c, i) => { const [x, y] = pt(i, f(c)); if (i) g.lineTo(x, y); else g.moveTo(x, y); }); g.closePath(); };
+            g.strokeStyle = '#4a3f86'; [.25, .5, .75, 1].forEach(s => { ring(() => s); g.stroke(); }); axes.forEach((_, i) => { g.beginPath(); g.moveTo(cx, cy); g.lineTo(...pt(i, 1)); g.stroke(); });
+            v.forEach((x, j) => { ring(c => Math.max(x.c[c], 2) / 100); g.fillStyle = col[j] + '40'; g.fill(); g.strokeStyle = col[j]; g.lineWidth = 6; g.stroke(); });
+            axes.forEach((c, i) => { const [x, y] = pt(i, 1.2), side = Math.abs(x - cx) < 20 ? 'center' : x > cx ? 'left' : 'right', px = side === 'center' ? x : side === 'left' ? Math.min(x - 10, W - 250) : Math.max(x + 10, 250); g.textAlign = side; g.fillStyle = '#fff'; fit(c, 600, 27, 190); g.fillText(c, px, y - 14); font(700, 32); const [a, b] = v.map(q => String(Math.round(q.c[c]))), wa = g.measureText(a).width, wb = g.measureText(b).width, gp = 18, t = wa + wb + gp, x0 = side === 'center' ? px - t / 2 : side === 'left' ? px : px - t; g.textAlign = 'left'; g.fillStyle = col[0]; g.fillText(a, x0, y + 24); g.fillStyle = col[1]; g.fillText(b, x0 + wa + gp, y + 24); });
+            g.textAlign = 'center'; g.fillStyle = '#8f88bd'; font(600, 26); g.fillText('hoopsmatic.com/compare', W / 2, H - 42);
+            return new Promise(res => cv.toBlob(res, 'image/png'));
+        }
         // The one HoopsMatic look: nba-headshots face-fill up to 64px, face-fill-320 above that,
         // on a light grey disc. A player without a file gets no face and no initials, only the
         // same empty space, so the names stay level (none at all when nobody there has a photo).
@@ -969,6 +1071,7 @@
         // ==========================================
         const SEASON_TYPES = ['career', 'seasons', 'ages', 'calendar', 'stretch'], GAME_TYPES = ['games', 'last', 'through', 'atage', 'dates', 'team', 'log'];
         const CAREER = { type: 'career', cols: [] };
+        let bare = false, bareState = null;   // bare: /compare itself, with a pair of our choosing; the address stays as it is
         let S = null, R = null, seq = 0, slide = null;   // S: what is asked for; R: what is drawn
         const pk = (w, i) => (w.cols && (w.cols[i] || w.cols[0])) || {};
         const isGames = s => GAME_TYPES.includes(s.w.type) || !!(s.asof && s.w.type === 'career');
@@ -1132,15 +1235,15 @@
         // ==========================================
         const skeleton = '<div class="wait" role="status"><span class="sr">Loading the comparison</span>' + '<i></i>'.repeat(6) + '</div>';
         function titleOf(s) { const n = s.cols.map(c => c.names.join(' + ')), one = new Set(n).size === 1; return one ? n[0] + ', compared with himself' : n.join(' vs. '); }
-        /** how: push (a click), replace (the first load, or a detail), none (Back). Everything from the last comparison goes at once. */
+        /** how: push (a click), replace (the first load, or a detail), none (Back), bare (/compare without players). Everything from the last comparison goes at once. */
         async function go(s, how) {
             const why = problem(s); if (why) { draft(s, why); return false; }
-            const me = ++seq; S = s; R = null;
+            const me = ++seq; S = s; R = null; bare = how === 'bare';
             if (how === 'push') history.pushState({}, '', pageURL(s)); else if (how === 'replace') history.replaceState({}, '', pageURL(s));
             $('cmpSSR').innerHTML = ''; $('cmpHome').innerHTML = ''; $('cmpTop').innerHTML = '';
-            $('cmpH1').textContent = titleOf(s);
-            document.title = `${s.cols.map(c => c.names.join(' + ')).join(' vs ')}${s.w.type === 'career' && !s.po && !s.asof ? ': Career Stats Comparison' : ''} | HoopsMatic`;
-            $('cmpOut').innerHTML = skeleton;
+            $('cmpH1').textContent = bare ? 'Compare NBA players' : titleOf(s);
+            document.title = bare ? 'Compare NBA players | HoopsMatic' : `${s.cols.map(c => c.names.join(' + ')).join(' vs ')}${s.w.type === 'career' && !s.po && !s.asof ? ': Career Stats Comparison' : ''} | HoopsMatic`;
+            $('cmpOut').innerHTML = people({ s }) + skeleton;
             try {
                 const r = await compute(s);
                 if (me !== seq) return false;
@@ -1156,11 +1259,17 @@
         const withWindow = (type, cols, extra) => Object.assign({}, S, { w: Object.assign({ type, cols: cols || [] }, extra && extra.auto ? { auto: true } : {}), po: extra && 'po' in extra ? extra.po : S.po, asof: null });
 
         // ---- pieces ----
-        const link = (s, text, cls) => `<a href="${hmEsc(stateURL(s))}"${cls ? ` class="${cls}"` : ''} data-go>${text}</a>`;
-        function actions(s) { return `<div class="acts"><button type="button" class="plain" data-do="edit" aria-expanded="false">Edit</button>${s.cols.length === 2 ? '<button type="button" class="plain" data-do="swap">Swap</button>' : ''}${s.cols.length < 4 && !s.cols.some(c => c.names.length > 1) ? '<button type="button" class="plain" data-do="add">Add player</button>' : ''}<button type="button" class="plain" data-do="period" aria-expanded="false">Change period</button><a class="plain" href="#share" data-jump="share">Share</a></div><div id="panel"></div>`; }
+        const link = (s, text, cls) => `<a href="${hmEsc(stateURL(s))}"${cls ? ` class="${cls}"` : ''}${relOf(stateURL(s))} data-go>${text}</a>`;
+        const SHUF = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>';
+        const grouped = s => s.cols.some(c => c.names.length > 1);
+        function actions(s) { return `<div class="acts">${s.cols.length === 2 && !grouped(s) ? `<button type="button" class="shuf" data-do="shuffle">${SHUF} Shuffle both</button><button type="button" class="plain" data-do="swap">Swap</button>` : ''}${grouped(s) ? '<button type="button" class="plain" data-do="edit" aria-expanded="false">Edit players</button>' : s.cols.length < 4 ? '<button type="button" class="plain" data-do="add">Add player</button>' : ''}<button type="button" class="plain" data-do="period" aria-expanded="false">Period</button><a class="plain" href="#share" data-jump="share">Share</a></div><div id="panel"></div>`; }
+        /** The players at the top. Each name is a box: type another one there and the comparison changes. Combined sides are edited in the form. */
         function people(r) {
-            const s = r.s, n = s.cols.length;
-            return `<div class="ppl n${n}" style="--n:${n}">${s.cols.map((c, i) => `<div class="pp s${i}">${c.names.length > 1 ? `<span class="sb-faces">${c.names.map(x => playerFace(x, 'fm')).join('')}</span>` : hasFace(s) ? playerFace(c.names[0], 'ph', 76) : ''}<div><span class="nm">${c.names.map(playerName).join(' + ')}</span><span class="sub">${asym(s) ? hmEsc(periodText(s, i)) + '<br>' : ''}${hmEsc(r.spans ? r.spans[i] : '')}</span></div></div>`).join('')}</div>`;
+            const s = r.s, n = s.cols.length, page = m => { const u = playerPageUrl(m); return u ? ` <a href="${u}">His page</a>` : ''; };
+            return `<div class="ppl n${n}" style="--n:${n}">${s.cols.map((c, i) => { const one = c.names.length === 1, nm = c.names[0];
+                const sub = `<span class="sub">${asym(s) ? hmEsc(periodText(s, i)) + '<br>' : ''}${hmEsc(r.spans ? r.spans[i] : '')}${one ? page(nm) : ''}</span>`;
+                return one ? `<div class="pp s${i}">${hasFace(s) ? playerFace(nm, 'ph', 76) : '<span></span>'}<div class="seatbox"><label class="sr" for="q${i}">Player ${i + 1}: type another name to change him</label><input class="seat" id="q${i}" data-i="${i}" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="hq" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" value="${hmEsc(nm)}"></div>${n > 2 ? `<button type="button" class="rnd" data-drop="${i}" aria-label="Remove ${hmEsc(nm)}">×</button>` : `<button type="button" class="rnd" data-rand="${i}" aria-label="Another player instead of ${hmEsc(nm)}" title="Another player instead of ${hmEsc(nm)}">${SHUF}</button>`}${sub}</div>`
+                    : `<div class="pp grp s${i}"><span class="sb-faces">${c.names.map(m => playerFace(m, 'fm')).join('')}</span><div><span class="nm">${c.names.map(playerName).join(' + ')}</span>${sub}</div></div>`; }).join('')}</div><ul class="hits" id="hq" role="listbox" aria-label="Players" hidden></ul>`;
         }
         const hasFace = s => s.cols.some(c => c.names.some(n => (playerLinks[n] || {}).hs));
         const playerName = n => { const u = playerPageUrl(n); return u ? `<a href="${u}">${hmEsc(n)}</a>` : hmEsc(n); };
@@ -1169,7 +1278,7 @@
         function table(rows, r, label, o) {
             const n = r.s.cols.length, two = n === 2, pins = new Set(prefs().pins); let g = null;
             const head = i => `<th scope="col" class="s${i}"><span class="in">${r.s.cols[i].names.length === 1 && hasFace(r.s) ? playerFace(r.s.cols[i].names[0], 'f') : ''}<span>${hmEsc(r.names[i])}</span></span></th>`;
-            const td = (x, i) => { const c = x.cells[i], win = x.lead.includes(i); return `<td class="num s${i}${win ? ' win' : ''}${c.n === null ? ' no' : ''}"><span class="v">${hmEsc(x.text[i])}</span>${win ? `<span class="sr">, ${x.lead.length > 1 ? 'joint leader' : 'leads'}</span>` : ''}${c.sub ? `<span class="cs">${hmEsc(c.sub)}</span>` : ''}</td>`; };
+            const td = (x, i) => { const c = x.cells[i], win = x.lead.includes(i); return `<td class="num s${i}${win ? ' win' : ''}${c.n === null ? ' no' : ''}"><span class="v">${hmEsc(n > 2 && x.d && x.d.kind === 'salary' && c.n >= 1e6 ? `$${(c.n / 1e6).toFixed(1)}M` : x.text[i])}</span>${win ? `<span class="sr">, ${x.lead.length > 1 ? 'joint leader' : 'leads'}</span>` : ''}${c.sub ? `<span class="cs">${hmEsc(c.sub)}</span>` : ''}</td>`; };
             const why = x => x.tie ? '<span class="lvl">Level</span>' : x.why === 'open' ? '<span class="lvl">Too close to call</span>' : x.sub ? `<span class="lvl">${hmEsc(x.sub)}</span>` : '';
             return `<table class="ct ${two ? 'n2' : 'nx'}" style="--n:${n}"><caption class="sr">${hmEsc(label)}</caption><colgroup>${two ? '<col><col class="m"><col>' : '<col class="m">' + '<col>'.repeat(n)}</colgroup><thead><tr>${two ? head(0) + `<th scope="col"><span class="sr">${hmEsc(label)}</span></th>` + head(1) : '<th class="corner" scope="col"><span class="sr">Category</span></th>' + r.s.cols.map((_, i) => head(i)).join('')}</tr></thead><tbody>${rows.map(x => {
                 const band = o && o.groups && x.group !== g ? `<tr class="grp"><th colspan="${n + 1}" scope="colgroup">${hmEsc(g = x.group)}</th></tr>` : '';
@@ -1203,7 +1312,7 @@
         }
         function chipRow(r) {
             const [a, b] = choices(r); if (!a.length) return '';
-            const here = stateURL(Object.assign({}, r.s, { asof: null })), on = s => stateURL(s) === here, chip = ([t, s]) => `<a href="${hmEsc(stateURL(s))}" data-go${on(s) ? ' aria-current="true"' : ''}>${hmEsc(t)}</a>`;
+            const here = stateURL(Object.assign({}, r.s, { asof: null })), on = s => stateURL(s) === here, chip = ([t, s]) => `<a href="${hmEsc(stateURL(s))}"${relOf(stateURL(s))} data-go${on(s) ? ' aria-current="true"' : ''}>${hmEsc(t)}</a>`;
             const lead = a.filter((x, i) => i < 5 || on(x[1])), rest = a.filter(x => !lead.includes(x)).concat(b);
             return `<nav class="chips" aria-label="Compare them over">${lead.map(chip).join('')}${rest.filter(x => on(x[1])).map(chip).join('')}<button type="button" data-do="more" aria-expanded="false">More</button><span class="chips" id="moreChips" hidden style="margin:0">${rest.filter(x => !on(x[1])).map(chip).join('')}<button type="button" data-do="period">Custom</button></span></nav>`;
         }
@@ -1220,7 +1329,7 @@
         }
 
         // ---- what the reader keeps in this browser ----
-        function prefs() { try { const p = JSON.parse(localStorage.getItem('hmCompare') || '{}'); return { pins: Array.isArray(p.pins) ? p.pins : [], follow: Array.isArray(p.follow) ? p.follow : [], diff: !!p.diff }; } catch (e) { return { pins: [], follow: [], diff: false }; } }
+        function prefs() { try { const p = JSON.parse(localStorage.getItem('hmCompare') || '{}'); return { pins: Array.isArray(p.pins) ? p.pins : [], follow: Array.isArray(p.follow) ? p.follow : [], diff: !!p.diff, votes: Array.isArray(p.votes) ? p.votes : [], synced: !!p.synced }; } catch (e) { return { pins: [], follow: [], diff: false, votes: [], synced: false }; } }
         function keep(patch) { const p = Object.assign(prefs(), patch); try { localStorage.setItem('hmCompare', JSON.stringify(p)); return true; } catch (e) { return false; } }
 
         // ==========================================
@@ -1238,11 +1347,13 @@
                 ${chipRow(r)}
                 <div class="cols"><section id="overview" aria-labelledby="h-o"><h2 id="h-o">${hmEsc(asym(s) ? (po ? 'Playoffs' : 'Regular season') : when)}</h2>${table(r.over, r, 'Overview', { groups: true })}<p class="note" id="method">${r.notes.map(hmEsc).join(' ')}</p></section>
                 <section id="chart" aria-labelledby="h-c" hidden></section></div>
-                <nav class="sh" aria-label="Parts of this comparison"><div class="sh-row"><a href="#next" data-jump="next">What next</a>${secs.map(k => `<a href="#${slugOf(k)}" data-jump="${slugOf(k)}">${hmEsc(NAV[k] || SECTION_TITLE[k] || k)}</a>`).join('')}<a href="#split" data-jump="split">How it splits</a><a href="#share" data-jump="share">Share</a></div></nav>
+                ${bare ? '<div id="mine"></div><div id="today"></div><section id="vote" aria-labelledby="h-v"></section>' : ''}
+                ${r.g || po || grouped(s) ? '' : '<section id="radar" aria-labelledby="h-k"></section>'}
+                <nav class="sh" aria-label="Parts of this comparison"><div class="sh-row">${r.g || po || grouped(s) ? '' : '<a href="#radar" data-jump="radar">How they rank</a>'}<a href="#next" data-jump="next">What next</a>${secs.map(k => `<a href="#${slugOf(k)}" data-jump="${slugOf(k)}">${hmEsc(NAV[k] || SECTION_TITLE[k] || k)}</a>`).join('')}<a href="#split" data-jump="split">How it splits</a><a href="#share" data-jump="share">Share</a></div></nav>
                 <section id="next" class="next" aria-labelledby="h-n"></section>
-                <section id="all" aria-labelledby="h-a"><h2 id="h-a">Every category</h2><div class="tools"><div class="q"><label class="sr" for="find">Find a category</label><input id="find" type="search" placeholder="Find a category" autocomplete="off"></div><label class="tick"><input type="checkbox" id="diff"${prefs().diff ? ' checked' : ''}> Only differences</label><button type="button" class="plain" data-do="pins" aria-pressed="${view.pin}">${view.pin ? 'Done pinning' : 'Pin stats'}</button><button type="button" class="plain" data-do="expand">Expand all</button><button type="button" class="plain" data-do="print">Print</button></div><div id="secs"></div></section>
-                <div id="splitBox"></div><section id="share" class="share" aria-labelledby="h-s"></section><div id="slideBox"></div>`;
-            drawSections(); drawSplit(); drawExtras(r);
+                <section id="all" aria-labelledby="h-a"><h2 id="h-a">Every category</h2><div class="tools"><div class="q"><label class="sr" for="find">Find a category</label><input id="find" type="search" placeholder="Find a category" autocomplete="off"></div><label class="tick"><input type="checkbox" id="diff"${prefs().diff ? ' checked' : ''}> Only differences</label><button type="button" class="plain" data-do="pins" aria-pressed="${view.pin}">${view.pin ? 'Done pinning' : 'Pin stats'}</button><button type="button" class="plain" data-do="expand">Collapse all</button><button type="button" class="plain" data-do="print">Print</button></div><div id="secs"></div></section>
+                <div id="splitBox"></div>${bare ? '' : '<section id="vote" aria-labelledby="h-v"></section>'}<section id="share" class="share" aria-labelledby="h-s"></section><div id="slideBox"></div>`;
+            drawSections(); drawSplit(); drawExtras(r); drawVoteBox(); if (bare) drawHome();
             navHeight();
         }
         const NAV = { 'NBA SEASON PEAK': 'Highs', 'PLAYOFF SUCCESS': 'Playoffs', SALARIES: 'Salary', 'BEST AWARDS RANKING': 'Voting', 'YEARS RECEIVING VOTES': 'Vote years', 'SIGNATURE SHOES': 'Shoes' };
@@ -1260,9 +1371,15 @@
         }
         function drawSections() {
             if (!R || R.err) return;
-            const cats = visibleRows(), keys = Object.keys(cats), t = tally(R.cats, R.s.cols.length), searching = !!view.q || prefs().diff, pinned = prefs().pins.length ? Object.values(R.cats).flat().filter(x => prefs().pins.includes(x.id)) : [];
-            const count = k => { const x = t.sections[k]; return x.lead.some(Boolean) ? R.names.map((n, i) => `${hmEsc(n)} ${x.lead[i]}`).join(', ') + (x.level ? `, level ${x.level}` : '') : ''; };
-            const html = k => { const open = k in view.open ? view.open[k] : searching || wide.matches || keys.indexOf(k) < 2; return `<details class="sec" id="${slugOf(k)}" data-sec="${hmEsc(k)}"${open ? ' open' : ''}><summary><h2>${hmEsc(SECTION_TITLE[k] || k)}</h2><span class="cnt">${count(k)}</span></summary>${table(cats[k], R, SECTION_TITLE[k] || k, { pins: true })}${after(k)}</details>`; };
+            const cats = visibleRows(), keys = Object.keys(cats), t = tally(R.cats, R.s.cols.length), pinned = prefs().pins.length ? Object.values(R.cats).flat().filter(x => prefs().pins.includes(x.id)) : [];
+            /** The section's score: how many of its rows each one leads. Over the section, never added up into a verdict for the page. */
+            const score = k => {
+                const x = t.sections[k], best = Math.max(...x.lead), lv = x.level ? `<small>${x.level} level</small>` : '';
+                if (!best) return `<span class="score"><small>${x.level ? `${x.level} level` : 'Nothing to score'}</small></span>`;
+                const one = i => `<span class="s${i}${x.lead[i] === best ? ' up1' : ''}"><em>${hmEsc(R.names[i])}</em> <b>${x.lead[i]}</b></span>`;
+                return x.lead.length === 2 ? `<span class="score two">${one(0)}<i aria-hidden="true">–</i><span class="s1${x.lead[1] === best ? ' up1' : ''}"><b>${x.lead[1]}</b> <em>${hmEsc(R.names[1])}</em></span>${lv}</span>` : `<span class="score">${x.lead.map((_, i) => one(i)).join('')}${lv}</span>`;
+            };
+            const html = k => { const open = k in view.open ? view.open[k] : true; return `<details class="sec" id="${slugOf(k)}" data-sec="${hmEsc(k)}"${open ? ' open' : ''}><summary><h2>${hmEsc(SECTION_TITLE[k] || k)}</h2>${score(k)}</summary>${table(cats[k], R, SECTION_TITLE[k] || k, { pins: true })}${after(k)}</details>`; };
             const two = wide.matches && R.s.cols.length === 2, a = [], b = []; let ha = 0, hb = 0;
             keys.forEach(k => { const h = cats[k].length + 3; if (!two || ha <= hb) { a.push(k); ha += h; } else { b.push(k); hb += h; } });
             const el = $('secs'); el.className = view.pin ? 'pinning' : '';
@@ -1293,19 +1410,19 @@
         // CHOOSING PLAYERS: one place, on the page
         // ==========================================
         const ALIAS = { kd: 'Kevin Durant', ad: 'Anthony Davis', sga: 'Shai Gilgeous-Alexander', wemby: 'Victor Wembanyama', 'the greek freak': 'Giannis Antetokounmpo', greek: 'Giannis Antetokounmpo', cp3: 'Chris Paul', melo: 'Carmelo Anthony', mj: 'Michael Jordan', dr: 'Julius Erving', 'dr j': 'Julius Erving', 'dr. j': 'Julius Erving', pg13: 'Paul George', kat: 'Karl-Anthony Towns', shaq: 'Shaquille O\'Neal', magic: 'Magic Johnson', ai: 'Allen Iverson', 'tmac': 'Tracy McGrady', 't-mac': 'Tracy McGrady', 'the big o': 'Oscar Robertson', 'the admiral': 'David Robinson', 'penny': 'Anfernee Hardaway', 'lew alcindor': 'Kareem Abdul-Jabbar', kg: 'Kevin Garnett', ant: 'Anthony Edwards', joker: 'Nikola Jokic', dame: 'Damian Lillard', 'steph curry': 'Stephen Curry', 'bron': 'LeBron James' };
-        const plain = s => String(s).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/ł/g, 'l').toLowerCase(), bare = s => plain(s).replace(/[^a-z0-9]/g, ''), noSuffix = s => bare(plain(s).replace(/\s*\(\d{4}\)$/, '').replace(/[\s,]+(jr|sr|ii|iii|iv|v)\.?$/, ''));
+        const plain = s => String(s).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/ł/g, 'l').toLowerCase(), bareName = s => plain(s).replace(/[^a-z0-9]/g, ''), noSuffix = s => bareName(plain(s).replace(/\s*\(\d{4}\)$/, '').replace(/[\s,]+(jr|sr|ii|iii|iv|v)\.?$/, ''));
         let byBare = null;
         function findPlayerName(x) {
             if (players.includes(x)) return x;
-            if (!byBare) { byBare = new Map(); players.forEach(p => { if (!byBare.has(bare(p))) byBare.set(bare(p), p); }); }
-            const hit = byBare.get(bare(x)); if (hit) return hit;
+            if (!byBare) { byBare = new Map(); players.forEach(p => { if (!byBare.has(bareName(p))) byBare.set(bareName(p), p); }); }
+            const hit = byBare.get(bareName(x)); if (hit) return hit;
             const loose = players.filter(p => noSuffix(p) === noSuffix(x)); return loose.length === 1 ? loose[0] : null;   // two men of that name: the reader picks
         }
         function searchPlayers(q) {
-            const b = bare(q); if (b.length < 2) return [];
-            const al = ALIAS[plain(q).trim()], words = plain(q).split(/\s+/).map(bare).filter(Boolean), m = n => META.p[n];
-            const hits = players.filter(p => { if (p === al || bare(p).includes(b)) return true; const w = plain(p).split(/[\s-]+/).map(bare); return words.length > 1 && words.every(x => w.some(y => y.startsWith(x))); });
-            const rank = p => (p === al ? 1e9 : 0) + (bare(p) === b ? 1e8 : 0) + (plain(p).split(/[\s-]+/).some(w => bare(w).startsWith(b)) || bare(p).startsWith(b) ? 1e6 : 0) + (m(p) ? m(p)[6] * 3000 + m(p)[5] : -1);
+            const b = bareName(q); if (b.length < 2) return [];
+            const al = ALIAS[plain(q).trim()], words = plain(q).split(/\s+/).map(bareName).filter(Boolean), m = n => META.p[n];
+            const hits = players.filter(p => { if (p === al || bareName(p).includes(b)) return true; const w = plain(p).split(/[\s-]+/).map(bareName); return words.length > 1 && words.every(x => w.some(y => y.startsWith(x))); });
+            const rank = p => (p === al ? 1e9 : 0) + (bareName(p) === b ? 1e8 : 0) + (plain(p).split(/[\s-]+/).some(w => bareName(w).startsWith(b)) || bareName(p).startsWith(b) ? 1e6 : 0) + (m(p) ? m(p)[6] * 3000 + m(p)[5] : -1);
             return hits.sort((x, y) => rank(y) - rank(x)).slice(0, 8);
         }
         const about = n => { const m = META.p[n]; return m ? [m[2], m[0] === m[1] ? seasonLabel(m[0]) : seasonLabel(m[0]) + ' to ' + seasonLabel(m[1]), plural(m[4], 'game')].filter(Boolean).join(', ') : 'No NBA regular-season games'; };
@@ -1325,10 +1442,35 @@
             const b = document.querySelector('[data-do=edit]'); if (b) b.setAttribute('aria-expanded', 'true');
             if (focus) { const el = $(focus); if (el) { el.focus(); el.select(); } }
         }
+        // a header box lists its matches under the players, full width; a box of the form under itself
+        const listOf = inp => inp.classList.contains('seat') ? $('hq') : $('h' + inp.dataset.i + '-' + inp.dataset.j);
         function hitsFor(inp) {
-            const ul = $('h' + inp.dataset.i + '-' + inp.dataset.j), list = inp.value.trim() ? searchPlayers(inp.value) : [];
-            ul.innerHTML = list.map((n, k) => `<li role="option" id="${ul.id}-${k}" data-name="${hmEsc(n)}" aria-selected="false"><span><b>${hmEsc(n)}</b><small>${hmEsc(about(n))}</small></span></li>`).join('') || (bare(inp.value).length > 1 ? '<li aria-disabled="true">No player by that name</li>' : '');
+            const ul = listOf(inp), list = inp.value.trim() ? searchPlayers(inp.value) : []; ul.dataset.for = inp.id;
+            ul.innerHTML = list.map((n, k) => `<li role="option" id="${ul.id}-${k}" data-name="${hmEsc(n)}" aria-selected="false"><span><b>${hmEsc(n)}</b><small>${hmEsc(about(n))}</small></span></li>`).join('') || (bareName(inp.value).length > 1 ? '<li aria-disabled="true">No player by that name</li>' : '');
             ul.hidden = !ul.innerHTML; inp.setAttribute('aria-expanded', String(!ul.hidden)); inp.removeAttribute('aria-activedescendant');
+        }
+        /** Puts a player in a column and keeps the period when it still works for the two of them. */
+        async function sit(i, name) {
+            const cols = S.cols.map((c, j) => j === i ? { names: [name] } : c), w = S.w.type === 'team' ? CAREER : S.w, s = { cols, w, po: S.po, asof: null };
+            if (S.cols[i].names[0] === name) { shutSeat($('q' + i)); return; }
+            if (await go(s, 'push') && R && R.err && s.w.type !== 'career') await go(Object.assign({}, s, { w: CAREER, po: false }), 'replace');
+        }
+        function shutSeat(inp) { if (!inp || !S) return; const c = S.cols[+inp.dataset.i]; if (c) inp.value = c.names[0]; const ul = $('hq'); if (ul && ul.dataset.for === inp.id) { ul.hidden = true; ul.innerHTML = ''; } inp.setAttribute('aria-expanded', 'false'); }
+
+        // ---- a pair we choose ----
+        let pool = null;
+        /** The pairs the site lists under "Popular comparisons" (the server writes them into the page), or the short list here. */
+        function pairPool() {
+            if (pool) return pool; const l = [...document.querySelectorAll('#hm-popular-comparisons a')].map(a => { const q = new URL(a.href, location.href).searchParams; return [q.get('p1'), q.get('p2')]; }), ok = x => x.every(n => players.includes(n));
+            return (pool = l.filter(ok).length > 30 ? l.filter(ok) : RIVALS.filter(ok));
+        }
+        const any = l => l[Math.floor(Math.random() * l.length)], stars = () => ((playerData.allStarsData || {}).allStars1990Plus || []).filter(n => (META.p[n] || [])[4] > 200 && players.includes(n));
+        const shown = [];   // the last pairs and players given, so that they don't come back at once
+        function randomPair() { const l = pairPool().filter(p => !shown.includes(p.join())), p = any(l.length ? l : pairPool()).slice(); shown.unshift(p.join()); shown.length = Math.min(shown.length, 60); if (Math.random() < .5) p.reverse(); return p; }
+        /** Somebody worth putting next to him: his famous comparisons, players like him, or an All-Star. */
+        function opponentFor(name, not) {
+            const ex = [name, ...not, ...shown.slice(0, 12)], f = l => l.filter(n => !ex.includes(n)), known = f(pairPool().filter(p => p.includes(name)).map(p => p[0] === name ? p[1] : p[0])), like = f(peersOf(name, []).map(x => x.n)), st = f(stars()), from = [known, known, like, st].filter(l => l.length);
+            const n = from.length ? any(any(from)) : any(stars().filter(x => x !== name)); shown.unshift(n); return n;
         }
         function choose(inp, name) {
             const i = +inp.dataset.i, j = +inp.dataset.j; D.cols[i].names[j] = name; D.cols[i].names = D.cols[i].names.filter(Boolean); D.cols[i].adding = false;
@@ -1384,22 +1526,28 @@
             const clean = cols.map(p => t === 'dates' ? { from: p.from, to: p.to } : each ? { from: int(p.from), to: int(p.to) } : t === 'games' || t === 'last' ? { n: int(p.n) } : t === 'through' ? { y: int(p.y), d: int(p.d) || 0 } : t === 'atage' ? { y: int(p.y) } : t === 'stretch' ? { n: int(p.n), by: p.by } : t === 'team' ? { code: p.code, no: p.no || 0 } : {});
             if (clean.some(p => ('n' in p && (bad(p.n) || p.n < 1)) || ('y' in p && bad(p.y)) || ('from' in p && (t === 'dates' ? !ISO.test(p.from) || !ISO.test(p.to) : bad(p.from) || bad(p.to))) || (t === 'team' && !p.code))) { fillPeriod('Fill in every box.'); return; }
             const s = { cols: S.cols, w: t === 'career' ? CAREER : { type: t, cols: clean }, po: GAME_TYPES.includes(t) ? F.po : false, asof: null }, why = problem(s); if (why) { fillPeriod(why); return; }
-            go(s, 'push');
+            used('period'); go(s, 'push');
         }
 
         // ==========================================
         // EVENTS
         // ==========================================
         document.addEventListener('click', e => {
-            const a = e.target.closest('a[data-go]'); if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) { const q = readQuery(new URL(a.href, location.href).searchParams); if (q && q.s) { e.preventDefault(); go(q.s, 'push').then(() => scrollTo({ top: 0 })); } return; }
+            const a = e.target.closest('a[data-go]'); if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) { const q = readQuery(new URL(a.href, location.href).searchParams); if (q && q.s) { e.preventDefault(); const at = a.closest('.chips, .find') ? 'period' : a.closest('#next') ? 'next' : a.closest('#today') ? 'today' : ''; if (at) used(at); go(q.s, 'push').then(() => scrollTo({ top: 0 })); } return; }
             const j = e.target.closest('[data-jump]'); if (j) { const el = $(j.dataset.jump); if (el) { e.preventDefault(); if (el.tagName === 'DETAILS') el.open = true; el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } return; }
-            const li = e.target.closest('.hits li[data-name]'); if (li) { choose($(li.parentNode.id.replace('h', 'p')), li.dataset.name); return; }
+            const li = e.target.closest('.hits li[data-name]'); if (li && li.parentNode.id === 'hq') { used('name'); sit(+$(li.parentNode.dataset.for).dataset.i, li.dataset.name); return; } if (li) { choose($(li.parentNode.id.replace('h', 'p')), li.dataset.name); return; }
+            const rd = e.target.closest('[data-rand]'); if (rd) { used('player'); const i = +rd.dataset.rand, other = S.cols[1 - i].names[0]; sit(i, opponentFor(other, [S.cols[i].names[0]])); return; }
+            const dp = e.target.closest('[data-drop]'); if (dp) { const i = +dp.dataset.drop, keepOne = l => l && l.length > 1 ? l.filter((_, j) => j !== i) : l; change({ cols: S.cols.filter((_, j) => j !== i), w: S.w.cols ? Object.assign({}, S.w, { cols: keepOne(S.w.cols) }) : S.w }); return; }
+            const vt = e.target.closest('[data-vote]'); if (vt) { const i = +vt.dataset.vote; castVote(V.flip ? 1 - i : i, { side: i }); return; }
+            const wh = e.target.closest('[data-who]'); if (wh) { used('radar'); rankWho = wh.dataset.who; ranksFile.then(f => { drawRadar(R, f); document.querySelector(`[data-who=${rankWho}]`).focus({ preventScroll: true }); }); return; }
             const rm = e.target.closest('[data-rm]'); if (rm) { const [i, k] = rm.dataset.rm.split('-').map(Number); if (k) { D.cols[i].names.splice(k, 1); D.cols[i].adding = false; } else D.cols.splice(i, 1); drawPick(); return; }
             const cb = e.target.closest('[data-combine]'); if (cb) { const i = +cb.dataset.combine; D.cols[i].adding = true; drawPick('', `p${i}-${D.cols[i].names.length}`); return; }
             const pin = e.target.closest('[data-pin]'); if (pin) { const p = prefs().pins, id = pin.dataset.pin; keep({ pins: p.includes(id) ? p.filter(x => x !== id) : p.concat(id) }); drawSections(); return; }
+            if (e.target.closest('.soc')) used('social');
             const b = e.target.closest('[data-do]'); if (!b) return;
             const act = {
                 edit: () => $('pick') ? closePanel() : draft(S), add: () => { draft(S); D.cols.push({ names: [] }); drawPick('', `p${D.cols.length - 1}-0`); }, col: () => { D.cols.push({ names: [] }); drawPick('', `p${D.cols.length - 1}-0`); }, run: runDraft, close: closePanel,
+                shuffle: () => used('shuffle') || go({ cols: randomPair().map(n => ({ names: [n] })), w: CAREER, po: false, asof: null }, 'push'),
                 swap: () => change({ cols: S.cols.slice().reverse(), w: S.w.cols && S.w.cols.length > 1 ? Object.assign({}, S.w, { cols: S.w.cols.slice().reverse() }) : S.w }), period: () => { $('period') ? closePanel() : openPeriod(); const p = $('panel'); if (p.firstChild) p.scrollIntoView({ block: 'nearest' }); }, apply: applyPeriod,
                 more: () => { const m = $('moreChips'); m.hidden = !m.hidden; b.setAttribute('aria-expanded', String(!m.hidden)); b.textContent = m.hidden ? 'More' : 'Fewer'; }, retry: () => S ? go(S, 'none') : start(),
                 expand: () => { const d = [...document.querySelectorAll('#secs details')], open = d.some(x => !x.open); d.forEach(x => { x.open = open; }); b.textContent = open ? 'Collapse all' : 'Expand all'; }, pins: () => { view.pin = !view.pin; b.textContent = view.pin ? 'Done pinning' : 'Pin stats'; b.setAttribute('aria-pressed', view.pin); drawSections(); }, print: () => print()
@@ -1409,7 +1557,7 @@
         function closePanel() { const p = $('panel'); if (p) p.innerHTML = ''; document.querySelectorAll('.acts [aria-expanded]').forEach(x => x.setAttribute('aria-expanded', 'false')); }
         document.addEventListener('input', e => {
             const t = e.target;
-            if (t.matches('#pick input[role=combobox]')) hitsFor(t); else if (t.id === 'find') { view.q = t.value; drawSections(); } else if (t.id === 'diff') { keep({ diff: t.checked }); drawSections(); } else if (t.id === 'at') moveTo(+t.value);
+            if (t.matches('#cmp input[role=combobox]')) hitsFor(t); else if (t.id === 'find') { view.q = t.value; drawSections(); } else if (t.id === 'diff') { keep({ diff: t.checked }); drawSections(); } else if (t.id === 'at') moveTo(+t.value); else if (t.id === 'vpr') $('vpo').textContent = t.value;
         });
         document.addEventListener('change', e => {
             const t = e.target;
@@ -1418,11 +1566,15 @@
             else if (t.id === 'at') keepPoint(+t.value); else extraChange(t);
         });
         document.addEventListener('keydown', e => {
-            const t = e.target; if (!t.matches || !t.matches('#pick input[role=combobox]')) { if (e.key === 'Enter' && t.closest && t.closest('#period') && t.tagName === 'INPUT') { t.dispatchEvent(new Event('change', { bubbles: true })); applyPeriod(); } return; }
-            const ul = $('h' + t.dataset.i + '-' + t.dataset.j), it = [...ul.querySelectorAll('li[data-name]')], at = it.findIndex(x => x.getAttribute('aria-selected') === 'true');
+            const t = e.target; if (!t.matches || !t.matches('#cmp input[role=combobox]')) { if (e.key === 'Enter' && t.closest && t.closest('#period') && t.tagName === 'INPUT') { t.dispatchEvent(new Event('change', { bubbles: true })); applyPeriod(); } return; }
+            const seat = t.classList.contains('seat'), ul = listOf(t), it = [...ul.querySelectorAll('li[data-name]')], at = it.findIndex(x => x.getAttribute('aria-selected') === 'true');
             if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (!it.length) return; e.preventDefault(); const k = (at + (e.key === 'ArrowDown' ? 1 : -1) + it.length + (at < 0 && e.key === 'ArrowUp' ? 1 : 0)) % it.length; it.forEach((x, i) => x.setAttribute('aria-selected', String(i === k))); t.setAttribute('aria-activedescendant', it[k].id); it[k].scrollIntoView({ block: 'nearest' }); }
-            else if (e.key === 'Enter') { e.preventDefault(); if (!ul.hidden && it.length) choose(t, it[Math.max(at, 0)].dataset.name); else runDraft(); } else if (e.key === 'Escape') { ul.hidden = true; t.setAttribute('aria-expanded', 'false'); }
+            else if (e.key === 'Enter') { e.preventDefault(); if (e.isComposing) return; const nm = !ul.hidden && it.length ? it[Math.max(at, 0)].dataset.name : ''; if (seat) { if (nm) { used('name'); sit(+t.dataset.i, nm); } } else if (nm) choose(t, nm); else runDraft(); } else if (e.key === 'Escape') { if (seat) { shutSeat(t); t.select(); return; } ul.hidden = true; t.setAttribute('aria-expanded', 'false'); }
         });
+        // a header box: the name is selected on entering, so typing replaces it; leaving without a choice puts it back
+        document.addEventListener('focusin', e => { if (e.target.matches('.seat')) e.target.select(); });
+        document.addEventListener('focusout', e => { const t = e.target; if (t.matches('.seat')) setTimeout(() => { if (t.isConnected && document.activeElement !== t) shutSeat(t); }, 150); });
+        document.addEventListener('mousedown', e => { if (e.target.closest('.hits li')) e.preventDefault(); });
         addEventListener('popstate', () => { stopSlides(); route('none'); });
         addEventListener('beforeprint', () => document.querySelectorAll('#secs details, #split').forEach(d => { d.open = true; }));
         wide.addEventListener('change', () => { navHeight(); drawSections(); }); addEventListener('resize', navHeight);
@@ -1432,9 +1584,9 @@
         // ==========================================
         function route(how) {
             const q = new URLSearchParams(location.search), r = readQuery(q);
-            if (!r) { S = R = null; seq++; home(); return; }
+            if (!r) { if (how !== 'none' || !bareState) bareState = { cols: randomPair().map(n => ({ names: [n] })), w: CAREER, po: false, asof: null }; atPoint = null; return go(bareState, 'bare'); }
             if (r.err) { S = R = null; seq++; $('cmpOut').innerHTML = ''; $('cmpHome').innerHTML = ''; $('cmpH1').textContent = 'Compare NBA players'; draft({ cols: r.cols, w: CAREER, po: false }, `We don’t have ${r.err.map(x => '“' + x.slice(0, 60) + '”').join(' or ')}. Pick a player from the list.`); return; }
-            if (r.s.cols.length < 2) { S = R = null; home(); draft(r.s, ''); return; }
+            if (r.s.cols.length < 2) { const n = r.s.cols[0].names[0]; return go({ cols: [r.s.cols[0], { names: [opponentFor(n, r.s.cols[0].names)] }], w: CAREER, po: false, asof: null }, 'none'); }   // one player in the address: he gets an opponent
             atPoint = r.at; return go(r.s, how);
         }
         async function start() {
@@ -1448,7 +1600,7 @@
             const first = new URLSearchParams(location.search);
             await route('replace');
             // the site counts which players get compared, as it always has: on opening a link too
-            if (S && /(^|\.)hoopsmatic\.com$/.test(location.hostname)) fetch('/api/tracker', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tool: 'compare', player1: first.get('p1'), player2: first.get('p2') }) }).catch(() => {});
+            if (S && !bare && first.get('p2') && /(^|\.)hoopsmatic\.com$/.test(location.hostname)) fetch('/api/tracker', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tool: 'compare', player1: first.get('p1'), player2: first.get('p2') }) }).catch(() => {});
         }
         addEventListener('DOMContentLoaded', start);
         // ==========================================
@@ -1456,7 +1608,7 @@
         // ==========================================
         let atPoint = null, C = null;   // atPoint: the game the chart's slider starts at; C: what the chart shows
         const CT = { stat: 'PTS', align: 'game' };
-        function drawExtras(r) { C = null; drawNext(r); drawShare(r); drawSlides(); drawChartBox(r); }
+        function drawExtras(r) { C = null; drawNext(r); drawShare(r); drawSlides(); drawChartBox(r); drawRadarBox(r); }
 
         // ---- chart ----
         const chartable = r => !r.s.cols.some(c => c.names.length > 1 || !playerLinks[c.names[0]]);
@@ -1511,7 +1663,7 @@
             $('at').setAttribute('aria-valuetext', `Game ${g}`);
         }
         // the slider's place goes in the address, so the link opens on the same game
-        function keepPoint(g) { atPoint = g; const u = new URL(location.href); u.searchParams.set('at', g); history.replaceState({}, '', u); }
+        function keepPoint(g) { atPoint = g; const u = new URL(bare ? pageURL(S) : location.href, location.href); u.searchParams.set('at', g); history.replaceState({}, '', u); }
 
         // ---- what next ----
         const RIVALS = [['LeBron James', 'Kareem Abdul-Jabbar'], ['LeBron James', 'Kobe Bryant'], ['LeBron James', 'Stephen Curry'], ['LeBron James', 'Kevin Durant'], ['LeBron James', 'Tim Duncan'], ['Michael Jordan', 'Kobe Bryant'], ['Michael Jordan', 'Magic Johnson'], ['Michael Jordan', 'Clyde Drexler'], ['Michael Jordan', 'Isiah Thomas'], ['Magic Johnson', 'Larry Bird'], ['Wilt Chamberlain', 'Bill Russell'], ['Kareem Abdul-Jabbar', 'Wilt Chamberlain'], ['Hakeem Olajuwon', 'David Robinson'], ['Hakeem Olajuwon', 'Patrick Ewing'], ['Karl Malone', 'Charles Barkley'], ['Tim Duncan', 'Kevin Garnett'], ['Shaquille O\'Neal', 'Tim Duncan'], ['Kobe Bryant', 'Tracy McGrady'], ['Allen Iverson', 'Kobe Bryant'], ['Steve Nash', 'Jason Kidd'], ['Chris Paul', 'Deron Williams'], ['Nikola Jokic', 'Joel Embiid'], ['Giannis Antetokounmpo', 'Nikola Jokic'], ['Luka Doncic', 'Trae Young'], ['Jayson Tatum', 'Luka Doncic'], ['Oscar Robertson', 'Jerry West'], ['Dirk Nowitzki', 'Kevin Garnett']];
@@ -1535,7 +1687,9 @@
             });
             return out.sort((a, b) => b.pts - a.pts).slice(0, 8);
         }
-        const li = (names, href, title, why, go) => `<li><span class="two-f">${names.map(n => playerFace(n, 'f')).join('')}</span><span class="who"><a class="nm" href="${hmEsc(href)}"${go ? ' data-go' : ''}>${hmEsc(title)}</a><span class="sub">${hmEsc(why)}</span></span><span></span></li>`;
+        /** Google reads one address per listed pair: links to any other comparison, or to a period, say so. */
+        const relOf = href => { const q = new URL(href, location.href).searchParams, k = [q.get('p1'), q.get('p2')]; return [...q.keys()].length === 2 && pairPool().some(p => p.includes(k[0]) && p.includes(k[1])) ? '' : ' rel="nofollow"'; };
+        const li = (names, href, title, why, go) => `<li><span class="two-f">${names.map(n => playerFace(n, 'f')).join('')}</span><span class="who"><a class="nm" href="${hmEsc(href)}"${go ? relOf(href) + ' data-go' : ''}>${hmEsc(title)}</a><span class="sub">${hmEsc(why)}</span></span><span></span></li>`;
         function drawNext(r) {
             const s = r.s, el = $('next'); if (s.cols.some(c => c.names.length > 1) || s.cols.length > 2) { el.innerHTML = `<h2 id="h-n">What next</h2>${followHTML(r)}`; el.querySelector('.fol') || el.remove(); return; }
             const nm = s.cols.map(c => c.names[0]), same = nm[0] === nm[1], lens = [];
@@ -1551,14 +1705,17 @@
             if (common) data.push([nm, `https://hoopsmatic.com/head-to-head/${nm.map(h2hSlug).sort().join('-vs-')}/`, `${shortNames(nm).join(' and ')} against each other`, `${plural(common, 'game')} on opposite sides, in Head to Head`]);
             nm.filter((x, i) => nm.indexOf(x) === i).forEach((n, i) => { if (!r.cov || !r.cov[i] || r.cov[i].seasons.length) data.push([[n], `https://hoopsmatic.com/salary-season-finder/player/${h2hSlug(n)}/`, `${n}’s salary, season by season`, 'Salary Season Finder']); });
             if (!same) data.push([[], 'https://hoopsmatic.com/awards/', 'MVP and award races', 'Real awards and who the numbers would have picked']);
+            // his pages in Milestones, Teammates Score and Matchups, where the server says there is one (#hmCmpLinks in the page)
+            let own = {}; try { own = JSON.parse(($('hmCmpLinks') || {}).textContent || '{}'); } catch (e) { /* none */ }
+            const more = nm.filter((x, i) => nm.indexOf(x) === i).map(a => [a, (own[a] || []).map((u, i) => /^\/[a-z0-9/._-]+$/.test(u) ? `<a href="${u}">${['Milestones', 'Teammates', 'Matchups'][i]}</a>` : '').filter(Boolean)]).filter(x => x[1].length);
             const seat = (a, x) => { const i = nm.indexOf(a), c = s.cols.slice(0, 2).map((q, j) => j === i ? q : { names: [x.n] }); return { cols: same ? [{ names: [a] }, { names: [x.n] }] : c, w: CAREER, po: false, asof: null }; };
-            el.innerHTML = `<h2 id="h-n">What next</h2>${followHTML(r)}<div class="cols"><ol class="r">${lens.slice(0, 3).map(([w, t, why]) => li(nm, stateURL(w), t, why, true)).join('')}${data.slice(0, 2).map(([f, u, t, why]) => li(f, u, t, why)).join('')}</ol><ol class="r" id="peers">${peer.map(([a, p]) => p.slice(0, lens.length ? 2 : 4).map(x => li([a, x.n], stateURL(seat(a, x)), `${a} and ${x.n}`, x.why, true)).join('')).join('')}</ol></div>`;
+            el.innerHTML = `<h2 id="h-n">What next</h2>${followHTML(r)}<div class="cols"><ol class="r">${lens.slice(0, 3).map(([w, t, why]) => li(nm, stateURL(w), t, why, true)).join('')}${data.slice(0, 2).map(([f, u, t, why]) => li(f, u, t, why)).join('')}</ol><ol class="r" id="peers">${peer.map(([a, p]) => p.slice(0, lens.length ? 2 : 4).map(x => li([a, x.n], stateURL(seat(a, x)), `${a} and ${x.n}`, x.why, true)).join('')).join('')}</ol></div>${more.length ? `<p class="note">${more.map(([a, l]) => `More on ${hmEsc(a)}: ${l.join(', ')}.`).join(' ')}</p>` : ''}`;
         }
 
         // ---- following ----
         const canFollow = s => s.cols.length === 2 && !s.asof && s.cols.every(c => c.names.length === 1 && playerLinks[c.names[0]]) && s.cols.some(c => active(c.names[0])) && (s.w.type === 'career' || (s.w.type === 'games' && s.w.auto));
         const fkey = s => stateQuery(s).toString();
-        function followHTML(r) { const s = r.s; if (!canFollow(s)) return ''; const on = prefs().follow.some(f => f.k === fkey(s)); return `<p class="fol" style="margin-top:10px"><button type="button" data-do="follow" aria-pressed="${on}">${on ? 'Following' : 'Follow this comparison'}</button> <span class="dim" id="fsay">${on ? 'It’s on your Compare front page.' : 'See what changed after each game. Kept in this browser only.'}</span></p>`; }
+        function followHTML(r) { const s = r.s; if (!canFollow(s)) return ''; const on = prefs().follow.some(f => f.k === fkey(s)); return `<p class="fol" style="margin-top:10px"><button type="button" data-do="follow" aria-pressed="${on}">${on ? 'Following' : 'Follow this comparison'}</button> <span class="dim" id="fsay">${on ? 'It’s on your Compare front page.' : 'See what changed after each game. Kept in this browser, and in your HoopsMatic profile if you have one.'}</span></p>`; }
         /** Where a followed comparison stands, from the box scores: points of both, games of both, the last day counted. */
         async function standing(s) {
             await ensurePlayers(s.cols.map(c => c.names[0])); await Promise.all(s.cols.map(c => loadLog(c.names[0])));
@@ -1577,8 +1734,20 @@
                 return `${nm[i]} scored ${f(pts)} ${x.length === 1 ? `${q.home ? 'vs.' : 'at'} ${q.opp} on ${sayDate(q.d, false)}` : `in ${x.length} games since`}.`;
             }).filter(Boolean).join(' ');
         }
+        // With a HoopsMatic profile on the device the list is kept there too (hoopsmatic-accounts, src/compare.js), so it is the
+        // same on every device. Without one nothing is sent. What changed since the last visit stays in this browser.
+        const onSite = () => /(^|\.)hoopsmatic\.com$/.test(location.hostname), FOLLOW_API = '/profile/api/compare';
+        let hasProfile = false;
+        async function pushFollows() { if (!onSite()) return; const q = await fetch(FOLLOW_API, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: prefs().follow.map(f => f.k) }) }).catch(() => null); hasProfile = !!q && q.status === 200; if (hasProfile) keep({ synced: true }); }
+        /** The profile's list and this browser's: joined the first time, after that the profile's is the list. */
+        async function pullFollows() {
+            if (!onSite()) return; const q = await fetch(FOLLOW_API, { credentials: 'same-origin' }).catch(() => null); if (!q || q.status !== 200) { if (q && q.status === 204) keep({ synced: false }); return; }
+            const there = (await q.json().catch(() => ({}))).items; hasProfile = true; const P = prefs(), mine = P.follow.map(f => f.k);
+            if (P.synced && Array.isArray(there)) { keep({ follow: there.map(k => P.follow.find(f => f.k === k) || { k, hist: [] }) }); return; }
+            const all = [...new Set((there || []).concat(mine))].slice(0, 12); if (!all.length) return; keep({ follow: all.map(k => P.follow.find(f => f.k === k) || { k, hist: [] }) }); await pushFollows();
+        }
         async function drawFollows() {
-            const box = $('mine'); if (!box) return; const list = prefs().follow; if (!list.length) { box.innerHTML = ''; return; }
+            await pullFollows(); const box = $('mine'); if (!box) return; const list = prefs().follow; if (!list.length) { box.innerHTML = ''; return; }
             box.innerHTML = `<section aria-labelledby="h-m"><h2 id="h-m">Your comparisons</h2><ol class="r">${list.map((f, i) => { const q = readQuery(new URLSearchParams(f.k)); if (!q || !q.s) return ''; const nm = q.s.cols.map(c => c.names[0]); return `<li class="fo"><span class="two-f" id="ff${i}"></span><span class="who"><a class="nm" href="${hmEsc(stateURL(q.s))}" data-go>${hmEsc(nm.join(' and '))}</a><span class="sub">${q.s.w.type === 'games' ? 'Same number of games' : 'Careers'}${q.s.po ? ', playoffs' : ''}, points</span><span class="sub" id="fc${i}">Checking…</span>${f.hist && f.hist.length ? `<details style="position:relative"><summary class="sub">Earlier changes</summary>${f.hist.slice(0, 5).map(h => `<span class="sub">${sayDate(h.day)}: ${hmEsc(h.t)}</span>`).join('')}</details>` : ''}</span><span class="v" style="position:relative"><span class="num" id="fv${i}"></span><button type="button" class="plain" data-do="unfollow" data-k="${hmEsc(f.k)}" aria-label="Remove ${hmEsc(nm.join(' and '))}">Remove</button></span></li>`; }).join('')}</ol><p><button type="button" class="plain" data-do="clear">Remove all</button></p></section>`;
             for (let i = 0; i < list.length; i++) {
                 const f = list[i], q = readQuery(new URLSearchParams(f.k)); if (!q || !q.s) continue;
@@ -1613,16 +1782,22 @@
             el.innerHTML = `<ul class="rowpick">${on.map((x, i) => `<li><label class="tick"><input type="checkbox" data-row="${hmEsc(x.id)}" checked> ${hmEsc(x.long || x.metric)}</label><button type="button" data-do="up" data-id="${hmEsc(x.id)}"${i ? '' : ' disabled'} aria-label="Move ${hmEsc(x.metric)} up">↑</button><button type="button" data-do="down" data-id="${hmEsc(x.id)}"${i < on.length - 1 ? '' : ' disabled'} aria-label="Move ${hmEsc(x.metric)} down">↓</button></li>`).join('')}</ul><div class="ctl"><label><span class="sr">Add a row</span><select id="addrow"${on.length >= 8 ? ' disabled' : ''}><option value="">Add a row</option>${off.map(x => `<option value="${hmEsc(x.id)}">${hmEsc(x.metric)}</option>`).join('')}</select></label><label class="tick"><input type="checkbox" id="withchart"${card.chart ? ' checked' : ''}> Add the chart</label></div>`;
         }
         async function copy(text, say) { let ok = true; try { await navigator.clipboard.writeText(text); } catch (e) { ok = false; } $('ssay').textContent = ok ? say : text; }
+        // what the share images have in common: the typeface, the background, the two faces
+        async function cardFont() { const base = H2H_DATA.replace(/data\/$/, 'assets/fonts/'); try { await Promise.all([600, 700].map(async w => { const f = new FontFace('Poppins', `url(${base}poppins-${w}.woff2)`, { weight: String(w) }); document.fonts.add(await f.load()); })); return 'Poppins'; } catch (e) { return '"DM Sans"'; } }
+        function cardBack(g, W, H) { const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#171338'); bg.addColorStop(.55, '#120f2c'); bg.addColorStop(1, '#1c1140'); g.fillStyle = bg; g.fillRect(0, 0, W, H); const ac = g.createLinearGradient(0, 0, W, 0); ac.addColorStop(0, '#a78bfa'); ac.addColorStop(1, '#ec4899'); g.fillStyle = ac; g.fillRect(0, 0, W, 8); }
+        async function cardFaces(g, r, cx, top, face, col) {
+            const imgs = await Promise.all(r.s.cols.map(c => new Promise(res => { const l = playerLinks[c.names[0]]; if (c.names.length > 1 || !l || !l.hs) return res(null); const m = new Image(); m.crossOrigin = 'anonymous'; m.onload = () => res(m); m.onerror = () => res(null); m.src = HS_FILL_320 + l.hs + '.webp'; })));
+            [0, 1].forEach(i => { if (!imgs[i]) return; g.save(); g.beginPath(); g.arc(cx[i], top + face / 2, face / 2, 0, 7); g.fillStyle = '#f0f0f2'; g.fill(); g.clip(); g.drawImage(imgs[i], cx[i] - face / 2, top, face, face); g.restore(); g.beginPath(); g.arc(cx[i], top + face / 2, face / 2, 0, 7); g.lineWidth = 5; g.strokeStyle = col[i]; g.stroke(); });
+        }
         /** The branded image, in the style of HoopsMatic's other share cards: dark indigo, purple to pink, rounded panels, Poppins. */
         async function makeImage(r, size) {
-            const [W, H] = size.split('x').map(Number), cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), base = H2H_DATA.replace(/data\/$/, 'assets/fonts/');
-            let F = 'Poppins'; try { await Promise.all([600, 700].map(async w => { const f = new FontFace('Poppins', `url(${base}poppins-${w}.woff2)`, { weight: String(w) }); document.fonts.add(await f.load()); })); } catch (e) { F = '"DM Sans"'; }
+            const [W, H] = size.split('x').map(Number), cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+            const F = await cardFont();
             const font = (w, s) => { g.font = `${w} ${s}px ${F}, sans-serif`; }, fit = (t, w, s, max, min) => { font(w, s); while (g.measureText(t).width > max && s > min) font(w, --s); return s; };
-            const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#171338'); bg.addColorStop(.55, '#120f2c'); bg.addColorStop(1, '#1c1140'); g.fillStyle = bg; g.fillRect(0, 0, W, H); const ac = g.createLinearGradient(0, 0, W, 0); ac.addColorStop(0, '#a78bfa'); ac.addColorStop(1, '#ec4899'); g.fillStyle = ac; g.fillRect(0, 0, W, 8);
+            cardBack(g, W, H);
             const rows = card.on.map(id => card.rows.find(x => x.id === id)).filter(Boolean), land = W > H * 1.3, pad = land ? 44 : 52, face = land ? 92 : H > W ? 190 : 120, top = 8 + (land ? 22 : 40), chart = card.chart && C && C.ser;
-            const imgs = await Promise.all(r.s.cols.map(c => new Promise(res => { const l = playerLinks[c.names[0]]; if (c.names.length > 1 || !l || !l.hs) return res(null); const m = new Image(); m.crossOrigin = 'anonymous'; m.onload = () => res(m); m.onerror = () => res(null); m.src = HS_FILL_320 + l.hs + '.webp'; })));
             const col = ['#60a5fa', '#fb923c'], cx = land ? [pad + face / 2, W - pad - face / 2] : [W * .27, W * .73];
-            [0, 1].forEach(i => { if (!imgs[i]) return; g.save(); g.beginPath(); g.arc(cx[i], top + face / 2, face / 2, 0, 7); g.fillStyle = '#f0f0f2'; g.fill(); g.clip(); g.drawImage(imgs[i], cx[i] - face / 2, top, face, face); g.restore(); g.beginPath(); g.arc(cx[i], top + face / 2, face / 2, 0, 7); g.lineWidth = 5; g.strokeStyle = col[i]; g.stroke(); });
+            await cardFaces(g, r, cx, top, face, col);
             g.textBaseline = 'middle'; g.fillStyle = '#fff'; const nm = r.s.cols.map((c, i) => asym(r.s) && new Set(r.s.cols.map(x => x.names[0])).size === 1 ? r.names[i] : c.names.join(' + ')); let y;
             if (land) { const room = W / 2 - pad - face - 30; [0, 1].forEach(i => { g.textAlign = i ? 'right' : 'left'; fit(nm[i], 700, 34, room, 18); g.fillText(nm[i], i ? W - pad - face - 18 : pad + face + 18, top + face / 2); }); y = top + face + 16; }
             else { g.textAlign = 'center'; [0, 1].forEach(i => { fit(nm[i], 700, 40, W / 2 - pad - 10, 20); g.fillText(nm[i], cx[i], top + face + 36); }); y = top + face + 72; }
@@ -1654,39 +1829,28 @@
         }
         function stopSlides() { if (!slide) return; clearTimeout(slide.t); cancelAnimationFrame(slide.f); slide = null; const b = $('run'); if (b) b.remove(); if (R && !R.err) drawSlides(); }
 
-        // ---- the front page ----
+        // ---- what /compare itself adds to the pair it opens on: the reader's own comparisons and today's ----
         let daily;
-        async function home() {
-            document.title = 'Compare NBA players | HoopsMatic'; $('cmpH1').textContent = 'Compare NBA players'; $('cmpSSR').innerHTML = ''; $('cmpOut').innerHTML = '';
-            D = { cols: [{ names: [] }, { names: [] }], w: CAREER, po: false }; drawPick(''); $('cmpHome').innerHTML = '<div id="today"></div><div id="mine"></div><div id="blind"></div>';
-            drawFollows();
-            if (daily === undefined) daily = await cmpTakeJSON(DATA_BASE_URL + 'compare-daily.json').then(x => x.json).catch(() => null);
-            if (!$('today')) return;   // the reader has already gone somewhere: an opened comparison is never replaced
-            const d = daily, ok = d && d.lead && (Date.now() - Date.parse(d.day + 'T12:00:00Z')) < 3 * DAY; if (ok) {
-                await ensurePlayers([d.lead, ...d.more].flatMap(x => x.players)).catch(() => {}); if (!$('today')) return;
-                const src = x => (x.games || []).map(g => hmEsc(g)).join(', ');
-                $('today').innerHTML = `<section aria-labelledby="h-t"><h2 id="h-t">${hmEsc(d.lead.q)}</h2><div style="display:flex;gap:14px;align-items:center;margin-top:12px"><span class="two-f">${d.lead.players.map(n => playerFace(n, 'ph', 64)).join('')}</span><p class="sum" style="margin:0">${hmEsc(d.lead.line)} <a href="${hmEsc(d.lead.href)}" data-go>Open the comparison</a></p></div><p class="note">${hmEsc(d.lead.why)}${d.lead.games && d.lead.games.length ? ` From ${src(d.lead)}.` : ''} Games through ${sayDate(d.through)}.</p></section>${d.more.length ? `<section aria-labelledby="h-q"><h2 id="h-q">Also today</h2><ol class="r">${d.more.map(x => li(x.players, x.href, x.q, x.line, true)).join('')}</ol></section>` : ''}`;
+        async function drawHome() {
+            const me = seq; drawFollows();
+            if (daily === undefined) daily = await cmpTakeJSON(DATA_BASE_URL + 'compare-daily.json').then(q => q.json).catch(() => null);
+            const d = daily; if (me !== seq || !$('today')) return;
+            if (d && d.lead && (Date.now() - Date.parse(d.day + 'T12:00:00Z')) < 3 * DAY) {
+                const all = [d.lead, ...d.more]; await ensurePlayers(all.flatMap(q => q.players)).catch(() => {}); if (me !== seq || !$('today')) return;
+                $('today').innerHTML = `<section aria-labelledby="h-t"><h2 id="h-t">Today’s comparisons</h2><ol class="r">${all.map(q => li(q.players, q.href, q.q, `${q.line} ${q.why}`, true)).join('')}</ol><p class="note">New every day, from finished games. Through ${sayDate(d.through)}.</p></section>`;
             }
-            drawBlind();
-        }
-
-        // ---- two lines without names. Off for readers until Jorge turns it on: ?lab=blind shows it. ----
-        const BLIND_ON = false;
-        async function drawBlind(pick) {
-            const el = $('blind'); if (!el || !daily || !daily.blind || !(BLIND_ON || /[?&]lab=blind\b/.test(location.search))) return;
-            const b = daily.blind; await ensurePlayers(b.map(x => x.n)).catch(() => {}); if (!$('blind')) return; const sd = b.map(x => makeSide([x.n], new Set([x.y]))), rows = overviewRows(sd, 'rs', META.league).filter(x => ['g', 'mpg', 'ppg', 'rpg', 'apg', 'ts'].includes(x.id));
-            el.innerHTML = `<section aria-labelledby="h-b"><h2 id="h-b">Which season would you take?</h2><p class="sum">Two regular seasons, no names.</p><div class="blind">${b.map((x, i) => `<div class="s${i}"><p style="font-weight:700;margin-bottom:8px">${pick === undefined ? 'Season ' + 'AB'[i] : hmEsc(`${x.n}, ${seasonLabel(x.y)}`)}${pick === i ? ' <span class="dim">(yours)</span>' : ''}</p><dl>${rows.map(q => `<dt>${hmEsc(q.metric)}</dt><dd class="num">${hmEsc(q.text[i])}</dd>`).join('')}</dl>${pick === undefined ? `<button type="button" data-do="blind" data-i="${i}" style="margin-top:12px;width:100%">Take season ${'AB'[i]}</button>` : ''}</div>`).join('')}</div>${pick === undefined ? '' : `<p class="sum">A matter of taste: there is no right answer. <a href="${hmEsc(stateURL({ cols: b.map(x => ({ names: [x.n] })), w: { type: 'calendar', cols: b.map(x => ({ from: x.y, to: x.y })) }, po: false }))}" data-go>Compare the two seasons in full</a></p>`}</section>`;
         }
 
         // ---- buttons of this part ----
         const extraActions = {
-            chart: () => drawChartBox(R), blind: b => drawBlind(+b.dataset.i),
-            follow: async b => { const k = fkey(S), P = prefs(), has = P.follow.some(f => f.k === k); let list; if (has) list = P.follow.filter(f => f.k !== k); else { if (P.follow.length >= 12) { $('fsay').textContent = 'You follow 12 already. Remove one on the Compare front page first.'; return; } list = [{ k, hist: [] }].concat(P.follow); } if (!keep({ follow: list })) { $('fsay').textContent = 'This browser doesn’t let the page keep anything.'; return; } b.setAttribute('aria-pressed', String(!has)); b.textContent = has ? 'Follow this comparison' : 'Following'; $('fsay').textContent = has ? 'Removed.' : 'It’s on your Compare front page.'; if (!has) { const s = S, now = await standing(s).catch(() => null), Q = prefs(), me = Q.follow.find(f => f.k === k); if (now && me) { me.snap = { v: now.v, g: now.g, at: new Date().toLocaleDateString('en-CA') }; keep({ follow: Q.follow }); } } },
-            unfollow: b => { keep({ follow: prefs().follow.filter(f => f.k !== b.dataset.k) }); drawFollows(); }, clear: () => { keep({ follow: [] }); drawFollows(); },
-            copy: () => copy(siteURL(S), 'Link copied.'), copystat: () => copy(`${shareText(R)} ${siteURL(S)}`, 'Copied, with the link.'),
+            chart: () => drawChartBox(R), radar: () => drawRadarBox(R), votenext: () => { nextQuestion(V.f); $('vote').scrollIntoView({ block: 'nearest' }); $('vq') && $('vq').focus({ preventScroll: true }); }, voteprice: () => { const n = +$('vpr').value; castVote(n, { price: n }); },
+            radarimg: async () => { used('image'); const r = R, at = $('radarmade'), blob = await radarImage().catch(e => { console.error('[Compare]', e); return null; }); if (R !== r || !at.isConnected) return; if (!blob) { at.innerHTML = '<p class="bad">The image couldn’t be made in this browser.</p>'; return; } const u = URL.createObjectURL(blob); at.innerHTML = `<img src="${u}" alt="${hmEsc(`Radar of ${r.names.join(' and ')}`)}"><a href="${u}" download="hoopsmatic-${r.s.cols.map(c => h2hSlug(c.names[0])).join('-vs-')}-ranks.png">Save the image</a>`; },
+            follow: async b => { used('follow'); const k = fkey(S), P = prefs(), has = P.follow.some(f => f.k === k); let list; if (has) list = P.follow.filter(f => f.k !== k); else { if (P.follow.length >= 12) { $('fsay').textContent = 'You follow 12 already. Remove one on the Compare front page first.'; return; } list = [{ k, hist: [] }].concat(P.follow); } if (!keep({ follow: list })) { $('fsay').textContent = 'This browser doesn’t let the page keep anything.'; return; } pushFollows(); b.setAttribute('aria-pressed', String(!has)); b.textContent = has ? 'Follow this comparison' : 'Following'; $('fsay').textContent = has ? 'Removed.' : 'It’s on your Compare front page.'; if (!has) { const s = S, now = await standing(s).catch(() => null), Q = prefs(), me = Q.follow.find(f => f.k === k); if (now && me) { me.snap = { v: now.v, g: now.g, at: new Date().toLocaleDateString('en-CA') }; keep({ follow: Q.follow }); } } },
+            unfollow: async b => { keep({ follow: prefs().follow.filter(f => f.k !== b.dataset.k) }); await pushFollows(); drawFollows(); }, clear: async () => { keep({ follow: [] }); await pushFollows(); drawFollows(); },
+            copy: () => used('link') || copy(siteURL(S), 'Link copied.'), copystat: () => copy(`${shareText(R)} ${siteURL(S)}`, 'Copied, with the link.'),
             copydated: async () => { try { await Promise.all(S.cols.map(c => loadLog(c.names[0]))); } catch (e) { $('ssay').textContent = 'The box scores didn’t load. Try again in a moment.'; return; } const f = frozen(R); if (f) copy(siteURL(f), 'Dated link copied. It will keep showing these games.'); else $('ssay').textContent = 'This comparison already stays as it is.'; },
             up: b => shift(b.dataset.id, -1), down: b => shift(b.dataset.id, 1),
-            img: async b => { const at = $('made'); if (card.on.length < 3) { at.innerHTML = '<p class="bad">Pick at least 3 rows.</p>'; return; } if (card.chart && !(C && C.ser)) { try { if (!C) await loadChart(R); } catch (e) { /* the image goes out without it */ } } const r = R, blob = await makeImage(r, b.dataset.size).catch(e => { console.error('[Compare]', e); return null; }); if (R !== r) return; if (!blob) { at.innerHTML = '<p class="bad">The image couldn’t be made in this browser.</p>'; return; } const u = URL.createObjectURL(blob); at.innerHTML = `<img src="${u}" alt="${hmEsc('Image: ' + shareText(r))}"><a href="${u}" download="hoopsmatic-${r.s.cols.map(c => h2hSlug(c.names[0])).join('-vs-')}-${b.dataset.size}.png">Save the image</a>`; },
+            img: async b => { used('image'); const at = $('made'); if (card.on.length < 3) { at.innerHTML = '<p class="bad">Pick at least 3 rows.</p>'; return; } if (card.chart && !(C && C.ser)) { try { if (!C) await loadChart(R); } catch (e) { /* the image goes out without it */ } } const r = R, blob = await makeImage(r, b.dataset.size).catch(e => { console.error('[Compare]', e); return null; }); if (R !== r) return; if (!blob) { at.innerHTML = '<p class="bad">The image couldn’t be made in this browser.</p>'; return; } const u = URL.createObjectURL(blob); at.innerHTML = `<img src="${u}" alt="${hmEsc('Image: ' + shareText(r))}"><a href="${u}" download="hoopsmatic-${r.s.cols.map(c => h2hSlug(c.names[0])).join('-vs-')}-${b.dataset.size}.png">Save the image</a>`; },
             slides: () => { slide = { keep: $('skeep').value === '' ? '' : +$('skeep').value, sec: +$('stime').value, used: new Set(), paused: false, at: 0 }; nextSlide(); }, nextslide: () => { slide.paused = false; nextSlide(); }, stop: stopSlides,
             pause: b => { slide.paused = !slide.paused; clearTimeout(slide.t); cancelAnimationFrame(slide.f); b.textContent = slide.paused ? 'Play' : 'Pause'; b.parentNode.firstChild.textContent = slide.paused ? 'Slideshow paused' : 'Slideshow'; if (!slide.paused) roll(slide, slide.at || 0); }
         };
@@ -1695,6 +1859,63 @@
             if (t.id === 'cstat') { CT.stat = t.value; drawChart(); $('cstat').focus(); } else if (t.id === 'calign') { CT.align = t.value; drawChart(); $('calign').focus(); }
             else if (t.id === 'withchart') card.chart = t.checked; else if (t.id === 'addrow' && t.value) { if (card.on.length < 8) card.on.push(t.value); drawRowPick(); } else if (t.dataset && t.dataset.row) { card.on = card.on.filter(x => x !== t.dataset.row); drawRowPick(); }
         }
+        // ==========================================
+        // WHAT IS AN HONOR WORTH? Careers and seasons without names, so many of one honor against so many of another, and
+        // a price with the MVP at 100. The questions are compare-votes.json (scripts/build_compare_votes.mjs); the votes go
+        // to hoopsmatic.com, which keeps one number per answer and nothing about the reader. This browser remembers which
+        // questions it answered, so that none comes twice.
+        // ==========================================
+        let V = null, votesFile = null;   // V: the question on the page { kind, q, flip, done }
+        const skipped = new Set(), voted = () => prefs().votes, rate = (x, one, many) => `${x} ${x === 1 ? one : many}`;
+        function drawVoteBox() {
+            const el = $('vote'); if (!el) return; const r = R;
+            const io = new IntersectionObserver(es => { if (!es.some(x => x.isIntersecting)) return; io.disconnect(); votesFile = votesFile || cmpTakeJSON(DATA_BASE_URL + 'compare-votes.json').then(x => { if (!x.json) throw new Error('HTTP ' + x.status); return x.json; }).catch(e => { votesFile = null; throw e; }); votesFile.then(f => { if (R === r) { nextQuestion(f); drawWorth(); } }, () => { if (R === r) el.remove(); }); }, { rootMargin: '400px' }); io.observe(el);
+        }
+        /** The next question this browser hasn't answered. Careers, seasons, trades and prices take turns. */
+        function nextQuestion(f) {
+            const no = new Set(voted().concat([...skipped])), turn = ['careers', 'trades', 'seasons', 'trades', 'careers', 'prices'], left = k => f[k].filter(q => !no.has(q.id || q)), n = no.size;
+            let k = turn[n % turn.length]; if (!left(k).length) k = ['careers', 'seasons', 'trades', 'prices'].find(x => left(x).length); if (!k) { V = { f, kind: null }; drawVote(); return; }
+            V = { f, kind: k, q: any(left(k)), flip: Math.random() < .5, done: null }; drawVote();
+        }
+        function drawVote(focus) {
+            const el = $('vote'); if (!el || !V) return; const { f, kind, q, flip, done } = V, H = f.honors, two = l => (flip ? l.slice().reverse() : l), head = '<h2 id="h-v">What is an honor worth?</h2>', P = done && done.pct ? two(done.pct) : null;
+            const ends = name => `<p class="ends"><span>${name(0)}</span><span>${name(1)}</span></p>`, next = '<button type="button" class="go" data-do="votenext">Next question</button>', split = name => !done ? '' : done.failed ? '<p class="bad">Your vote didn’t go through. Here is the answer anyway.</p>' : P ? `<div class="vsplit" role="img" aria-label="${P[0]}% and ${P[1]}%"><span class="s0" style="flex:${Math.max(P[0], 8)}"><b class="num">${P[0]}%</b></span><span class="s1" style="flex:${Math.max(P[1], 8)}"><b class="num">${P[1]}%</b></span></div>${ends(name)}<p class="sum">${P[done.side] === 50 ? 'Fans are split down the middle.' : `${P[done.side]}% of fans took ${name(done.side)} too.`}</p>` : '<p class="sum">You are one of the first to answer this one. The split shows once more fans have.</p>';
+            let body;
+            if (!kind) body = '<p class="sum">You have answered every question. Thank you.</p>';
+            else if (kind === 'careers' || kind === 'seasons') {
+                const p = two(q.p), n = H.length, word = kind === 'careers' ? 'career' : 'season', who = i => done ? hmEsc(p[i].n + (p[i].y ? ', ' + seasonLabel(p[i].y) : '')) : `${word[0].toUpperCase() + word.slice(1)} ${'AB'[i]}`;
+                const line = (label, a, b, t) => `<tr><td class="num s0${a > b ? ' win' : ''}"><span class="v">${t(a)}</span></td><th scope="row">${label}</th><td class="num s1${b > a ? ' win' : ''}"><span class="v">${t(b)}</span></td></tr>`, yes = v => (v ? 'Yes' : 'No');
+                const rows = [line(kind === 'careers' ? 'Seasons' : 'Games', p[0].s || p[0].g, p[1].s || p[1].g, v => v)].concat(H.map((h, i) => p[0].x[i] || p[1].x[i] ? line(hmEsc(kind === 'careers' ? h[2][0].toUpperCase() + h[2].slice(1) : h[1][0].toUpperCase() + h[1].slice(1)), p[0].x[i], p[1].x[i], kind === 'careers' ? v => v : yes) : ''), f.stats.map((s, i) => line(s + (i < 3 ? ' per game' : ''), p[0].x[n + i], p[1].x[n + i], v => v.toFixed(1) + (i < 3 ? '' : '%'))));
+                const sorted = done && q.p.map(x => x.n), full = done && { cols: sorted.map(x => ({ names: [x] })), w: kind === 'seasons' ? { type: 'calendar', cols: q.p.map(x => ({ from: x.y, to: x.y })) } : CAREER, po: false, asof: null };
+                body = `<p class="sum" id="vq" tabindex="-1">Which ${word} would you take?${done ? '' : ' You get the names once you choose.'}</p>${split(i => who(i).replace(/, \d{4}-\d\d$/, ''))}<table class="ct n2 vt"><caption class="sr">Two ${word}s</caption><colgroup><col><col class="m"><col></colgroup><thead><tr>${[0, 1].map(i => `<th scope="col" class="s${i}"><span class="in">${who(i)}</span></th>`).join('<th scope="col"><span class="sr">Category</span></th>')}</tr></thead><tbody>${rows.join('')}</tbody></table><div class="vb">${done ? `${next}${link(full, 'Compare them in full', 'plain')}` : [0, 1].map(i => `<button type="button" class="s${i}" data-vote="${i}">Take ${word} ${'AB'[i]}</button>`).join('')}</div>`;
+            } else if (kind === 'trades') {
+                const t = two([q.a, q.b]).map(([k, n]) => { const h = H.find(x => x[0] === k); return hmEsc(rate(n, h[1], h[2])); });
+                body = `<p class="sum" id="vq" tabindex="-1">Same player, same numbers. Which would you rather have on his career?</p>${split(i => t[i])}<div class="vb big">${done ? '' : t.map((x, i) => `<button type="button" class="s${i}" data-vote="${i}">${x}</button>`).join('')}${done ? next : ''}</div>`;
+            } else {
+                const h = H.find(x => 'p-' + x[0] === q);
+                body = `<p class="sum" id="vq" tabindex="-1">An MVP is worth 100. How much is ${/^[AEIOU]/.test(h[1]) ? 'an' : 'a'} ${hmEsc(h[1])} worth?</p>${done ? `<p class="sum">You said <b class="num">${done.price}</b>. ${done.failed ? 'Your vote didn’t go through.' : done.median !== undefined ? `The middle answer of all fans is <b class="num">${done.median}</b>.` : 'The fans’ answer shows once more of them have voted.'}</p><div class="vb">${next}</div>` : `<div class="vp"><output class="num" id="vpo" for="vpr">50</output><input type="range" id="vpr" min="0" max="${f.priceMax}" step="${f.priceStep}" value="50" aria-label="Worth, with an MVP at 100"><p class="ends"><span class="num">0</span><span class="num">MVP 100</span><span class="num">${f.priceMax}</span></p></div><div class="vb"><button type="button" class="go" data-do="voteprice">That’s my price</button></div>`}`;
+            }
+            el.innerHTML = `${head}<div class="vcols"><div class="vbox">${body}</div><div id="worth"></div></div>`; drawWorth(); if (focus) $('vq').focus({ preventScroll: true });
+        }
+        async function castVote(pick, extra) {
+            const me = V, id = me.q.id || me.q; if (me.done || me.sending) return; me.sending = true;
+            const r = await fetch('/api/compare-vote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, pick }) }).then(x => x.ok ? x.json() : null).catch(() => null);
+            if (r) keep({ votes: voted().concat(id) }); else skipped.add(id);
+            me.done = Object.assign({ failed: !r }, r, extra); if (V === me) drawVote(true);
+        }
+        /** What the votes say so far: the worth that best explains every choice, and the price fans named. */
+        let worthFile = null;
+        function drawWorth() {
+            const el = $('worth'); if (!el) return;
+            worthFile = worthFile || fetch('/api/compare-values').then(x => x.ok ? x.json() : null).catch(() => null);
+            worthFile.then(w => {
+                if (!el.isConnected || !w) return; const l = w.honors.filter(h => h.worth !== null).sort((a, b) => b.worth - a.worth), max = Math.max(100, ...l.map(h => h.worth));
+                el.innerHTML = w.ready && l.length > 2 ? `<h3>What fans’ choices say</h3><ol class="vw">${l.map(h => `<li><span>${hmEsc(h.name[0].toUpperCase() + h.name.slice(1))}</span><i><b style="width:${(h.worth / max * 100).toFixed(0)}%"></b></i><span class="num">${h.worth}</span></li>`).join('')}</ol><p class="note">An MVP is 100. Worked out from the choices fans make here, with each side’s averages taken into account.</p>` : '<p class="note">Your answers set a value for every honor. The list goes up here once enough fans have voted. We count the answers, not who gave them.</p>';
+            });
+        }
+
+        // ---- counts of use: which part was used, nothing else (the privacy page says so) ----
+        function used(event) { if (!/(^|\.)hoopsmatic\.com$/.test(location.hostname)) return; try { navigator.sendBeacon('/api/compare-count', JSON.stringify({ event })); } catch (e) { /* only a count */ } }
     </script>
 </body>
 </html>

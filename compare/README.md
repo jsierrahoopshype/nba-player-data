@@ -12,7 +12,25 @@ from `main` and keeps it 5 minutes.
 | `engine.js` | the metric registry (`metricDef`) and the one engine (`makeSide`, `compareSides`, `rowLeaders`, `tally`) for 2, 3 or 4 columns, combined sides and any range of seasons |
 | `games.js` | box scores: same number of games, exact age, last games, dates, team stints, best years in a row, the running chart |
 | `ui.js` | the state, the address, choosing players and periods, drawing |
-| `extras.js` | chart, what next, follow, share and images, slideshow, the daily question, the blind comparison |
+| `radar.js` | how they rank: the radar, the category cards and their image |
+| `extras.js` | chart, what next, follow, share and images, slideshow, today's comparisons |
+| `votes.js` | what is an honor worth: the questions, the vote, the values; and the counts of use |
+
+## The front page
+`/compare` opens on a pair, another one each time, from the list the Worker writes under "Popular comparisons" (`pairPool()`; `RIVALS` in
+`extras.js` without it). The address stays `/compare` until the reader changes something. Every section shows its own score; there is no
+score for the whole page.
+
+## How they rank
+`players/ranks.json` (`build_ranks()` in `scripts/build_player_files.py`, rebuilt with the player files) holds, for every season, 21 steps from the
+lowest to the highest of 16 numbers among players with half of the games and 15 minutes a night, and 11 steps among the All-Stars. A player is
+ranked season by season against those, and the seasons are averaged by games. Seasons under 20 games count only for the share of games played.
+A category without numbers for one of the players is not on the chart. Regular season only; not for counts of games or combined players.
+
+## What is an honor worth
+`compare-votes.json` has the questions. It is made by hand with `node scripts/build_compare_votes.mjs`, not every day: votes are counted under each
+question's id. The votes, the values and the use counts are in hoopsmatic-worker, `src/compare-votes-src.js`.
+For Jorge: https://hoopsmatic.com/api/compare-stats
 
 ## When nobody leads a row
 Missing, partial or not comparable numbers never give the other player the row. Salaries: every season he played must be on file
@@ -29,10 +47,10 @@ Play-In games and the NBA Cup final are in neither the regular season nor the pl
 ## Addresses
 | Address | What | Google |
 |---|---|---|
-| `/compare` | the front page | own canonical, indexed |
+| `/compare` | a pair of our choosing | own canonical, indexed |
 | `?p1=A&p2=B`, in `data/compare-pairs.json` of the Worker | careers | own canonical, indexed, in the sitemap |
 | the same pair in the other order | shown in that order | canonical to the listed order |
-| any other pair | careers | canonical to one order (A to Z), not in the sitemap |
+| any other pair | careers | canonical to one order (A to Z), not in the sitemap; links to it from the page carry `nofollow` |
 | `&mode=seasons\|ages\|calendar&from=&to=[&from2=&to2=...]`, `&p3=&p4=` | as always | canonical to the pair |
 | `&mode=games&n=100` / `n=auto`, `last`, `through&age=&days=`, `atage&age=`, `dates&start=&end=`, `team&t1=MIA&t2=CLE-2`, `stretch&n=5&by=pts`, `&ph=po`, `&asof=2026-12-30`, `&at=100` | new | canonical to the pair |
 | `p1=A,B` (combined) | as always | noindex |
@@ -45,7 +63,9 @@ Play-In games and the NBA Cup final are in neither the regular season nor the pl
 A file older than three days is not shown.
 
 ## Kept in the reader's browser
-`localStorage.hmCompare`: pinned rows, followed comparisons (up to 12) and "only differences". Nothing is sent anywhere.
+`localStorage.hmCompare`: pinned rows, followed comparisons (up to 12), "only differences" and which vote questions were answered. With a
+HoopsMatic profile on the device the followed comparisons are kept there too (hoopsmatic-accounts, `src/compare.js`). What is stored anywhere
+is on https://hoopsmatic.com/privacy: change that text first.
 
 ## Tests
 `node scripts/test_compare_engine.mjs`, `node scripts/test_award_rows.mjs`, `node scripts/test_signature_shoes.mjs`,
