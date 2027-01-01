@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compare NBA players - HoopsHype</title>
+    <meta name="description" content="Compare NBA players over their careers, the same number of games, the same age or any range of seasons.">
+    <script>
+        // Speed: start the comparison data downloads immediately. Placed before the
+        // render-blocking font stylesheet below, which otherwise holds up the main script
+        // (and its downloads) until the stylesheet arrives. The main script takes these
+        // responses with cmpTakeJSON() instead of downloading again.
+        // playerSlug() must match slug() in scripts/build_player_files.py.
+        function playerSlug(name) {
+            let s = '';
+            for (const c of String(name)) s += /^[A-Za-z0-9]$/.test(c) ? c.toLowerCase() : '_';
+            return s.charAt(0) === '_' ? 'p' + s : s; // GitHub Pages skips files starting with '_'
+        }
+        var CMP_DATA_BASE_URL = 'https://jsierrahoopshype.github.io/nba-player-data/';
+        var cmpPrefetched = {};
+        // Resolves to { status, json } (json is null for a non-OK status); rejects on network error.
+        // A server error (5xx) or a network error is retried once after a short pause: the
+        // hoopsmatic.com Worker relays these files and its upstream can fail for a moment.
+        function cmpFetchJSON(url, retried) {
+            const again = () => new Promise(res => setTimeout(res, 700)).then(() => cmpFetchJSON(url, true));
+            return fetch(url).then(r => {
+                if (r.status >= 500 && !retried) return again();
+                return r.ok ? r.json().then(j => ({ status: r.status, json: j })) : { status: r.status, json: null };
+            }, err => { if (retried) throw err; return again(); });
+        }
+        function cmpTakeJSON(url) {
+            const p = cmpPrefetched[url];
+            if (p) { delete cmpPrefetched[url]; return p; }
+            return cmpFetchJSON(url);
+        }
+        (function () {
+            try {
+                const urls = ['comparisons.json', 'players/index.json', 'players/meta.json', 'allstars-data.json'].map(f => CMP_DATA_BASE_URL + f);
+                const q = new URLSearchParams(location.search);
+                ['p1', 'p2', 'p3', 'p4'].forEach(k => {
+                    const v = q.get(k);
+                    if (v) v.split(',').forEach(n => {
+                        n = n.trim();
+                        if (n) urls.push(CMP_DATA_BASE_URL + 'players/' + encodeURIComponent(playerSlug(n)) + '.json');
+                    });
+                });
+                urls.forEach(u => {
+                    if (!cmpPrefetched[u]) { cmpPrefetched[u] = cmpFetchJSON(u); cmpPrefetched[u].catch(() => {}); }
+                });
+            } catch (e) { /* best-effort: the main script fetches anything missing */ }
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+/*@file compare.css*/
+    </style>
+</head>
+<body>
+    <main class="w" id="cmp">
+        <h1 id="cmpH1">Compare NBA players</h1>
+        <div id="cmpTop"></div>
+        <div id="cmpSSR"></div>
+        <div id="cmpOut"></div>
+        <div id="cmpHome"></div>
+        <noscript><p class="note">The comparison needs JavaScript. The career numbers above don’t.</p></noscript>
+    </main>
+
+    <script>
+/*@file data.js*/
+/*@file engine.js*/
+/*@file games.js*/
+/*@file ui.js*/
+/*@file extras.js*/
+    </script>
+</body>
+</html>
