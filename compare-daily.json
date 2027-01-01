@@ -1,22 +1,52 @@
 {
  "day": "2027-01-01",
- "through": "2026-12-30",
+ "through": "2026-12-31",
  "lead": {
-  "kind": "history",
+  "kind": "passed",
   "players": [
-   "Giannis Antetokounmpo",
-   "Dirk Nowitzki"
+   "Luka Doncic",
+   "Amare Stoudemire"
   ],
-  "q": "Giannis Antetokounmpo or Dirk Nowitzki, through the same 926 games?",
-  "line": "Antetokounmpo scored 1,094 more points.",
-  "why": "On this day in 2022, Antetokounmpo scored 35 against NOP.",
+  "q": "Who has the better career, Luka Doncic or Amare Stoudemire?",
+  "line": "Doncic now has 15,997 career points, Stoudemire finished with 15,994.",
+  "why": "Doncic passed him on Dec. 31, 2026.",
   "games": [
-   "Antetokounmpo vs. NOP, Jan. 1, 2022 (35 points)"
+   "Doncic at NOP, Dec. 31, 2026 (36 points)"
   ],
-  "href": "/compare?p1=Giannis%20Antetokounmpo&p2=Dirk%20Nowitzki&mode=games&n=926",
-  "score": 70
+  "href": "/compare?p1=Luka%20Doncic&p2=Amare%20Stoudemire",
+  "score": 80
  },
  "more": [
+  {
+   "kind": "same-stage",
+   "players": [
+    "Victor Wembanyama",
+    "LeBron James"
+   ],
+   "q": "How does Victor Wembanyama compare with LeBron James through 213 games?",
+   "line": "James is ahead, 5,511 points to 5,252.",
+   "why": "Wembanyama played career game 213 on Dec. 31, 2026.",
+   "games": [
+    "Wembanyama at CHA, Dec. 31, 2026 (31 points)"
+   ],
+   "href": "/compare?p1=Victor%20Wembanyama&p2=LeBron%20James&mode=games&n=213",
+   "score": 71
+  },
+  {
+   "kind": "same-stage",
+   "players": [
+    "Brandon Miller",
+    "Dominique Wilkins"
+   ],
+   "q": "How does Brandon Miller compare with Dominique Wilkins through 197 games?",
+   "line": "Wilkins is ahead, 4,066 points to 3,769.",
+   "why": "Miller played career game 197 on Dec. 31, 2026.",
+   "games": [
+    "Miller vs. SAS, Dec. 31, 2026 (14 points)"
+   ],
+   "href": "/compare?p1=Brandon%20Miller&p2=Dominique%20Wilkins&mode=games&n=197",
+   "score": 63
+  },
   {
    "kind": "tonight",
    "players": [
@@ -24,24 +54,11 @@
     "Jaylen Brown"
    ],
    "q": "Tyler Herro and Jaylen Brown: who is having the better season?",
-   "line": "Herro 20.6 points per game, Brown 20.6.",
+   "line": "Herro 20.4 points per game, Brown 20.6.",
    "why": "Their teams play each other today, Jan. 1, 2027.",
    "games": [],
    "href": "/compare?p1=Tyler%20Herro&p2=Jaylen%20Brown&mode=calendar&from=2027&to=2027",
    "score": 46
-  },
-  {
-   "kind": "tonight",
-   "players": [
-    "Lauri Markkanen",
-    "Paul George"
-   ],
-   "q": "Lauri Markkanen and Paul George: who is having the better season?",
-   "line": "Markkanen 18.8 points per game, George 18.8.",
-   "why": "Their teams play each other today, Jan. 1, 2027.",
-   "games": [],
-   "href": "/compare?p1=Lauri%20Markkanen&p2=Paul%20George&mode=calendar&from=2027&to=2027",
-   "score": 45
   }
  ],
  "blind": [
