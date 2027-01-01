@@ -3,7 +3,7 @@
         // ==========================================
         let atPoint = null, C = null;   // atPoint: the game the chart's slider starts at; C: what the chart shows
         const CT = { stat: 'PTS', align: 'game' };
-        function drawExtras(r) { C = null; drawNext(r); drawShare(r); drawSlides(); drawChartBox(r); drawRadarBox(r); }
+        function drawExtras(r) { C = null; drawNext(r); drawMore(r); drawShare(r); drawSlides(); drawChartBox(r); drawRadarBox(r); }
 
         // ---- chart ----
         const chartable = r => !r.s.cols.some(c => c.names.length > 1 || !playerLinks[c.names[0]]);
@@ -86,8 +86,8 @@
         const relOf = href => { const q = new URL(href, location.href).searchParams, k = [q.get('p1'), q.get('p2')]; return [...q.keys()].length === 2 && pairPool().some(p => p.includes(k[0]) && p.includes(k[1])) ? '' : ' rel="nofollow"'; };
         const li = (names, href, title, why, go) => `<li><span class="two-f">${names.map(n => playerFace(n, 'f')).join('')}</span><span class="who"><a class="nm" href="${hmEsc(href)}"${go ? relOf(href) + ' data-go' : ''}>${hmEsc(title)}</a><span class="sub">${hmEsc(why)}</span></span><span></span></li>`;
         function drawNext(r) {
-            const s = r.s, el = $('next'); if (s.cols.some(c => c.names.length > 1) || s.cols.length > 2) { el.innerHTML = `<h2 id="h-n">What next</h2>${followHTML(r)}`; el.querySelector('.fol') || el.remove(); return; }
-            const nm = s.cols.map(c => c.names[0]), same = nm[0] === nm[1], lens = [];
+            const s = r.s, el = $('next'); if (s.cols.some(c => c.names.length > 1) || s.cols.length > 2) { el.innerHTML = `<h2 id="h-n">Following</h2>${followHTML(r)}`; el.querySelector('.fol') || el.remove(); return; }
+            const nm = s.cols.map(c => c.names[0]), same = nm[0] === nm[1], lens = [], n2 = nm.filter((x, i) => nm.indexOf(x) === i);
             if (!same) {
                 const gp = r.full.map(x => sum(x.rs, 'GP').n), po = r.full.map(x => sum(x.po, 'GP').n), m = Math.min(...gp), mp = Math.min(...po), who = nm[gp.indexOf(m)], [n0, n1] = shortNames(nm), add = (w, t, why) => { if (stateURL(w) !== stateURL(Object.assign({}, s, { asof: null })) && stateURL(w) !== stateURL(s)) lens.push([w, t, why]); };
                 if (gp[0] !== gp[1] && m > 9) add(withWindow('games', [{ n: active(who) ? 0 : m }], { po: false, auto: active(who) }), `${n0} and ${n1} through ${m.toLocaleString('en-US')} games`, `The same number of games for both: ${lastNameOf(who)} has played ${m.toLocaleString('en-US')}`);
@@ -95,16 +95,29 @@
                 if (r.full.every(x => x.played.length >= 5)) add(withWindow('stretch', [{ n: 5, by: 'PTS' }], { po: false }), 'Their best five years of scoring', 'Each player’s own best run of five seasons');
                 add(Object.assign({}, s, { w: CAREER, po: false, asof: null }), 'Their whole careers', 'Every category, honors and salaries included');
             }
-            const used = nm.slice(), peer = nm.filter((x, i) => nm.indexOf(x) === i).map(a => { const p = peersOf(a, used); used.push(...p.slice(0, 2).map(x => x.n)); return [a, p]; });
             const data = []; const common = logs[nm[0]] && logs[nm[1]] && !same ? (() => { const b = new Map(logs[nm[1]].rows.map(x => [x.gid, x.team])); return logs[nm[0]].rows.filter(x => b.has(x.gid) && b.get(x.gid) !== x.team).length; })() : 0;
             if (common) data.push([nm, `https://hoopsmatic.com/head-to-head/${nm.map(h2hSlug).sort().join('-vs-')}/`, `${shortNames(nm).join(' and ')} against each other`, `${plural(common, 'game')} on opposite sides, in Head to Head`]);
-            nm.filter((x, i) => nm.indexOf(x) === i).forEach((n, i) => { if (!r.cov || !r.cov[i] || r.cov[i].seasons.length) data.push([[n], `https://hoopsmatic.com/salary-season-finder/player/${h2hSlug(n)}/`, `${n}’s salary, season by season`, 'Salary Season Finder']); });
+            n2.forEach((n, i) => { if (!r.cov || !r.cov[i] || r.cov[i].seasons.length) data.push([[n], `https://hoopsmatic.com/salary-season-finder/player/${h2hSlug(n)}/`, `${n}’s salary, season by season`, 'Salary Season Finder']); });
             if (!same) data.push([[], 'https://hoopsmatic.com/awards/', 'MVP and award races', 'Real awards and who the numbers would have picked']);
+            const two = [lens.slice(0, 4).map(([w, t, why]) => li(nm, stateURL(w), t, why, true)).join(''), data.slice(0, 3).map(([f, u, t, why]) => li(f, u, t, why)).join('')].filter(Boolean);
+            el.innerHTML = `<h2 id="h-n">${same ? 'More numbers' : 'Look at them another way'}</h2>${followHTML(r)}<div class="cols">${two.map(x => `<ol class="r">${x}</ol>`).join('')}</div>`;
+        }
+        /** The end of the page: the same players against somebody else, then their own pages on HoopsMatic. Never a dead end. */
+        function drawMore(r) {
+            const s = r.s, all = [...new Set(s.cols.flatMap(c => c.names))], el = $('more'), pair = (a, b) => ({ cols: [{ names: [a] }, { names: [b] }], w: CAREER, po: false, asof: null });
+            let lists;
+            if (s.cols.length > 2 || grouped(s)) {
+                const two = all.flatMap((a, i) => all.slice(i + 1).map(b => [a, b])).slice(0, 6).map(([a, b]) => li([a, b], stateURL(pair(a, b)), `${a} and ${b}`, 'Only the two of them, whole careers', true));
+                lists = [two.slice(0, Math.ceil(two.length / 2)), two.slice(Math.ceil(two.length / 2))].map(l => ['', l.join('')]);
+            } else {
+                const used = all.slice();
+                lists = all.map(a => { const p = peersOf(a, used).slice(0, all.length > 1 ? 3 : 6); used.push(...p.map(x => x.n)); return [a, p.map(x => li([x.n], stateURL(a === all[0] ? pair(a, x.n) : pair(x.n, a)), x.n, x.why, true)).join('')]; });
+            }
             // his pages in Milestones, Teammates Score and Matchups, where the server says there is one (#hmCmpLinks in the page)
             let own = {}; try { own = JSON.parse(($('hmCmpLinks') || {}).textContent || '{}'); } catch (e) { /* none */ }
-            const more = nm.filter((x, i) => nm.indexOf(x) === i).map(a => [a, (own[a] || []).map((u, i) => /^\/[a-z0-9/._-]+$/.test(u) ? `<a href="${u}">${['Milestones', 'Teammates', 'Matchups'][i]}</a>` : '').filter(Boolean)]).filter(x => x[1].length);
-            const seat = (a, x) => { const i = nm.indexOf(a), c = s.cols.slice(0, 2).map((q, j) => j === i ? q : { names: [x.n] }); return { cols: same ? [{ names: [a] }, { names: [x.n] }] : c, w: CAREER, po: false, asof: null }; };
-            el.innerHTML = `<h2 id="h-n">What next</h2>${followHTML(r)}<div class="cols"><ol class="r">${lens.slice(0, 3).map(([w, t, why]) => li(nm, stateURL(w), t, why, true)).join('')}${data.slice(0, 2).map(([f, u, t, why]) => li(f, u, t, why)).join('')}</ol><ol class="r" id="peers">${peer.map(([a, p]) => p.slice(0, lens.length ? 2 : 4).map(x => li([a, x.n], stateURL(seat(a, x)), `${a} and ${x.n}`, x.why, true)).join('')).join('')}</ol></div>${more.length ? `<p class="note">${more.map(([a, l]) => `More on ${hmEsc(a)}: ${l.join(', ')}.`).join(' ')}</p>` : ''}`;
+            const pages = all.slice(0, 4).map(a => { const hub = playerPageUrl(a), l = [hub ? `<a href="${hub}">Head to Head</a>` : '', ...(own[a] || []).map((u, i) => /^\/[a-z0-9/._-]+$/.test(u) ? `<a href="${u}">${['Milestones', 'Teammates', 'Matchups'][i]}</a>` : '')].filter(Boolean); return l.length ? `<p>${hmEsc(a)}: ${l.join(', ')}</p>` : ''; }).join('');
+            lists = lists.filter(x => x[1]);
+            el.innerHTML = `<h2 id="h-m">Who should be next?</h2><div class="cols">${lists.map(([a, l]) => `<div>${a ? `<h3>${hmEsc(a)} against</h3>` : ''}<ol class="r">${l}</ol></div>`).join('')}</div><div class="own">${pages}<p><a href="/compare#hm-popular-comparisons">All popular comparisons</a></p></div>`;
         }
 
         // ---- following ----
