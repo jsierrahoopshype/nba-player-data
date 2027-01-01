@@ -34,6 +34,7 @@
         // ==========================================
         const SEASON_TYPES = ['career', 'seasons', 'ages', 'calendar', 'stretch'], GAME_TYPES = ['games', 'last', 'through', 'atage', 'dates', 'team', 'log'];
         const CAREER = { type: 'career', cols: [] };
+        let bare = false, bareState = null;   // bare: /compare itself, with a pair of our choosing; the address stays as it is
         let S = null, R = null, seq = 0, slide = null;   // S: what is asked for; R: what is drawn
         const pk = (w, i) => (w.cols && (w.cols[i] || w.cols[0])) || {};
         const isGames = s => GAME_TYPES.includes(s.w.type) || !!(s.asof && s.w.type === 'career');
@@ -197,15 +198,15 @@
         // ==========================================
         const skeleton = '<div class="wait" role="status"><span class="sr">Loading the comparison</span>' + '<i></i>'.repeat(6) + '</div>';
         function titleOf(s) { const n = s.cols.map(c => c.names.join(' + ')), one = new Set(n).size === 1; return one ? n[0] + ', compared with himself' : n.join(' vs. '); }
-        /** how: push (a click), replace (the first load, or a detail), none (Back). Everything from the last comparison goes at once. */
+        /** how: push (a click), replace (the first load, or a detail), none (Back), bare (/compare without players). Everything from the last comparison goes at once. */
         async function go(s, how) {
             const why = problem(s); if (why) { draft(s, why); return false; }
-            const me = ++seq; S = s; R = null;
+            const me = ++seq; S = s; R = null; bare = how === 'bare';
             if (how === 'push') history.pushState({}, '', pageURL(s)); else if (how === 'replace') history.replaceState({}, '', pageURL(s));
             $('cmpSSR').innerHTML = ''; $('cmpHome').innerHTML = ''; $('cmpTop').innerHTML = '';
-            $('cmpH1').textContent = titleOf(s);
-            document.title = `${s.cols.map(c => c.names.join(' + ')).join(' vs ')}${s.w.type === 'career' && !s.po && !s.asof ? ': Career Stats Comparison' : ''} | HoopsMatic`;
-            $('cmpOut').innerHTML = skeleton;
+            $('cmpH1').textContent = bare ? 'Compare NBA players' : titleOf(s);
+            document.title = bare ? 'Compare NBA players | HoopsMatic' : `${s.cols.map(c => c.names.join(' + ')).join(' vs ')}${s.w.type === 'career' && !s.po && !s.asof ? ': Career Stats Comparison' : ''} | HoopsMatic`;
+            $('cmpOut').innerHTML = people({ s }) + skeleton;
             try {
                 const r = await compute(s);
                 if (me !== seq) return false;
@@ -221,11 +222,17 @@
         const withWindow = (type, cols, extra) => Object.assign({}, S, { w: Object.assign({ type, cols: cols || [] }, extra && extra.auto ? { auto: true } : {}), po: extra && 'po' in extra ? extra.po : S.po, asof: null });
 
         // ---- pieces ----
-        const link = (s, text, cls) => `<a href="${hmEsc(stateURL(s))}"${cls ? ` class="${cls}"` : ''} data-go>${text}</a>`;
-        function actions(s) { return `<div class="acts"><button type="button" class="plain" data-do="edit" aria-expanded="false">Edit</button>${s.cols.length === 2 ? '<button type="button" class="plain" data-do="swap">Swap</button>' : ''}${s.cols.length < 4 && !s.cols.some(c => c.names.length > 1) ? '<button type="button" class="plain" data-do="add">Add player</button>' : ''}<button type="button" class="plain" data-do="period" aria-expanded="false">Change period</button><a class="plain" href="#share" data-jump="share">Share</a></div><div id="panel"></div>`; }
+        const link = (s, text, cls) => `<a href="${hmEsc(stateURL(s))}"${cls ? ` class="${cls}"` : ''}${relOf(stateURL(s))} data-go>${text}</a>`;
+        const SHUF = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>';
+        const grouped = s => s.cols.some(c => c.names.length > 1);
+        function actions(s) { return `<div class="acts">${s.cols.length === 2 && !grouped(s) ? `<button type="button" class="shuf" data-do="shuffle">${SHUF} Shuffle both</button><button type="button" class="plain" data-do="swap">Swap</button>` : ''}${grouped(s) ? '<button type="button" class="plain" data-do="edit" aria-expanded="false">Edit players</button>' : s.cols.length < 4 ? '<button type="button" class="plain" data-do="add">Add player</button>' : ''}<button type="button" class="plain" data-do="period" aria-expanded="false">Period</button><a class="plain" href="#share" data-jump="share">Share</a></div><div id="panel"></div>`; }
+        /** The players at the top. Each name is a box: type another one there and the comparison changes. Combined sides are edited in the form. */
         function people(r) {
-            const s = r.s, n = s.cols.length;
-            return `<div class="ppl n${n}" style="--n:${n}">${s.cols.map((c, i) => `<div class="pp s${i}">${c.names.length > 1 ? `<span class="sb-faces">${c.names.map(x => playerFace(x, 'fm')).join('')}</span>` : hasFace(s) ? playerFace(c.names[0], 'ph', 76) : ''}<div><span class="nm">${c.names.map(playerName).join(' + ')}</span><span class="sub">${asym(s) ? hmEsc(periodText(s, i)) + '<br>' : ''}${hmEsc(r.spans ? r.spans[i] : '')}</span></div></div>`).join('')}</div>`;
+            const s = r.s, n = s.cols.length, page = m => { const u = playerPageUrl(m); return u ? ` <a href="${u}">His page</a>` : ''; };
+            return `<div class="ppl n${n}" style="--n:${n}">${s.cols.map((c, i) => { const one = c.names.length === 1, nm = c.names[0];
+                const sub = `<span class="sub">${asym(s) ? hmEsc(periodText(s, i)) + '<br>' : ''}${hmEsc(r.spans ? r.spans[i] : '')}${one ? page(nm) : ''}</span>`;
+                return one ? `<div class="pp s${i}">${hasFace(s) ? playerFace(nm, 'ph', 76) : '<span></span>'}<div class="seatbox"><label class="sr" for="q${i}">Player ${i + 1}: type another name to change him</label><input class="seat" id="q${i}" data-i="${i}" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="hq" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" value="${hmEsc(nm)}"></div>${n > 2 ? `<button type="button" class="rnd" data-drop="${i}" aria-label="Remove ${hmEsc(nm)}">×</button>` : `<button type="button" class="rnd" data-rand="${i}" aria-label="Another player instead of ${hmEsc(nm)}" title="Another player instead of ${hmEsc(nm)}">${SHUF}</button>`}${sub}</div>`
+                    : `<div class="pp grp s${i}"><span class="sb-faces">${c.names.map(m => playerFace(m, 'fm')).join('')}</span><div><span class="nm">${c.names.map(playerName).join(' + ')}</span>${sub}</div></div>`; }).join('')}</div><ul class="hits" id="hq" role="listbox" aria-label="Players" hidden></ul>`;
         }
         const hasFace = s => s.cols.some(c => c.names.some(n => (playerLinks[n] || {}).hs));
         const playerName = n => { const u = playerPageUrl(n); return u ? `<a href="${u}">${hmEsc(n)}</a>` : hmEsc(n); };
@@ -234,7 +241,7 @@
         function table(rows, r, label, o) {
             const n = r.s.cols.length, two = n === 2, pins = new Set(prefs().pins); let g = null;
             const head = i => `<th scope="col" class="s${i}"><span class="in">${r.s.cols[i].names.length === 1 && hasFace(r.s) ? playerFace(r.s.cols[i].names[0], 'f') : ''}<span>${hmEsc(r.names[i])}</span></span></th>`;
-            const td = (x, i) => { const c = x.cells[i], win = x.lead.includes(i); return `<td class="num s${i}${win ? ' win' : ''}${c.n === null ? ' no' : ''}"><span class="v">${hmEsc(x.text[i])}</span>${win ? `<span class="sr">, ${x.lead.length > 1 ? 'joint leader' : 'leads'}</span>` : ''}${c.sub ? `<span class="cs">${hmEsc(c.sub)}</span>` : ''}</td>`; };
+            const td = (x, i) => { const c = x.cells[i], win = x.lead.includes(i); return `<td class="num s${i}${win ? ' win' : ''}${c.n === null ? ' no' : ''}"><span class="v">${hmEsc(n > 2 && x.d && x.d.kind === 'salary' && c.n >= 1e6 ? `$${(c.n / 1e6).toFixed(1)}M` : x.text[i])}</span>${win ? `<span class="sr">, ${x.lead.length > 1 ? 'joint leader' : 'leads'}</span>` : ''}${c.sub ? `<span class="cs">${hmEsc(c.sub)}</span>` : ''}</td>`; };
             const why = x => x.tie ? '<span class="lvl">Level</span>' : x.why === 'open' ? '<span class="lvl">Too close to call</span>' : x.sub ? `<span class="lvl">${hmEsc(x.sub)}</span>` : '';
             return `<table class="ct ${two ? 'n2' : 'nx'}" style="--n:${n}"><caption class="sr">${hmEsc(label)}</caption><colgroup>${two ? '<col><col class="m"><col>' : '<col class="m">' + '<col>'.repeat(n)}</colgroup><thead><tr>${two ? head(0) + `<th scope="col"><span class="sr">${hmEsc(label)}</span></th>` + head(1) : '<th class="corner" scope="col"><span class="sr">Category</span></th>' + r.s.cols.map((_, i) => head(i)).join('')}</tr></thead><tbody>${rows.map(x => {
                 const band = o && o.groups && x.group !== g ? `<tr class="grp"><th colspan="${n + 1}" scope="colgroup">${hmEsc(g = x.group)}</th></tr>` : '';
@@ -268,7 +275,7 @@
         }
         function chipRow(r) {
             const [a, b] = choices(r); if (!a.length) return '';
-            const here = stateURL(Object.assign({}, r.s, { asof: null })), on = s => stateURL(s) === here, chip = ([t, s]) => `<a href="${hmEsc(stateURL(s))}" data-go${on(s) ? ' aria-current="true"' : ''}>${hmEsc(t)}</a>`;
+            const here = stateURL(Object.assign({}, r.s, { asof: null })), on = s => stateURL(s) === here, chip = ([t, s]) => `<a href="${hmEsc(stateURL(s))}"${relOf(stateURL(s))} data-go${on(s) ? ' aria-current="true"' : ''}>${hmEsc(t)}</a>`;
             const lead = a.filter((x, i) => i < 5 || on(x[1])), rest = a.filter(x => !lead.includes(x)).concat(b);
             return `<nav class="chips" aria-label="Compare them over">${lead.map(chip).join('')}${rest.filter(x => on(x[1])).map(chip).join('')}<button type="button" data-do="more" aria-expanded="false">More</button><span class="chips" id="moreChips" hidden style="margin:0">${rest.filter(x => !on(x[1])).map(chip).join('')}<button type="button" data-do="period">Custom</button></span></nav>`;
         }
@@ -285,7 +292,7 @@
         }
 
         // ---- what the reader keeps in this browser ----
-        function prefs() { try { const p = JSON.parse(localStorage.getItem('hmCompare') || '{}'); return { pins: Array.isArray(p.pins) ? p.pins : [], follow: Array.isArray(p.follow) ? p.follow : [], diff: !!p.diff }; } catch (e) { return { pins: [], follow: [], diff: false }; } }
+        function prefs() { try { const p = JSON.parse(localStorage.getItem('hmCompare') || '{}'); return { pins: Array.isArray(p.pins) ? p.pins : [], follow: Array.isArray(p.follow) ? p.follow : [], diff: !!p.diff, votes: Array.isArray(p.votes) ? p.votes : [], synced: !!p.synced }; } catch (e) { return { pins: [], follow: [], diff: false, votes: [], synced: false }; } }
         function keep(patch) { const p = Object.assign(prefs(), patch); try { localStorage.setItem('hmCompare', JSON.stringify(p)); return true; } catch (e) { return false; } }
 
         // ==========================================
@@ -303,11 +310,13 @@
                 ${chipRow(r)}
                 <div class="cols"><section id="overview" aria-labelledby="h-o"><h2 id="h-o">${hmEsc(asym(s) ? (po ? 'Playoffs' : 'Regular season') : when)}</h2>${table(r.over, r, 'Overview', { groups: true })}<p class="note" id="method">${r.notes.map(hmEsc).join(' ')}</p></section>
                 <section id="chart" aria-labelledby="h-c" hidden></section></div>
-                <nav class="sh" aria-label="Parts of this comparison"><div class="sh-row"><a href="#next" data-jump="next">What next</a>${secs.map(k => `<a href="#${slugOf(k)}" data-jump="${slugOf(k)}">${hmEsc(NAV[k] || SECTION_TITLE[k] || k)}</a>`).join('')}<a href="#split" data-jump="split">How it splits</a><a href="#share" data-jump="share">Share</a></div></nav>
+                ${bare ? '<div id="mine"></div><div id="today"></div><section id="vote" aria-labelledby="h-v"></section>' : ''}
+                ${r.g || po || grouped(s) ? '' : '<section id="radar" aria-labelledby="h-k"></section>'}
+                <nav class="sh" aria-label="Parts of this comparison"><div class="sh-row">${r.g || po || grouped(s) ? '' : '<a href="#radar" data-jump="radar">How they rank</a>'}<a href="#next" data-jump="next">What next</a>${secs.map(k => `<a href="#${slugOf(k)}" data-jump="${slugOf(k)}">${hmEsc(NAV[k] || SECTION_TITLE[k] || k)}</a>`).join('')}<a href="#split" data-jump="split">How it splits</a><a href="#share" data-jump="share">Share</a></div></nav>
                 <section id="next" class="next" aria-labelledby="h-n"></section>
-                <section id="all" aria-labelledby="h-a"><h2 id="h-a">Every category</h2><div class="tools"><div class="q"><label class="sr" for="find">Find a category</label><input id="find" type="search" placeholder="Find a category" autocomplete="off"></div><label class="tick"><input type="checkbox" id="diff"${prefs().diff ? ' checked' : ''}> Only differences</label><button type="button" class="plain" data-do="pins" aria-pressed="${view.pin}">${view.pin ? 'Done pinning' : 'Pin stats'}</button><button type="button" class="plain" data-do="expand">Expand all</button><button type="button" class="plain" data-do="print">Print</button></div><div id="secs"></div></section>
-                <div id="splitBox"></div><section id="share" class="share" aria-labelledby="h-s"></section><div id="slideBox"></div>`;
-            drawSections(); drawSplit(); drawExtras(r);
+                <section id="all" aria-labelledby="h-a"><h2 id="h-a">Every category</h2><div class="tools"><div class="q"><label class="sr" for="find">Find a category</label><input id="find" type="search" placeholder="Find a category" autocomplete="off"></div><label class="tick"><input type="checkbox" id="diff"${prefs().diff ? ' checked' : ''}> Only differences</label><button type="button" class="plain" data-do="pins" aria-pressed="${view.pin}">${view.pin ? 'Done pinning' : 'Pin stats'}</button><button type="button" class="plain" data-do="expand">Collapse all</button><button type="button" class="plain" data-do="print">Print</button></div><div id="secs"></div></section>
+                <div id="splitBox"></div>${bare ? '' : '<section id="vote" aria-labelledby="h-v"></section>'}<section id="share" class="share" aria-labelledby="h-s"></section><div id="slideBox"></div>`;
+            drawSections(); drawSplit(); drawExtras(r); drawVoteBox(); if (bare) drawHome();
             navHeight();
         }
         const NAV = { 'NBA SEASON PEAK': 'Highs', 'PLAYOFF SUCCESS': 'Playoffs', SALARIES: 'Salary', 'BEST AWARDS RANKING': 'Voting', 'YEARS RECEIVING VOTES': 'Vote years', 'SIGNATURE SHOES': 'Shoes' };
@@ -325,9 +334,15 @@
         }
         function drawSections() {
             if (!R || R.err) return;
-            const cats = visibleRows(), keys = Object.keys(cats), t = tally(R.cats, R.s.cols.length), searching = !!view.q || prefs().diff, pinned = prefs().pins.length ? Object.values(R.cats).flat().filter(x => prefs().pins.includes(x.id)) : [];
-            const count = k => { const x = t.sections[k]; return x.lead.some(Boolean) ? R.names.map((n, i) => `${hmEsc(n)} ${x.lead[i]}`).join(', ') + (x.level ? `, level ${x.level}` : '') : ''; };
-            const html = k => { const open = k in view.open ? view.open[k] : searching || wide.matches || keys.indexOf(k) < 2; return `<details class="sec" id="${slugOf(k)}" data-sec="${hmEsc(k)}"${open ? ' open' : ''}><summary><h2>${hmEsc(SECTION_TITLE[k] || k)}</h2><span class="cnt">${count(k)}</span></summary>${table(cats[k], R, SECTION_TITLE[k] || k, { pins: true })}${after(k)}</details>`; };
+            const cats = visibleRows(), keys = Object.keys(cats), t = tally(R.cats, R.s.cols.length), pinned = prefs().pins.length ? Object.values(R.cats).flat().filter(x => prefs().pins.includes(x.id)) : [];
+            /** The section's score: how many of its rows each one leads. Over the section, never added up into a verdict for the page. */
+            const score = k => {
+                const x = t.sections[k], best = Math.max(...x.lead), lv = x.level ? `<small>${x.level} level</small>` : '';
+                if (!best) return `<span class="score"><small>${x.level ? `${x.level} level` : 'Nothing to score'}</small></span>`;
+                const one = i => `<span class="s${i}${x.lead[i] === best ? ' up1' : ''}"><em>${hmEsc(R.names[i])}</em> <b>${x.lead[i]}</b></span>`;
+                return x.lead.length === 2 ? `<span class="score two">${one(0)}<i aria-hidden="true">–</i><span class="s1${x.lead[1] === best ? ' up1' : ''}"><b>${x.lead[1]}</b> <em>${hmEsc(R.names[1])}</em></span>${lv}</span>` : `<span class="score">${x.lead.map((_, i) => one(i)).join('')}${lv}</span>`;
+            };
+            const html = k => { const open = k in view.open ? view.open[k] : true; return `<details class="sec" id="${slugOf(k)}" data-sec="${hmEsc(k)}"${open ? ' open' : ''}><summary><h2>${hmEsc(SECTION_TITLE[k] || k)}</h2>${score(k)}</summary>${table(cats[k], R, SECTION_TITLE[k] || k, { pins: true })}${after(k)}</details>`; };
             const two = wide.matches && R.s.cols.length === 2, a = [], b = []; let ha = 0, hb = 0;
             keys.forEach(k => { const h = cats[k].length + 3; if (!two || ha <= hb) { a.push(k); ha += h; } else { b.push(k); hb += h; } });
             const el = $('secs'); el.className = view.pin ? 'pinning' : '';
@@ -358,19 +373,19 @@
         // CHOOSING PLAYERS: one place, on the page
         // ==========================================
         const ALIAS = { kd: 'Kevin Durant', ad: 'Anthony Davis', sga: 'Shai Gilgeous-Alexander', wemby: 'Victor Wembanyama', 'the greek freak': 'Giannis Antetokounmpo', greek: 'Giannis Antetokounmpo', cp3: 'Chris Paul', melo: 'Carmelo Anthony', mj: 'Michael Jordan', dr: 'Julius Erving', 'dr j': 'Julius Erving', 'dr. j': 'Julius Erving', pg13: 'Paul George', kat: 'Karl-Anthony Towns', shaq: 'Shaquille O\'Neal', magic: 'Magic Johnson', ai: 'Allen Iverson', 'tmac': 'Tracy McGrady', 't-mac': 'Tracy McGrady', 'the big o': 'Oscar Robertson', 'the admiral': 'David Robinson', 'penny': 'Anfernee Hardaway', 'lew alcindor': 'Kareem Abdul-Jabbar', kg: 'Kevin Garnett', ant: 'Anthony Edwards', joker: 'Nikola Jokic', dame: 'Damian Lillard', 'steph curry': 'Stephen Curry', 'bron': 'LeBron James' };
-        const plain = s => String(s).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/ł/g, 'l').toLowerCase(), bare = s => plain(s).replace(/[^a-z0-9]/g, ''), noSuffix = s => bare(plain(s).replace(/\s*\(\d{4}\)$/, '').replace(/[\s,]+(jr|sr|ii|iii|iv|v)\.?$/, ''));
+        const plain = s => String(s).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/ł/g, 'l').toLowerCase(), bareName = s => plain(s).replace(/[^a-z0-9]/g, ''), noSuffix = s => bareName(plain(s).replace(/\s*\(\d{4}\)$/, '').replace(/[\s,]+(jr|sr|ii|iii|iv|v)\.?$/, ''));
         let byBare = null;
         function findPlayerName(x) {
             if (players.includes(x)) return x;
-            if (!byBare) { byBare = new Map(); players.forEach(p => { if (!byBare.has(bare(p))) byBare.set(bare(p), p); }); }
-            const hit = byBare.get(bare(x)); if (hit) return hit;
+            if (!byBare) { byBare = new Map(); players.forEach(p => { if (!byBare.has(bareName(p))) byBare.set(bareName(p), p); }); }
+            const hit = byBare.get(bareName(x)); if (hit) return hit;
             const loose = players.filter(p => noSuffix(p) === noSuffix(x)); return loose.length === 1 ? loose[0] : null;   // two men of that name: the reader picks
         }
         function searchPlayers(q) {
-            const b = bare(q); if (b.length < 2) return [];
-            const al = ALIAS[plain(q).trim()], words = plain(q).split(/\s+/).map(bare).filter(Boolean), m = n => META.p[n];
-            const hits = players.filter(p => { if (p === al || bare(p).includes(b)) return true; const w = plain(p).split(/[\s-]+/).map(bare); return words.length > 1 && words.every(x => w.some(y => y.startsWith(x))); });
-            const rank = p => (p === al ? 1e9 : 0) + (bare(p) === b ? 1e8 : 0) + (plain(p).split(/[\s-]+/).some(w => bare(w).startsWith(b)) || bare(p).startsWith(b) ? 1e6 : 0) + (m(p) ? m(p)[6] * 3000 + m(p)[5] : -1);
+            const b = bareName(q); if (b.length < 2) return [];
+            const al = ALIAS[plain(q).trim()], words = plain(q).split(/\s+/).map(bareName).filter(Boolean), m = n => META.p[n];
+            const hits = players.filter(p => { if (p === al || bareName(p).includes(b)) return true; const w = plain(p).split(/[\s-]+/).map(bareName); return words.length > 1 && words.every(x => w.some(y => y.startsWith(x))); });
+            const rank = p => (p === al ? 1e9 : 0) + (bareName(p) === b ? 1e8 : 0) + (plain(p).split(/[\s-]+/).some(w => bareName(w).startsWith(b)) || bareName(p).startsWith(b) ? 1e6 : 0) + (m(p) ? m(p)[6] * 3000 + m(p)[5] : -1);
             return hits.sort((x, y) => rank(y) - rank(x)).slice(0, 8);
         }
         const about = n => { const m = META.p[n]; return m ? [m[2], m[0] === m[1] ? seasonLabel(m[0]) : seasonLabel(m[0]) + ' to ' + seasonLabel(m[1]), plural(m[4], 'game')].filter(Boolean).join(', ') : 'No NBA regular-season games'; };
@@ -390,10 +405,35 @@
             const b = document.querySelector('[data-do=edit]'); if (b) b.setAttribute('aria-expanded', 'true');
             if (focus) { const el = $(focus); if (el) { el.focus(); el.select(); } }
         }
+        // a header box lists its matches under the players, full width; a box of the form under itself
+        const listOf = inp => inp.classList.contains('seat') ? $('hq') : $('h' + inp.dataset.i + '-' + inp.dataset.j);
         function hitsFor(inp) {
-            const ul = $('h' + inp.dataset.i + '-' + inp.dataset.j), list = inp.value.trim() ? searchPlayers(inp.value) : [];
-            ul.innerHTML = list.map((n, k) => `<li role="option" id="${ul.id}-${k}" data-name="${hmEsc(n)}" aria-selected="false"><span><b>${hmEsc(n)}</b><small>${hmEsc(about(n))}</small></span></li>`).join('') || (bare(inp.value).length > 1 ? '<li aria-disabled="true">No player by that name</li>' : '');
+            const ul = listOf(inp), list = inp.value.trim() ? searchPlayers(inp.value) : []; ul.dataset.for = inp.id;
+            ul.innerHTML = list.map((n, k) => `<li role="option" id="${ul.id}-${k}" data-name="${hmEsc(n)}" aria-selected="false"><span><b>${hmEsc(n)}</b><small>${hmEsc(about(n))}</small></span></li>`).join('') || (bareName(inp.value).length > 1 ? '<li aria-disabled="true">No player by that name</li>' : '');
             ul.hidden = !ul.innerHTML; inp.setAttribute('aria-expanded', String(!ul.hidden)); inp.removeAttribute('aria-activedescendant');
+        }
+        /** Puts a player in a column and keeps the period when it still works for the two of them. */
+        async function sit(i, name) {
+            const cols = S.cols.map((c, j) => j === i ? { names: [name] } : c), w = S.w.type === 'team' ? CAREER : S.w, s = { cols, w, po: S.po, asof: null };
+            if (S.cols[i].names[0] === name) { shutSeat($('q' + i)); return; }
+            if (await go(s, 'push') && R && R.err && s.w.type !== 'career') await go(Object.assign({}, s, { w: CAREER, po: false }), 'replace');
+        }
+        function shutSeat(inp) { if (!inp || !S) return; const c = S.cols[+inp.dataset.i]; if (c) inp.value = c.names[0]; const ul = $('hq'); if (ul && ul.dataset.for === inp.id) { ul.hidden = true; ul.innerHTML = ''; } inp.setAttribute('aria-expanded', 'false'); }
+
+        // ---- a pair we choose ----
+        let pool = null;
+        /** The pairs the site lists under "Popular comparisons" (the server writes them into the page), or the short list here. */
+        function pairPool() {
+            if (pool) return pool; const l = [...document.querySelectorAll('#hm-popular-comparisons a')].map(a => { const q = new URL(a.href, location.href).searchParams; return [q.get('p1'), q.get('p2')]; }), ok = x => x.every(n => players.includes(n));
+            return (pool = l.filter(ok).length > 30 ? l.filter(ok) : RIVALS.filter(ok));
+        }
+        const any = l => l[Math.floor(Math.random() * l.length)], stars = () => ((playerData.allStarsData || {}).allStars1990Plus || []).filter(n => (META.p[n] || [])[4] > 200 && players.includes(n));
+        const shown = [];   // the last pairs and players given, so that they don't come back at once
+        function randomPair() { const l = pairPool().filter(p => !shown.includes(p.join())), p = any(l.length ? l : pairPool()).slice(); shown.unshift(p.join()); shown.length = Math.min(shown.length, 60); if (Math.random() < .5) p.reverse(); return p; }
+        /** Somebody worth putting next to him: his famous comparisons, players like him, or an All-Star. */
+        function opponentFor(name, not) {
+            const ex = [name, ...not, ...shown.slice(0, 12)], f = l => l.filter(n => !ex.includes(n)), known = f(pairPool().filter(p => p.includes(name)).map(p => p[0] === name ? p[1] : p[0])), like = f(peersOf(name, []).map(x => x.n)), st = f(stars()), from = [known, known, like, st].filter(l => l.length);
+            const n = from.length ? any(any(from)) : any(stars().filter(x => x !== name)); shown.unshift(n); return n;
         }
         function choose(inp, name) {
             const i = +inp.dataset.i, j = +inp.dataset.j; D.cols[i].names[j] = name; D.cols[i].names = D.cols[i].names.filter(Boolean); D.cols[i].adding = false;
@@ -449,22 +489,28 @@
             const clean = cols.map(p => t === 'dates' ? { from: p.from, to: p.to } : each ? { from: int(p.from), to: int(p.to) } : t === 'games' || t === 'last' ? { n: int(p.n) } : t === 'through' ? { y: int(p.y), d: int(p.d) || 0 } : t === 'atage' ? { y: int(p.y) } : t === 'stretch' ? { n: int(p.n), by: p.by } : t === 'team' ? { code: p.code, no: p.no || 0 } : {});
             if (clean.some(p => ('n' in p && (bad(p.n) || p.n < 1)) || ('y' in p && bad(p.y)) || ('from' in p && (t === 'dates' ? !ISO.test(p.from) || !ISO.test(p.to) : bad(p.from) || bad(p.to))) || (t === 'team' && !p.code))) { fillPeriod('Fill in every box.'); return; }
             const s = { cols: S.cols, w: t === 'career' ? CAREER : { type: t, cols: clean }, po: GAME_TYPES.includes(t) ? F.po : false, asof: null }, why = problem(s); if (why) { fillPeriod(why); return; }
-            go(s, 'push');
+            used('period'); go(s, 'push');
         }
 
         // ==========================================
         // EVENTS
         // ==========================================
         document.addEventListener('click', e => {
-            const a = e.target.closest('a[data-go]'); if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) { const q = readQuery(new URL(a.href, location.href).searchParams); if (q && q.s) { e.preventDefault(); go(q.s, 'push').then(() => scrollTo({ top: 0 })); } return; }
+            const a = e.target.closest('a[data-go]'); if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) { const q = readQuery(new URL(a.href, location.href).searchParams); if (q && q.s) { e.preventDefault(); const at = a.closest('.chips, .find') ? 'period' : a.closest('#next') ? 'next' : a.closest('#today') ? 'today' : ''; if (at) used(at); go(q.s, 'push').then(() => scrollTo({ top: 0 })); } return; }
             const j = e.target.closest('[data-jump]'); if (j) { const el = $(j.dataset.jump); if (el) { e.preventDefault(); if (el.tagName === 'DETAILS') el.open = true; el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } return; }
-            const li = e.target.closest('.hits li[data-name]'); if (li) { choose($(li.parentNode.id.replace('h', 'p')), li.dataset.name); return; }
+            const li = e.target.closest('.hits li[data-name]'); if (li && li.parentNode.id === 'hq') { used('name'); sit(+$(li.parentNode.dataset.for).dataset.i, li.dataset.name); return; } if (li) { choose($(li.parentNode.id.replace('h', 'p')), li.dataset.name); return; }
+            const rd = e.target.closest('[data-rand]'); if (rd) { used('player'); const i = +rd.dataset.rand, other = S.cols[1 - i].names[0]; sit(i, opponentFor(other, [S.cols[i].names[0]])); return; }
+            const dp = e.target.closest('[data-drop]'); if (dp) { const i = +dp.dataset.drop, keepOne = l => l && l.length > 1 ? l.filter((_, j) => j !== i) : l; change({ cols: S.cols.filter((_, j) => j !== i), w: S.w.cols ? Object.assign({}, S.w, { cols: keepOne(S.w.cols) }) : S.w }); return; }
+            const vt = e.target.closest('[data-vote]'); if (vt) { const i = +vt.dataset.vote; castVote(V.flip ? 1 - i : i, { side: i }); return; }
+            const wh = e.target.closest('[data-who]'); if (wh) { used('radar'); rankWho = wh.dataset.who; ranksFile.then(f => { drawRadar(R, f); document.querySelector(`[data-who=${rankWho}]`).focus({ preventScroll: true }); }); return; }
             const rm = e.target.closest('[data-rm]'); if (rm) { const [i, k] = rm.dataset.rm.split('-').map(Number); if (k) { D.cols[i].names.splice(k, 1); D.cols[i].adding = false; } else D.cols.splice(i, 1); drawPick(); return; }
             const cb = e.target.closest('[data-combine]'); if (cb) { const i = +cb.dataset.combine; D.cols[i].adding = true; drawPick('', `p${i}-${D.cols[i].names.length}`); return; }
             const pin = e.target.closest('[data-pin]'); if (pin) { const p = prefs().pins, id = pin.dataset.pin; keep({ pins: p.includes(id) ? p.filter(x => x !== id) : p.concat(id) }); drawSections(); return; }
+            if (e.target.closest('.soc')) used('social');
             const b = e.target.closest('[data-do]'); if (!b) return;
             const act = {
                 edit: () => $('pick') ? closePanel() : draft(S), add: () => { draft(S); D.cols.push({ names: [] }); drawPick('', `p${D.cols.length - 1}-0`); }, col: () => { D.cols.push({ names: [] }); drawPick('', `p${D.cols.length - 1}-0`); }, run: runDraft, close: closePanel,
+                shuffle: () => used('shuffle') || go({ cols: randomPair().map(n => ({ names: [n] })), w: CAREER, po: false, asof: null }, 'push'),
                 swap: () => change({ cols: S.cols.slice().reverse(), w: S.w.cols && S.w.cols.length > 1 ? Object.assign({}, S.w, { cols: S.w.cols.slice().reverse() }) : S.w }), period: () => { $('period') ? closePanel() : openPeriod(); const p = $('panel'); if (p.firstChild) p.scrollIntoView({ block: 'nearest' }); }, apply: applyPeriod,
                 more: () => { const m = $('moreChips'); m.hidden = !m.hidden; b.setAttribute('aria-expanded', String(!m.hidden)); b.textContent = m.hidden ? 'More' : 'Fewer'; }, retry: () => S ? go(S, 'none') : start(),
                 expand: () => { const d = [...document.querySelectorAll('#secs details')], open = d.some(x => !x.open); d.forEach(x => { x.open = open; }); b.textContent = open ? 'Collapse all' : 'Expand all'; }, pins: () => { view.pin = !view.pin; b.textContent = view.pin ? 'Done pinning' : 'Pin stats'; b.setAttribute('aria-pressed', view.pin); drawSections(); }, print: () => print()
@@ -474,7 +520,7 @@
         function closePanel() { const p = $('panel'); if (p) p.innerHTML = ''; document.querySelectorAll('.acts [aria-expanded]').forEach(x => x.setAttribute('aria-expanded', 'false')); }
         document.addEventListener('input', e => {
             const t = e.target;
-            if (t.matches('#pick input[role=combobox]')) hitsFor(t); else if (t.id === 'find') { view.q = t.value; drawSections(); } else if (t.id === 'diff') { keep({ diff: t.checked }); drawSections(); } else if (t.id === 'at') moveTo(+t.value);
+            if (t.matches('#cmp input[role=combobox]')) hitsFor(t); else if (t.id === 'find') { view.q = t.value; drawSections(); } else if (t.id === 'diff') { keep({ diff: t.checked }); drawSections(); } else if (t.id === 'at') moveTo(+t.value); else if (t.id === 'vpr') $('vpo').textContent = t.value;
         });
         document.addEventListener('change', e => {
             const t = e.target;
@@ -483,11 +529,15 @@
             else if (t.id === 'at') keepPoint(+t.value); else extraChange(t);
         });
         document.addEventListener('keydown', e => {
-            const t = e.target; if (!t.matches || !t.matches('#pick input[role=combobox]')) { if (e.key === 'Enter' && t.closest && t.closest('#period') && t.tagName === 'INPUT') { t.dispatchEvent(new Event('change', { bubbles: true })); applyPeriod(); } return; }
-            const ul = $('h' + t.dataset.i + '-' + t.dataset.j), it = [...ul.querySelectorAll('li[data-name]')], at = it.findIndex(x => x.getAttribute('aria-selected') === 'true');
+            const t = e.target; if (!t.matches || !t.matches('#cmp input[role=combobox]')) { if (e.key === 'Enter' && t.closest && t.closest('#period') && t.tagName === 'INPUT') { t.dispatchEvent(new Event('change', { bubbles: true })); applyPeriod(); } return; }
+            const seat = t.classList.contains('seat'), ul = listOf(t), it = [...ul.querySelectorAll('li[data-name]')], at = it.findIndex(x => x.getAttribute('aria-selected') === 'true');
             if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (!it.length) return; e.preventDefault(); const k = (at + (e.key === 'ArrowDown' ? 1 : -1) + it.length + (at < 0 && e.key === 'ArrowUp' ? 1 : 0)) % it.length; it.forEach((x, i) => x.setAttribute('aria-selected', String(i === k))); t.setAttribute('aria-activedescendant', it[k].id); it[k].scrollIntoView({ block: 'nearest' }); }
-            else if (e.key === 'Enter') { e.preventDefault(); if (!ul.hidden && it.length) choose(t, it[Math.max(at, 0)].dataset.name); else runDraft(); } else if (e.key === 'Escape') { ul.hidden = true; t.setAttribute('aria-expanded', 'false'); }
+            else if (e.key === 'Enter') { e.preventDefault(); if (e.isComposing) return; const nm = !ul.hidden && it.length ? it[Math.max(at, 0)].dataset.name : ''; if (seat) { if (nm) { used('name'); sit(+t.dataset.i, nm); } } else if (nm) choose(t, nm); else runDraft(); } else if (e.key === 'Escape') { if (seat) { shutSeat(t); t.select(); return; } ul.hidden = true; t.setAttribute('aria-expanded', 'false'); }
         });
+        // a header box: the name is selected on entering, so typing replaces it; leaving without a choice puts it back
+        document.addEventListener('focusin', e => { if (e.target.matches('.seat')) e.target.select(); });
+        document.addEventListener('focusout', e => { const t = e.target; if (t.matches('.seat')) setTimeout(() => { if (t.isConnected && document.activeElement !== t) shutSeat(t); }, 150); });
+        document.addEventListener('mousedown', e => { if (e.target.closest('.hits li')) e.preventDefault(); });
         addEventListener('popstate', () => { stopSlides(); route('none'); });
         addEventListener('beforeprint', () => document.querySelectorAll('#secs details, #split').forEach(d => { d.open = true; }));
         wide.addEventListener('change', () => { navHeight(); drawSections(); }); addEventListener('resize', navHeight);
@@ -497,9 +547,9 @@
         // ==========================================
         function route(how) {
             const q = new URLSearchParams(location.search), r = readQuery(q);
-            if (!r) { S = R = null; seq++; home(); return; }
+            if (!r) { if (how !== 'none' || !bareState) bareState = { cols: randomPair().map(n => ({ names: [n] })), w: CAREER, po: false, asof: null }; atPoint = null; return go(bareState, 'bare'); }
             if (r.err) { S = R = null; seq++; $('cmpOut').innerHTML = ''; $('cmpHome').innerHTML = ''; $('cmpH1').textContent = 'Compare NBA players'; draft({ cols: r.cols, w: CAREER, po: false }, `We don’t have ${r.err.map(x => '“' + x.slice(0, 60) + '”').join(' or ')}. Pick a player from the list.`); return; }
-            if (r.s.cols.length < 2) { S = R = null; home(); draft(r.s, ''); return; }
+            if (r.s.cols.length < 2) { const n = r.s.cols[0].names[0]; return go({ cols: [r.s.cols[0], { names: [opponentFor(n, r.s.cols[0].names)] }], w: CAREER, po: false, asof: null }, 'none'); }   // one player in the address: he gets an opponent
             atPoint = r.at; return go(r.s, how);
         }
         async function start() {
@@ -513,6 +563,6 @@
             const first = new URLSearchParams(location.search);
             await route('replace');
             // the site counts which players get compared, as it always has: on opening a link too
-            if (S && /(^|\.)hoopsmatic\.com$/.test(location.hostname)) fetch('/api/tracker', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tool: 'compare', player1: first.get('p1'), player2: first.get('p2') }) }).catch(() => {});
+            if (S && !bare && first.get('p2') && /(^|\.)hoopsmatic\.com$/.test(location.hostname)) fetch('/api/tracker', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tool: 'compare', player1: first.get('p1'), player2: first.get('p2') }) }).catch(() => {});
         }
         addEventListener('DOMContentLoaded', start);
