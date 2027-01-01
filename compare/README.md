@@ -73,3 +73,11 @@ is on https://hoopsmatic.com/privacy: change that text first.
 
 ## Going back
 Revert the merge commit of the page (pull request 2). The old page needs nothing from the others, which can stay.
+
+## Video and image generator: the new comparisons
+
+`nba-comparison-video-generator.html` loads `nba-comparison-video-extras.js`, built from `engine.js`, `games.js`, `radar.js` and `video.js` in `compare/`. Edit those, then run `node scripts/build_compare_video.mjs` (`--check` fails if the built file is out of date). Rerun it whenever one of the four changes.
+
+It adds six comparison types (New style only) and two optional blocks, the game-by-game chart and the radar, which don't count in the score. The older types and Classic don't use it, and the generator works without it.
+
+Addresses: `?p1=..&p2=..&type=hm-games&n=500`, `hm-through&age=25&days=40`, `hm-last&n=82`, `hm-team&t1=MIA-1&t2=CLE-2`, `hm-stretch&n=5&by=PTS`, `hm-playoffs`; `&ph=po` for playoff games, `&chart=PTS` and `&radar=1` for the extra blocks.
