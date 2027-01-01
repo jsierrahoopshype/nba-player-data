@@ -18,8 +18,9 @@ from `main` and keeps it 5 minutes.
 
 ## The front page
 `/compare` opens on a pair, another one each time, from the list the Worker writes under "Popular comparisons" (`pairPool()`; `RIVALS` in
-`extras.js` without it). The address stays `/compare` until the reader changes something. Every section shows its own score; there is no
-score for the whole page.
+`extras.js` without it). The address stays `/compare` until the reader changes something. Every section shows its own score, and
+"Score", right before "Every category", adds them all up (Jorge, Jan 1, 2027). The row that stays on top holds the page's parts. The page
+ends with more comparisons for each player and his other HoopsMatic pages (`drawMore`).
 
 ## How they rank
 `players/ranks.json` (`build_ranks()` in `scripts/build_player_files.py`, rebuilt with the player files) holds, for every season, 21 steps from the

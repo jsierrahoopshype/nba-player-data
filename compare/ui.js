@@ -138,8 +138,12 @@
         /** Column names for headers: last names, or the period when the same player is there twice. */
         function colNames(s) {
             const full = s.cols.map(c => c.names.join(' + ')), twice = new Set(full).size < full.length, short = s.cols.map(c => c.names.length > 1 ? c.names.map(lastNameOf).join(' + ') : c.names[0]);
+            if (grouped(s)) return s.cols.map((c, i) => c.names.length > 1 ? short[i] : lastNameOf(c.names[0]));
             const l = shortNames(short); return twice ? l.map((n, i) => `${lastNameOf(s.cols[i].names[0])}, ${periodText(s, i).replace(/^(\d{4}-\d\d) to .*/, '$1 on')}`) : l;
         }
+
+        /** The draft combine and signature shoes: one set of facts per player, the same for any part of a career. Not for a player against himself. */
+        const fixedCats = (s, full) => (new Set(s.cols.map(c => c.names[0])).size < s.cols.length ? {} : compareSides(full, sec => sec !== 'DRAFT COMBINE' && sec !== 'SIGNATURE SHOES'));
 
         /** Loads what a state needs and works everything out. Throws on a failed download; problems with the data come back as r.err. */
         async function compute(s) {
@@ -163,10 +167,12 @@
                 r.spans = r.g.map(x => `${sayDate(x.rows[0].d)} to ${sayDate(x.lastDay)}`);
                 // honors, votes, salaries and ratings come by season: the finished seasons that fit whole inside those games
                 const ys = r.g.map((x, i) => wholeSeasons(x.rows, L[i], !!s.po, s.w.type === 'team')), by = seasonCats(s.cols.map(c => c.names[0]), ys, !!s.po);
+                const fixed = s.po ? {} : fixedCats(s, full);
                 if (Object.keys(by).length) {
                     Object.assign(r.cats, by);
                     r.notes.push(`Honors, award votes, salaries, season highs, playoffs and ratings count finished seasons that fit whole inside those games: ${s.cols.map((c, i) => `${c.names[0]}, ${plural(ys[i].size, 'season')} (${spans([...ys[i]].sort((a, b) => a - b))})`).join('; ')}.`);
                 } else r.notes.push('Honors, salaries and ratings are for whole seasons, and one of them has no finished season that fits whole inside those games.');
+                Object.assign(r.cats, fixed);
             } else {
                 let years = s.cols.map(() => null);
                 if (s.w.type === 'stretch') {
@@ -183,6 +189,7 @@
                 const group = sides.some(x => x.group), part = s.w.type !== 'career' || group;
                 // combined sides and parts of a career leave out what belongs to one man or one day; groups also leave out averages and highs
                 r.cats = compareSides(sides, (sec, src) => (part && (sec === 'DRAFT COMBINE' || sec === 'SIGNATURE SHOES' || src === 'All-Star.csv')) || (group && (sec === 'NBA CAREER AVERAGES' || sec === 'NBA SEASON PEAK')));
+                if (s.w.type === 'stretch' && !s.po) Object.assign(r.cats, fixedCats(s, full));
                 if (s.po) { const po = {}; Object.keys(r.cats).forEach(k => { const l = r.cats[k].filter(x => x.d.phase === 'po' || x.d.name === 'NBA Champion' || x.d.name === 'Finals MVP' || x.d.name === 'Conference Finals MVP'); if (l.length) po[k] = l; }); r.cats = po; }
                 const ph = s.po ? 'po' : 'rs';
                 r.over = group ? overviewRows(sides, ph, META.league).filter(x => ['g', 'titles', 'mvp', 'fmvp', 'as'].includes(x.id)).concat() : overviewRows(sides, ph, META.league);
@@ -208,7 +215,7 @@
             const why = problem(s); if (why) { draft(s, why); return false; }
             const me = ++seq; S = s; R = null; bare = how === 'bare';
             if (how === 'push') history.pushState({}, '', pageURL(s)); else if (how === 'replace') history.replaceState({}, '', pageURL(s));
-            $('cmpSSR').innerHTML = ''; $('cmpHome').innerHTML = ''; $('cmpTop').innerHTML = '';
+            drawNav([]); $('cmpSSR').innerHTML = ''; $('cmpHome').innerHTML = ''; $('cmpTop').innerHTML = '';
             $('cmpH1').textContent = bare ? 'Compare NBA players' : titleOf(s);
             document.title = bare ? 'Compare NBA players | HoopsMatic' : `${s.cols.map(c => c.names.join(' + ')).join(' vs ')}${s.w.type === 'career' && !s.po && !s.asof ? ': Career Stats Comparison' : ''} | HoopsMatic`;
             $('cmpOut').innerHTML = people({ s }) + skeleton;
@@ -309,7 +316,8 @@
             const s = r.s, po = s.po, top = `${people(r.err ? Object.assign({}, r, { spans: s.cols.map((c, i) => periodText(s, i)) }) : r)}${actions(s)}`;
             if (r.err) { $('cmpOut').innerHTML = `${top}<div class="err" role="alert"><p>${hmEsc(r.err)}</p></div>${chipRow(r)}`; return; }
             const games = isGames(s), when = s.w.type === 'career' && !s.asof ? (po ? 'Playoff careers' : 'Regular-season careers') : periodText(s) + (asym(s) ? '' : po && !/playoff/.test(periodText(s)) ? ', playoffs' : games && !po ? ', regular season' : '');
-            const secs = Object.keys(r.cats).filter(k => r.cats[k].length);
+            const secs = Object.keys(r.cats).filter(k => r.cats[k].length), ranks = !(r.g || po || grouped(s));
+            drawNav([ranks && ['radar', 'How they rank'], ['score', 'Score'], ...secs.filter(k => !['YEARS RECEIVING VOTES', 'PLAYOFF AVERAGES', 'PLAYOFF TOTALS'].includes(k)).map(k => [slugOf(k), NAV[k] || SECTION_TITLE[k] || k]), ['share', 'Share'], ['more', 'More comparisons']].filter(Boolean));
             $('cmpOut').innerHTML = `${top}
                 <p class="find">${hmEsc(r.find)}${nextStep(r)}</p>${s.asof ? `<p class="note">As of ${sayDate(s.asof)}. Later games don’t change this page. ${link(Object.assign({}, s, { asof: null }), 'See it up to date')}</p>` : ''}
                 ${chipRow(r)}
@@ -317,14 +325,25 @@
                 <section id="chart" aria-labelledby="h-c" hidden></section></div>
                 ${bare ? '<div id="mine"></div><div id="today"></div><section id="vote" aria-labelledby="h-v"></section>' : ''}
                 ${r.g || po || grouped(s) ? '' : '<section id="radar" aria-labelledby="h-k"></section>'}
-                <nav class="sh" aria-label="Parts of this comparison"><div class="sh-row">${r.g || po || grouped(s) ? '' : '<a href="#radar" data-jump="radar">How they rank</a>'}<a href="#next" data-jump="next">What next</a>${secs.map(k => `<a href="#${slugOf(k)}" data-jump="${slugOf(k)}">${hmEsc(NAV[k] || SECTION_TITLE[k] || k)}</a>`).join('')}<a href="#split" data-jump="split">How it splits</a><a href="#share" data-jump="share">Share</a></div></nav>
                 <section id="next" class="next" aria-labelledby="h-n"></section>
+                <section id="score" aria-labelledby="h-sc"></section>
                 <section id="all" aria-labelledby="h-a"><h2 id="h-a">Every category</h2><div class="tools"><div class="q"><label class="sr" for="find">Find a category</label><input id="find" type="search" placeholder="Find a category" autocomplete="off"></div><label class="tick"><input type="checkbox" id="diff"${prefs().diff ? ' checked' : ''}> Only differences</label><button type="button" class="plain" data-do="pins" aria-pressed="${view.pin}">${view.pin ? 'Done pinning' : 'Pin stats'}</button><button type="button" class="plain" data-do="expand">Collapse all</button><button type="button" class="plain" data-do="print">Print</button></div><div id="secs"></div></section>
-                <div id="splitBox"></div>${bare ? '' : '<section id="vote" aria-labelledby="h-v"></section>'}<section id="share" class="share" aria-labelledby="h-s"></section><div id="slideBox"></div>`;
-            drawSections(); drawSplit(); drawExtras(r); drawVoteBox(); if (bare) drawHome();
+                <div id="splitBox"></div>${bare ? '' : '<section id="vote" aria-labelledby="h-v"></section>'}<section id="share" class="share" aria-labelledby="h-s"></section><section id="more" class="next" aria-labelledby="h-m"></section><div id="slideBox"></div>`;
+            drawScore(); drawSections(); drawSplit(); drawExtras(r); drawVoteBox(); if (bare) drawHome();
             navHeight();
         }
-        const NAV = { 'NBA SEASON PEAK': 'Highs', 'PLAYOFF SUCCESS': 'Playoffs', SALARIES: 'Salary', 'BEST AWARDS RANKING': 'Voting', 'YEARS RECEIVING VOTES': 'Vote years', 'SIGNATURE SHOES': 'Shoes' };
+        /** The section's row: its name, then the parts of this page, in the page's order. It stays in view. */
+        function drawNav(parts) { $('cmpNav').innerHTML = `<nav class="sh" aria-label="Parts of this comparison"><div class="sh-row"><a class="nm" href="/compare">Compare</a>${parts.map(([id, t]) => `<a href="#${id}" data-jump="${id}">${hmEsc(t)}</a>`).join('')}</div></nav>`; }
+        /** The bar of a count: each player's share in his color, what is level in grey between them. */
+        const shareBar = x => { const lead = x.lead || x.total, all = lead.reduce((a, b) => a + b, 0) + x.level; return all ? `<span class="tb" aria-hidden="true">${[...lead.map((v, i) => [v, 's' + i]), [x.level, 'lv']].sort((a, b) => (a[1] === 'lv' ? .5 : +a[1][1]) - (b[1] === 'lv' ? .5 : +b[1][1])).map(([v, c]) => v ? `<i class="${c}" style="flex:${v}"></i>` : '').join('')}</span>` : ''; };
+        /** The score of the whole comparison, before the categories it adds up. */
+        function drawScore() {
+            const n = R.s.cols.length, t = tally(R.cats, n), best = Math.max(...t.total), on = t.total.filter(v => v === best).length, k = t.rows - t.out;
+            if (!k) { $('score').remove(); return; }
+            const say = on === n ? `Level at ${best}` : on > 1 ? `${R.names.filter((_, i) => t.total[i] === best).map(hmEsc).join(' and ')} lead with ${best}` : `${hmEsc(R.names[t.total.indexOf(best)])} ${R.s.cols[t.total.indexOf(best)].names.length > 1 ? 'lead' : 'leads'} ${[...t.total].sort((a, b) => b - a).join('–')}`;
+            $('score').innerHTML = `<h2 id="h-sc">${say}</h2><div class="tot n${n}" style="--n:${n}">${R.s.cols.map((c, i) => `<div class="s${i}${t.total[i] === best ? ' up1' : ''}">${c.names.length === 1 && hasFace(R.s) ? playerFace(c.names[0], 'f') : ''}<span>${hmEsc(R.names[i])}</span><b class="num">${t.total[i]}</b></div>`).join('')}</div>${shareBar(t)}<p class="note">Categories each one leads, out of ${k} with numbers to compare.${t.level ? ` ${t.level} ${t.level === 1 ? 'is' : 'are'} level.` : ''} Every category counts the same, a title and a steal alike. <a href="#split" data-jump="split">How they split</a></p>`;
+        }
+        const NAV = { 'NBA SEASON PEAK': 'Highs', 'PLAYOFF SUCCESS': 'Playoffs', SALARIES: 'Salary', 'BEST AWARDS RANKING': 'Voting', 'DRAFT COMBINE': 'Combine', 'SIGNATURE SHOES': 'Shoes' };
         const slugOf = k => 'c-' + k.toLowerCase().replace(/[^a-z]+/g, '-');
         function visibleRows() {
             const q = view.q.trim().toLowerCase(), diff = prefs().diff, out = {};
@@ -340,7 +359,7 @@
         function drawSections() {
             if (!R || R.err) return;
             const cats = visibleRows(), keys = Object.keys(cats), t = tally(R.cats, R.s.cols.length), pinned = prefs().pins.length ? Object.values(R.cats).flat().filter(x => prefs().pins.includes(x.id)) : [];
-            /** The section's score: how many of its rows each one leads. Over the section, never added up into a verdict for the page. */
+            /** The section's score: how many of its rows each one leads. drawScore() has the whole page's. */
             const score = k => {
                 const x = t.sections[k], best = Math.max(...x.lead), lv = x.level ? `<small>${x.level} level</small>` : '';
                 if (!best) return `<span class="score"><small>${x.level ? `${x.level} level` : 'Nothing to score'}</small></span>`;
@@ -366,10 +385,10 @@
         }
         const h2hSlug = n => (playerLinks[n] || {}).hub || n.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
         function drawSplit() {
-            const n = R.s.cols.length, t = tally(R.cats, n), head = `<tr><th>Rows</th>${R.names.map(x => `<th>${hmEsc(x)}</th>`).join('')}<th>Level</th><th>Not compared</th></tr>`, line = (k, x, b) => `<tr>${b ? `<td><b>${k}</b></td>` : `<td>${k}</td>`}${(x.lead || x.total).map(v => `<td class="num">${v}</td>`).join('')}<td class="num">${x.level}</td><td class="num">${x.out}</td></tr>`;
+            const n = R.s.cols.length, t = tally(R.cats, n), head = `<tr><th>Rows</th>${R.names.map((x, i) => `<th class="s${i}">${hmEsc(x)}</th>`).join('')}<th>Level</th><th>Not compared</th></tr>`, line = (k, x, b) => `<tr${b ? ' class="grp"' : ''}><td>${b ? `<b>${k}</b>` : k}${shareBar(x)}</td>${(x.lead || x.total).map((v, i, l) => `<td class="num s${i}${v && v === Math.max(...l) && l.some(y => y !== v) ? ' win' : ''}">${v}</td>`).join('')}<td class="num">${x.level}</td><td class="num">${x.out}</td></tr>`;
             const why = { context: 'shown for context only', partial: 'a number covers only part of a career', sample: 'below the minimum games or attempts', missing: 'no number for one of them, or an award that came after his time', open: 'too close to call' }, seen = {};
             Object.values(R.cats).flat().forEach(x => { if (!x.lead.length && !x.tie) (seen[x.why] = seen[x.why] || []).push(x.metric); });
-            $('splitBox').innerHTML = `<details class="keep" id="split"><summary>How the ${t.rows} categories split</summary><div><p class="note" style="margin-top:0">A count of rows, not a verdict. Related rows overlap: a title is also a Finals run and a playoff appearance.${n > 2 ? ' Joint leaders each get the row, so the columns can add up to more than the rows.' : ''}</p><div style="overflow-x:auto;margin-top:10px"><table class="t"><thead>${head}</thead><tbody>${Object.entries(t.groups).map(([g, x]) => line(g, x, true) + (x.sections.length > 1 ? x.sections.filter(k => t.sections[k].rows).map(k => line(hmEsc(SECTION_TITLE[k] || k), t.sections[k])).join('') : '')).join('')}${line('All rows', t, true)}</tbody></table></div>${Object.keys(seen).map(k => `<p class="note"><b>Not compared, ${why[k] || 'nothing to compare'} (${seen[k].length}):</b> ${seen[k].map(hmEsc).join(', ')}.</p>`).join('')}</div></details>`;
+            $('splitBox').innerHTML = `<details class="keep" id="split"><summary>How the ${t.rows} categories split</summary><div><p class="note" style="margin-top:0">A count of rows, not a verdict. Related rows overlap: a title is also a Finals run and a playoff appearance.${n > 2 ? ' Joint leaders each get the row, so the columns can add up to more than the rows.' : ''}</p><div style="overflow-x:auto;margin-top:10px"><table class="t spl"><thead>${head}</thead><tbody>${Object.entries(t.groups).map(([g, x]) => line(g, x, true) + (x.sections.length > 1 ? x.sections.filter(k => t.sections[k].rows).map(k => line(hmEsc(SECTION_TITLE[k] || k), t.sections[k])).join('') : '')).join('')}${line('All rows', t, true)}</tbody></table></div>${Object.keys(seen).map(k => `<p class="note"><b>Not compared, ${why[k] || 'nothing to compare'} (${seen[k].length}):</b> ${seen[k].map(hmEsc).join(', ')}.</p>`).join('')}</div></details>`;
         }
         // the site's menu stays on screen on wide windows: sticky rows go under it
         function navHeight() { const nav = $('hm-nav'); document.documentElement.style.setProperty('--nav-h', (nav && getComputedStyle(nav).position === 'sticky' ? nav.offsetHeight : 0) + 'px'); }
@@ -501,7 +520,7 @@
         // EVENTS
         // ==========================================
         document.addEventListener('click', e => {
-            const a = e.target.closest('a[data-go]'); if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) { const q = readQuery(new URL(a.href, location.href).searchParams); if (q && q.s) { e.preventDefault(); const at = a.closest('.chips, .find') ? 'period' : a.closest('#next') ? 'next' : a.closest('#today') ? 'today' : ''; if (at) used(at); go(q.s, 'push').then(() => scrollTo({ top: 0 })); } return; }
+            const a = e.target.closest('a[data-go]'); if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) { const q = readQuery(new URL(a.href, location.href).searchParams); if (q && q.s) { e.preventDefault(); const at = a.closest('.chips, .find') ? 'period' : a.closest('#next, #more') ? 'next' : a.closest('#today') ? 'today' : ''; if (at) used(at); go(q.s, 'push').then(() => scrollTo({ top: 0 })); } return; }
             const j = e.target.closest('[data-jump]'); if (j) { const el = $(j.dataset.jump); if (el) { e.preventDefault(); if (el.tagName === 'DETAILS') el.open = true; el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } return; }
             const li = e.target.closest('.hits li[data-name]'); if (li && li.parentNode.id === 'hq') { used('name'); sit(+$(li.parentNode.dataset.for).dataset.i, li.dataset.name); return; } if (li) { choose($(li.parentNode.id.replace('h', 'p')), li.dataset.name); return; }
             const rd = e.target.closest('[data-rand]'); if (rd) { used('player'); const i = +rd.dataset.rand, other = S.cols[1 - i].names[0]; sit(i, opponentFor(other, [S.cols[i].names[0]])); return; }
