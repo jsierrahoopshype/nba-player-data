@@ -6,6 +6,8 @@ used to download every data file (~15 MB raw) before showing anything. It only e
 needs the rows of the players being compared, so this writes:
 
   players/index.json        sorted list of player names (search box, URL validation)
+  players/meta.json         years, position, draft, games, points and All-Star count of
+                            every player, and league totals per season (see build_meta())
   players/<slug>.json       every row, from every dataset the tool reads, that
                             belongs to the players whose name maps to <slug>
 
@@ -144,6 +146,46 @@ def h2h_links(names, rs_rows):
     return out
 
 
+def build_meta(names, data, links):
+    """players/meta.json: what the comparison page needs to know about everybody at once
+    (search results, peers, league context). Nothing in it is typed in by hand.
+
+      league: {season end year: [points, FGA, FTA of every player, most games anybody played]}
+      fields: the order of each player's list in p
+      p:      {name: [first year, last year, position, draft year, games, points, All-Star selections, last team]}
+    Regular season only. Players without a regular-season row are left out."""
+    num = lambda v: float(v) if re.fullmatch(r'\d+(\.\d+)?', str(v or '').strip()) else 0.0
+    league, per = {}, {}
+    for r in data['rsStats']:
+        n, y = r.get('PLAYER'), str(r.get('YEAR', ''))
+        if not isinstance(n, str) or not y.isdigit():
+            continue
+        y = int(y)
+        row = per.setdefault(n.strip(), {}).setdefault(y, [0, 0, ''])
+        row[0] += num(r.get('GP'))
+        row[1] += num(r.get('PTS'))
+        row[2] = r.get('TEAM') or ''
+        lg = league.setdefault(y, [0, 0, 0, 0])
+        for i, c in enumerate(('PTS', 'FGA', 'FTA')):
+            lg[i] += num(r.get(c))
+        lg[3] = max(lg[3], row[0])
+    stars = {}
+    for r in data['awards']:
+        if r.get('AWARD') == 'All-Star':
+            stars.setdefault(r.get('PLAYER / COACH'), set()).add(r.get('YEAR'))
+    bio = {r.get('PLAYER'): r for r in data['bio']}
+    p = {}
+    for n in sorted(names):
+        ys = per.get(n)
+        if not ys:
+            continue
+        b = bio.get(n) or {}
+        p[n] = [min(ys), max(ys), b.get('POS') or '', int(b['DRAFT']) if str(b.get('DRAFT') or '').isdigit() else 0,
+                int(sum(v[0] for v in ys.values())), int(sum(v[1] for v in ys.values())), len(stars.get(n, ())), ys[max(ys)][2]]
+    return {'fields': ['first', 'last', 'pos', 'draft', 'gp', 'pts', 'allstar', 'team'],
+            'league': {str(y): [int(x) for x in v] for y, v in sorted(league.items())}, 'p': p}
+
+
 def main():
     data = {}
     for key, (fname, _) in DATASETS.items():
@@ -214,7 +256,10 @@ def main():
     with open(os.path.join(OUT_DIR, 'index.json'), 'w', encoding='utf-8') as f:
         f.write(index_text)
 
-    keep = {s + '.json' for s in files} | {'index.json'}
+    with open(os.path.join(OUT_DIR, 'meta.json'), 'w', encoding='utf-8') as f:
+        json.dump(build_meta(names, data, links), f, ensure_ascii=False, separators=(',', ':'))
+
+    keep = {s + '.json' for s in files} | {'index.json', 'meta.json'}
     removed = 0
     for fn in os.listdir(OUT_DIR):
         if fn.endswith('.json') and fn not in keep:
