@@ -70,7 +70,7 @@
             const grp = p => ({ G: 'guards', F: 'forwards', C: 'centers' }[(p || '')[0]] || ''), ppg = m => m[5] / m[4], mine = ptsRank(name), out = [];
             Object.entries(META.p).forEach(([n, m]) => {
                 if (n === name || skip.includes(n) || m[4] < (me[4] < 250 ? 40 : 250)) return;
-                let pts = 0; const why = [], rival = RIVALS.some(x => x.includes(n) && x.includes(name)), rk = ptsRank(n), act = me[1] === CURRENT_SEASON && m[1] === CURRENT_SEASON, overlap = Math.min(me[1], m[1]) - Math.max(me[0], m[0]) + 1;
+                let pts = isListed(name, n) ? 18 : 0; const why = [], rival = RIVALS.some(x => x.includes(n) && x.includes(name)), rk = ptsRank(n), act = me[1] === CURRENT_SEASON && m[1] === CURRENT_SEASON, overlap = Math.min(me[1], m[1]) - Math.max(me[0], m[0]) + 1;
                 if (rival) { pts += 60; if (overlap > 3) why.push(`${overlap} seasons in the league together`); }
                 if (mine <= 30 && rk <= 30 && Math.abs(rk - mine) <= 3) { pts += 45; why.push(`No. ${Math.min(rk, mine)} and No. ${Math.max(rk, mine)} in career points`); }
                 if (me[3] && me[3] === m[3]) { pts += 24; why.push(`both from the ${me[3]} draft`); } else if (me[3] && m[3] && Math.abs(me[3] - m[3]) <= 2) pts += 8;
@@ -82,8 +82,14 @@
             });
             return out.sort((a, b) => b.pts - a.pts).slice(0, 8);
         }
+        /** Is this pair in the server's list, either the popular ones or the ones people search for? */
+        let listedPairs = null;
+        function isListed(a, b) {
+            if (!listedPairs) { const k = l => l.slice().sort().join('|'); listedPairs = new Set([...pairPool(), ...[...document.querySelectorAll('#hm-more-comparisons a[href]')].map(x => { const q = new URL(x.href, location.href).searchParams; return [q.get('p1') || '', q.get('p2') || '']; })].map(k)); }
+            return listedPairs.has([a, b].sort().join('|'));
+        }
         /** Google reads one address per listed pair: links to any other comparison, or to a period, say so. */
-        const relOf = href => { const q = new URL(href, location.href).searchParams, k = [q.get('p1'), q.get('p2')]; return [...q.keys()].length === 2 && pairPool().some(p => p.includes(k[0]) && p.includes(k[1])) ? '' : ' rel="nofollow"'; };
+        const relOf = href => { const q = new URL(href, location.href).searchParams, k = [q.get('p1'), q.get('p2')]; return [...q.keys()].length === 2 && isListed(k[0], k[1]) ? '' : ' rel="nofollow"'; };
         const li = (names, href, title, why, go) => `<li><span class="two-f">${names.map(n => playerFace(n, 'f')).join('')}</span><span class="who"><a class="nm" href="${hmEsc(href)}"${go ? relOf(href) + ' data-go' : ''}>${hmEsc(title)}</a><span class="sub">${hmEsc(why)}</span></span><span></span></li>`;
         function drawNext(r) {
             const s = r.s, el = $('next'); if (s.cols.some(c => c.names.length > 1) || s.cols.length > 2) { el.innerHTML = `<h2 id="h-n">Following</h2>${followHTML(r)}`; el.querySelector('.fol') || el.remove(); return; }
