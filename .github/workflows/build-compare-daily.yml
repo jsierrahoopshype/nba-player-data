@@ -1,0 +1,47 @@
+name: Compare daily question
+
+# Writes compare-daily.json, the question on the front page of hoopsmatic.com/compare, from finished games
+# (scripts/build_compare_daily.mjs). Head to Head publishes the night's box scores at about 11:15 UTC, with
+# retries at 13:30 and 16:43; each run here follows one of them. The same games give the same file, so a run
+# with nothing new commits nothing. To choose the question yourself, edit data/compare-daily-pins.json.
+on:
+  schedule:
+    - cron: '47 11 * * *'
+    - cron: '11 14 * * *'
+    - cron: '23 17 * * *'
+  push:
+    branches: [main]
+    paths:
+      - data/compare-daily-pins.json
+      - scripts/build_compare_daily.mjs
+  workflow_dispatch:
+
+concurrency:
+  group: compare-daily
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Write the question
+        run: node scripts/build_compare_daily.mjs
+      - name: Commit if it changed
+        run: |
+          git add compare-daily.json
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git commit -m "Compare: question of $(TZ=America/New_York date +%F)"
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep $((i * 7)); done
+          exit 1
