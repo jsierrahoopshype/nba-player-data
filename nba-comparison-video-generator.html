@@ -4645,9 +4645,10 @@
             } else {
                 if (!player1 || !player2) return { err: 'Please select both players' };
                 if (!allPlayers.includes(player1) || !allPlayers.includes(player2)) return { err: 'Invalid player names. Please select from autocomplete.' };
-                if (player1 === player2) return { err: 'Please select two different players' };
+                if (player1 === player2 && compType !== 'hm-team') return { err: 'Please select two different players' };   // hm-team: one player with two teams
                 side1 = [player1]; side2 = [player2];
             }
+            if (window.HM_VIDEO && HM_VIDEO.owns(compType)) return HM_VIDEO.gather(side1, side2, compType);   // new comparison types
             var s1 = null, s2 = null;
             if (compType === 'season') {
                 s1 = $('season1Select').value; s2 = $('season2Select').value;
@@ -4790,6 +4791,7 @@
             return a === b ? a : (a || '-') + ' vs ' + (b || '-');
         }
         function buildBlocks(info, includeCurrent) {
+            if (info.hmBlocks) return info.hmBlocks;   // HM_VIDEO.gather() made them
             var note = rangeInfo(info) ? '' : modeNote(info);   // range modes: the range is in the header
             var names = [info.side1.join(' + '), info.side2.join(' + ')];
             // Every block is returned; blocks with no matchup rows carry .why and are skipped by the
@@ -4809,6 +4811,7 @@
         function buildSides(info, theme) {
             var sides = [info.side1, info.side2].map(function(list) {
                 var teams = list.map(teamForPlayer);
+                if (info.hmTeams) teams = [normTeam(info.hmTeams[list === info.side1 ? 0 : 1])];   // "With one team": that team's colors
                 var uniq = teams.filter(function(t, k) { return t && teams.indexOf(t) === k; });
                 return {
                     names: list,
@@ -4824,6 +4827,8 @@
             });
             var rg = rangeInfo(info);
             if (rg) { sides[0].career = [rg.lines[0]]; sides[1].career = [rg.lines[1]]; sides[0].rangeLine = sides[1].rangeLine = true; }
+            if (info.hmLines) { sides[0].career = [info.hmLines[0]]; sides[1].career = [info.hmLines[1]]; sides[0].rangeLine = sides[1].rangeLine = true; }
+            if (info.hmTeams && info.side1[0] === info.side2[0]) sides.forEach(function(sd) { sd.leadName = (NS_TEAM_SHORT[sd.teams[0]] || sd.teams[0]) + ' ' + lastName(sd.names[0]); });   // one player twice: "Heat James leads 5-3"
             var cols = pickColors(sides[0].teams[0], sides[1].teams[0], theme);
             sides[0].color = cols[0]; sides[1].color = cols[1];
             return sides;
@@ -5301,6 +5306,10 @@
             ctx.restore();
         }
 
+        // What a block that draws itself (HM_VIDEO's chart and radar) gets to draw with.
+        function drawKit(g, sc, ctx) {
+            return { S: g.S, mid: g.W / 2, cL: g.cL, cR: g.cR, cw: g.cw, th: NS_THEMES[sc.theme], colors: [toHex(hexRgb(sc.sides[0].color)), toHex(hexRgb(sc.sides[1].color))], font: font, alpha: ctx.globalAlpha };
+        }
         // Stream items: [{type:'title'|'row', block|row, h, y}] -> drawn in (0, top) space.
         function drawItems(ctx, g, sc, items, offY, tOf) {
             var th = NS_THEMES[sc.theme];
@@ -5309,6 +5318,7 @@
                 if (y > g.H || y + it.h < -g.H) continue;
                 var t = tOf ? tOf(k) : 1;
                 if (it.type === 'title') drawTitle(ctx, g, th, it.block, y, it.h, t, k === 0);
+                else if (it.type === 'draw') { if (t > 0) it.block.draw(ctx, drawKit(g, sc, ctx), y, it.h, t * dur(0.38)); }
                 else {
                     var nx = items[k + 1];
                     drawRow(ctx, g, sc, it.row, y, it.h, t, !!(nx && nx.type === 'row' && !it.row.group && !nx.row.group));
@@ -5317,7 +5327,7 @@
         }
 
         function leaderText(sc, a, b, done) {
-            var nm = function(i) { var sd = sc.sides[i]; return sd.combined ? sd.short : lastName(sd.names[0]); };
+            var nm = function(i) { var sd = sc.sides[i]; return sd.leadName || (sd.combined ? sd.short : lastName(sd.names[0])); };
             if (a === 0 && b === 0) return '';
             if (a === b) return (done ? 'Tied ' : 'All square ') + a + '–' + b;
             var w = a > b ? 0 : 1;
@@ -5339,7 +5349,7 @@
             rows.push({ key: 'fo', label: 'Overall', v1: String(t1), v2: String(t2), bold: true,
                         winner: t1 > t2 ? 'player1' : (t2 > t1 ? 'player2' : 'tie') });
             var win = t1 > t2 ? 0 : (t2 > t1 ? 1 : -1);
-            var who = win >= 0 ? (sides[win].combined ? sides[win].short : lastName(sides[win].names[0])) : '';
+            var who = win >= 0 ? sides[win].leadName || (sides[win].combined ? sides[win].short : lastName(sides[win].names[0])) : '';
             var title = win >= 0 ? (who + ' wins ' + Math.max(t1, t2) + '-' + Math.min(t1, t2)).toUpperCase() : ('TIED ' + t1 + '-' + t2);
             return { rows: rows, winnerSide: win, t1: t1, t2: t2,
                      block: { title: title, subline: '', big: true, bandColor: win >= 0 ? sides[win].color : null } };
@@ -5361,6 +5371,13 @@
                 FIN_IN = dur(0.6), FIN_STEP = dur(0.22), FIN_HOLD = dur(7.0), FADE = dur(0.5), ROW_IN = dur(0.38);
             var items = [], y = 0, t = START - GAP;
             blocks.forEach(function(b) {
+                if (b.draw) {   // title, then the drawing with time to play and be read
+                    var dh = g.viewH * 0.94 - g.titleH;
+                    items.push({ type: 'title', block: { title: b.title, subline: b.subline }, h: g.titleH, y: y, at: t });
+                    items.push({ type: 'draw', block: b, h: dh, y: y + g.titleH, at: t + GAP });
+                    y += g.titleH + dh; t += GAP + b.hold;
+                    return;
+                }
                 if (!b.rows.length) return;
                 items.push({ type: 'title', block: { title: b.title, subline: b.subline }, h: g.titleH, y: y, at: t });
                 y += g.titleH; t += GAP;
@@ -5371,6 +5388,7 @@
                 });
             });
             var lastAt = items.length ? items[items.length - 1].at : START;
+            if (items.length && items[items.length - 1].type === 'draw') { lastAt += items[items.length - 1].block.hold; y += g.viewH * 0.06; }   // a drawing needs its time before the final card
             var events = [];   // score events, in time order
             var a = 0, b = 0;
             items.forEach(function(it) {
@@ -5398,7 +5416,7 @@
             for (var f = 0; f < frames; f++) {
                 var sec = f / fps;
                 while (idx + 1 < tl.items.length && tl.items[idx + 1].at + tl.LAND <= sec) idx++;
-                var target = idx >= 0 ? Math.max(0, tl.items[idx].y + tl.items[idx].h - g.viewH * 0.76) : 0;
+                var target = idx >= 0 ? Math.max(0, tl.items[idx].y + tl.items[idx].h - g.viewH * (tl.items[idx].type === 'draw' ? 0.94 : 0.76)) : 0;
                 target = Math.min(target, maxScroll);
                 if (cur > target) cur = target;
                 cur += (target - cur) * k;
@@ -5516,6 +5534,12 @@
         }
 
         async function generateNewVideo() {
+            if (window.HM_VIDEO) {   // box scores for the new types and extra blocks; nothing to wait for otherwise
+                $('generateBtn').disabled = true;
+                var hmErr = await HM_VIDEO.prepare(false);
+                $('generateBtn').disabled = false;
+                if (hmErr) { showStatus(hmErr, 'error'); return; }
+            }
             var info = gather(true);
             if (info.err) { showStatus(info.err, 'error'); return; }
             var res = $('resolution').value;
@@ -5529,6 +5553,7 @@
                 showStatus('No comparison data found for these players. Try different players.', 'error');
                 return;
             }
+            if (window.HM_VIDEO) blocks = HM_VIDEO.addExtras(blocks, info, false).filter(function(b) { return b.rows.length || b.draw; });
 
             $('generateBtn').disabled = true;
             $('loadingSpinner').style.display = 'inline-block';
@@ -5619,6 +5644,7 @@
         // IMAGE GENERATOR (same header, the block as the stream, block tally in the strip)
         // =============================================================
         function drawImage(ctx, sc, item) {
+            if (item.draw) { drawExtraImage(ctx, sc, item); return; }
             var L = item.layout, g = L.g, th = NS_THEMES[sc.theme], S = g.S;
             ctx.save();
             ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -5643,11 +5669,28 @@
             ctx.restore();
         }
 
+        // An image of the chart or the radar: header, title, the finished drawing. No scoreboard, they have no rows to win.
+        function drawExtraImage(ctx, sc, item) {
+            var g = Object.assign({}, item.layout.g), th = NS_THEMES[sc.theme];
+            g.viewTop = g.colH + 6 * g.S; g.viewH = g.viewBot - g.viewTop;
+            ctx.save();
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            drawBackground(ctx, g, th);
+            drawColumns(ctx, g, sc, 1, null);
+            drawTitle(ctx, g, th, item.block, g.viewTop, g.titleH, 1, true);
+            item.draw(ctx, drawKit(g, sc, ctx), g.viewTop + g.titleH, g.viewH - g.titleH, 99);
+            drawFooter(ctx, g, th, 1);
+            ctx.restore();
+        }
+
         async function loadImageData() {
+            var hmErr = window.HM_VIDEO ? await HM_VIDEO.prepare(true) : '';
+            if (hmErr) { showStatus(hmErr, 'error'); return; }
             var info = gather(false);
             if (info.err) { showStatus(info.err, 'error'); return; }
             var blocks = buildBlocks(info, true);   // blocks without matchup rows stay, greyed out in the picker
             if (!blocks.some(function(b) { return b.rows.length; })) { showStatus('No comparison data found for these players.', 'error'); return; }
+            if (window.HM_VIDEO) blocks = HM_VIDEO.addExtras(blocks, info, true);
             showStatus('Loading headshots and logos...', 'info');
             NS.loaded = { info: info, blocks: blocks, sidesByTheme: {}, range: rangeInfo(info) };
             NS.customPicked = [];
@@ -5717,6 +5760,7 @@
             return NS.hideZero ? rows.filter(function(r) { return !bothZero(r); }) : rows;
         }
         function blockEmptyWhy(b) {
+            if (b.draw) return '';
             if (!b.rows.length) return b.why || 'no data';
             if (!imageRows(b.rows).length) return 'every row is 0 and 0';
             return '';
@@ -5725,6 +5769,7 @@
         function imagePlan(ctx, W, H) {
             var L = NS.loaded, out = [];
             function addBlock(b, tag) {
+                if (b.draw) { out.push({ block: { title: b.title, subline: b.subline }, layout: { g: geom(W, H, W > H ? 0.84 : 1), cols: [], hs: 1, density: 'drawing' }, draw: b.draw, fileTag: tag }); return; }
                 var rows = imageRows(b.rows);
                 // drop sub-headers left without rows (custom mode)
                 rows = rows.filter(function(r, k) { return !r.group || (rows[k + 1] && !rows[k + 1].group); });
@@ -5789,7 +5834,7 @@
                 c.width = W; c.height = H;
                 c.dataset.density = item.layout.density + ' / header ' + item.layout.hs + ' / ' + item.layout.cols.length + ' col';
                 drawImage(c.getContext('2d'), sc, item);
-                var rtag = rangeTag(L.range);
+                var rtag = rangeTag(L.range) || (L.info.hmTag ? slug(L.info.hmTag) : '');
                 var fname = 'hoopsmatic-compare-' + p1 + '-vs-' + p2 + (rtag ? '-' + rtag : '') + '-' + item.fileTag + '-' + W + 'x' + H + '.png';
                 var card = document.createElement('div');
                 card.className = 'ns-img-card';
@@ -5979,7 +6024,7 @@
         var origLoadAllData = window.loadAllData;
         window.loadAllData = async function() {
             await origLoadAllData.apply(this, arguments);
-            try { captureData(); syncUI(); applyUrlParams(); } catch (e) { console.warn('URL prefill failed:', e); }
+            try { captureData(); syncUI(); applyUrlParams(); if (window.HM_VIDEO) { await HM_VIDEO.fromAddress(); if (NS.output === 'image' && HM_VIDEO.owns($('comparisonType').value)) loadImageData(); } } catch (e) { console.warn('URL prefill failed:', e); }
         };
 
         window.addEventListener('DOMContentLoaded', init);
@@ -5991,5 +6036,7 @@
                                teamForPlayer: teamForPlayer, careerLine: careerLine, captureData: captureData, teamName: teamName, buildTimeline: buildTimeline, fontsReady: fontsReady };
     })();
     </script>
+    <!-- The comparisons of hoopsmatic.com/compare: new types and two extra blocks (compare/video.js) -->
+    <script src="nba-comparison-video-extras.js"></script>
 </body>
 </html>
