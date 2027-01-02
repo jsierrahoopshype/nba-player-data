@@ -1,75 +1,137 @@
 {
- "day": "2027-01-01",
- "through": "2026-12-31",
+ "day": "2027-01-02",
+ "through": "2027-01-01",
  "lead": {
-  "kind": "passed",
+  "kind": "same-stage",
   "players": [
-   "Luka Doncic",
-   "Amare Stoudemire"
+   "Victor Wembanyama",
+   "Kevin Durant"
   ],
-  "q": "Who has the better career, Luka Doncic or Amare Stoudemire?",
-  "line": "Doncic now has 15,997 career points, Stoudemire finished with 15,994.",
-  "why": "Doncic passed him on Dec. 31, 2026.",
+  "q": "How does Victor Wembanyama compare with Kevin Durant through 214 games?",
+  "line": "Wembanyama is ahead, 5,276 points to 5,274.",
+  "why": "Wembanyama took the lead with that game. Wembanyama played career game 214 on Jan. 1, 2027.",
   "games": [
-   "Doncic at NOP, Dec. 31, 2026 (36 points)"
+   "Wembanyama at WAS, Jan. 1, 2027 (24 points)"
   ],
-  "href": "/compare?p1=Luka%20Doncic&p2=Amare%20Stoudemire",
-  "score": 80
+  "href": "/compare?p1=Victor%20Wembanyama&p2=Kevin%20Durant&mode=games&n=214",
+  "score": 95
  },
  "more": [
   {
    "kind": "same-stage",
    "players": [
-    "Victor Wembanyama",
-    "LeBron James"
+    "Keyonte George",
+    "Stephen Curry"
    ],
-   "q": "How does Victor Wembanyama compare with LeBron James through 213 games?",
-   "line": "James is ahead, 5,511 points to 5,252.",
-   "why": "Wembanyama played career game 213 on Dec. 31, 2026.",
+   "q": "How does Keyonte George compare with Stephen Curry through 230 games?",
+   "line": "Curry is ahead, 4,211 points to 4,055.",
+   "why": "George played career game 230 on Jan. 1, 2027.",
    "games": [
-    "Wembanyama at CHA, Dec. 31, 2026 (31 points)"
+    "George vs. BOS, Jan. 1, 2027 (14 points)"
    ],
-   "href": "/compare?p1=Victor%20Wembanyama&p2=LeBron%20James&mode=games&n=213",
-   "score": 71
-  },
-  {
-   "kind": "same-stage",
-   "players": [
-    "Brandon Miller",
-    "Dominique Wilkins"
-   ],
-   "q": "How does Brandon Miller compare with Dominique Wilkins through 197 games?",
-   "line": "Wilkins is ahead, 4,066 points to 3,769.",
-   "why": "Miller played career game 197 on Dec. 31, 2026.",
-   "games": [
-    "Miller vs. SAS, Dec. 31, 2026 (14 points)"
-   ],
-   "href": "/compare?p1=Brandon%20Miller&p2=Dominique%20Wilkins&mode=games&n=197",
-   "score": 63
+   "href": "/compare?p1=Keyonte%20George&p2=Stephen%20Curry&mode=games&n=230",
+   "score": 59
   },
   {
    "kind": "tonight",
    "players": [
-    "Tyler Herro",
-    "Jaylen Brown"
+    "Devin Booker",
+    "Darius Acuff"
    ],
-   "q": "Tyler Herro and Jaylen Brown: who is having the better season?",
-   "line": "Herro 20.4 points per game, Brown 20.6.",
-   "why": "Their teams play each other today, Jan. 1, 2027.",
+   "q": "Devin Booker and Darius Acuff: who is having the better season?",
+   "line": "Booker 27.4 points per game, Acuff 24.7.",
+   "why": "Their teams play each other today, Jan. 2, 2027.",
    "games": [],
-   "href": "/compare?p1=Tyler%20Herro&p2=Jaylen%20Brown&mode=calendar&from=2027&to=2027",
-   "score": 46
+   "href": "/compare?p1=Devin%20Booker&p2=Darius%20Acuff&mode=calendar&from=2027&to=2027",
+   "score": 47
+  },
+  {
+   "kind": "tonight",
+   "players": [
+    "Jamal Murray",
+    "Jalen Brunson"
+   ],
+   "q": "Jamal Murray and Jalen Brunson: who is having the better season?",
+   "line": "Murray 26.5 points per game, Brunson 25.6.",
+   "why": "Their teams play each other today, Jan. 2, 2027.",
+   "games": [],
+   "href": "/compare?p1=Jamal%20Murray&p2=Jalen%20Brunson&mode=calendar&from=2027&to=2027",
+   "score": 47
   }
  ],
  "blind": [
   {
-   "n": "Michael Jordan",
-   "y": 1997
+   "n": "Nikola Jokic",
+   "y": 2025
   },
   {
-   "n": "Allen Iverson",
-   "y": 2005
+   "n": "Shaquille O'Neal",
+   "y": 2000
   }
  ],
- "past": []
+ "past": [
+  {
+   "day": "2027-01-01",
+   "lead": {
+    "kind": "passed",
+    "players": [
+     "Luka Doncic",
+     "Amare Stoudemire"
+    ],
+    "q": "Who has the better career, Luka Doncic or Amare Stoudemire?",
+    "line": "Doncic now has 15,997 career points, Stoudemire finished with 15,994.",
+    "why": "Doncic passed him on Dec. 31, 2026.",
+    "games": [
+     "Doncic at NOP, Dec. 31, 2026 (36 points)"
+    ],
+    "href": "/compare?p1=Luka%20Doncic&p2=Amare%20Stoudemire",
+    "score": 80
+   },
+   "more": [
+    {
+     "kind": "same-stage",
+     "players": [
+      "Victor Wembanyama",
+      "LeBron James"
+     ],
+     "q": "How does Victor Wembanyama compare with LeBron James through 213 games?",
+     "line": "James is ahead, 5,511 points to 5,252.",
+     "why": "Wembanyama played career game 213 on Dec. 31, 2026.",
+     "games": [
+      "Wembanyama at CHA, Dec. 31, 2026 (31 points)"
+     ],
+     "href": "/compare?p1=Victor%20Wembanyama&p2=LeBron%20James&mode=games&n=213",
+     "score": 71
+    },
+    {
+     "kind": "same-stage",
+     "players": [
+      "Brandon Miller",
+      "Dominique Wilkins"
+     ],
+     "q": "How does Brandon Miller compare with Dominique Wilkins through 197 games?",
+     "line": "Wilkins is ahead, 4,066 points to 3,769.",
+     "why": "Miller played career game 197 on Dec. 31, 2026.",
+     "games": [
+      "Miller vs. SAS, Dec. 31, 2026 (14 points)"
+     ],
+     "href": "/compare?p1=Brandon%20Miller&p2=Dominique%20Wilkins&mode=games&n=197",
+     "score": 63
+    },
+    {
+     "kind": "tonight",
+     "players": [
+      "Tyler Herro",
+      "Jaylen Brown"
+     ],
+     "q": "Tyler Herro and Jaylen Brown: who is having the better season?",
+     "line": "Herro 20.4 points per game, Brown 20.6.",
+     "why": "Their teams play each other today, Jan. 1, 2027.",
+     "games": [],
+     "href": "/compare?p1=Tyler%20Herro&p2=Jaylen%20Brown&mode=calendar&from=2027&to=2027",
+     "score": 46
+    }
+   ]
+  }
+ ]
 }
